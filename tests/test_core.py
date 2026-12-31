@@ -5,7 +5,7 @@ from core.eco_calculator import calculate_impact
 from core.learning_path import CURRICULUM, get_learning_progress, get_simulator_recommendation
 from core.agent_brain import (
     _validate_simulator_challenge, _validate_simulator_request,
-    SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS
+    _simulator_language_name, SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS
 )
 from core.report_maker import generate_workshop_pdf, get_pdf_note
 from core.vehicle_catalog import get_image_search_terms
@@ -106,6 +106,11 @@ class SafetyGuardTests(unittest.TestCase):
     def test_simulator_request_requires_language(self):
         with self.assertRaises(ValueError):
             _validate_simulator_request("", "Dvigatel", "O‘rta")
+
+    def test_simulator_language_name_strips_flag_and_locale_suffix(self):
+        self.assertEqual(_simulator_language_name("🇺🇿 O'zbekcha (Uzbek)"), "Uzbek")
+        self.assertEqual(_simulator_language_name("🇩🇪 Deutsch (German)"), "German")
+        self.assertEqual(_simulator_language_name("English"), "English")
 
     def test_simulator_accepts_valid_challenge(self):
         data = {

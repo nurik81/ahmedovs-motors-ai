@@ -1,6 +1,7 @@
 import os
 import json
 import time
+import re
 from google import genai
 from google.genai import types
 from PIL import Image
@@ -210,6 +211,16 @@ def _validate_simulator_request(target_language: str, topic: str, difficulty: st
     return target_language.strip(), topic, difficulty
 
 
+def _simulator_language_name(target_language: str) -> str:
+    """Convert flag-prefixed UI labels into a clear language name for the model."""
+    value = target_language.strip()
+    if "(" in value and value.endswith(")"):
+        value = value.rsplit("(", 1)[1][:-1].strip()
+    else:
+        value = value.split(" ", 1)[-1].strip() if value.startswith("🇺") else value
+    return value or "Uzbek"
+
+
 def generate_simulator_challenge(
     target_language: str,
     topic: str = "Aralash diagnostika",
@@ -218,55 +229,100 @@ def generate_simulator_challenge(
     target_language, topic, difficulty = _validate_simulator_request(
         target_language, topic, difficulty
     )
+    language_name = _simulator_language_name(target_language)
     client = get_gemini_client()
 
     prompt = f"""
-    Create a realistic automotive learning challenge for a technical college student.
+    Create one realistic automotive learning challenge for a technical college student.
     Topic: {topic}
     Student level: {difficulty}
-    Match the technical vocabulary and reasoning complexity to the selected level.
-    Respond 100% in {target_language}.
-    Return ONLY a valid JSON object with keys:
-    - "scenario": A realistic description of a car arriving at the workshop with specific symptoms (sound, smoke, behavior).
-    - "options": A list of exactly 4 distinct possible root causes (only 1 is correct).
-    - "correct_index": Integer (0, 1, 2, or 3) of the correct option.
-    - "mechanic_explanation": Explain the likely cause at a high level and recommend safe checks by a qualified instructor. Do not give hazardous step-by-step repair instructions.
-    - "learning_objective": One short skill the student should practise in this case.
-    - "mentor_hint": One brief hint from a workshop mentor that guides reasoning without revealing the answer.
+    Write all user-facing text in {language_name}. Do not use another language.
+    Match vocabulary and reasoning complexity to the selected level.
+    Return exactly one valid JSON object with these keys:
+    {{
+      "scenario": "A concise workshop case with vehicle symptoms",
+      "options": ["four distinct possible causes"],
+      "correct_index": 0,
+      "mechanic_explanation": "A high-level explanation and safe instructor-supervised checks",
+      "learning_objective": "One short skill to practise",
+      "mentor_hint": "A brief hint that does not reveal the answer"
+    }}
+    Requirements:
+    - options must contain exactly four distinct, non-empty strings.
+    - correct_index must be an integer from 0 to 3, not a string or boolean.
+    - exactly one option should be the best answer.
+    - Do not include markdown fences, comments, or text outside the JSON object.
+    - Do not provide hazardous step-by-step repair instructions.
     """
 
     config = types.GenerateContentConfig(
-        temperature=0.7,
+        temperature=0.4,
         response_mime_type="application/json"
     )
-    response = _call_with_fallback(client, prompt, config)
-    return _validate_simulator_challenge(_clean_json(response.text))
+    last_error = None
+    for attempt in range(2):
+        attempt_prompt = prompt
+        if attempt:
+            attempt_prompt += """
+            Your previous response could not be validated. Regenerate the complete object,
+            carefully checking all six keys, four unique options, and the integer answer index.
+            """
+        try:
+            response = _call_with_fallback(client, attempt_prompt, config)
+            return _validate_simulator_challenge(_clean_json(response.text))
+        except Exception as exc:
+            last_error = exc
+    raise ValueError(
+        "The AI could not produce a valid workshop exercise after two attempts."
+    ) from last_error
 
 def translate_ui_strings(base_ui: dict, target_language: str) -> dict:
-    if target_language == "English":
+    """Translate user-facing UI and nested learning content while preserving data structure."""
+    clean_lang = (
+        target_language.rsplit("(", 1)[1][:-1].strip()
+        if "(" in target_language and target_language.endswith(")")
+        else re.sub(r"^[^\w]+", "", target_language, flags=re.UNICODE).strip()
+    )
+    if clean_lang.lower() == "english":
         return base_ui
-
-    clean_lang = target_language.split("(")[-1].replace(")", "").strip() if "(" in target_language else target_language
 
     client = get_gemini_client()
+    payload = json.dumps(base_ui, ensure_ascii=False)
     prompt = f"""
-    You are a professional UI localizer. Translate all JSON values into {clean_lang} ({target_language}).
-    Rules:
-    1. Keep all JSON keys strictly unchanged in English.
-    2. Keep emojis intact.
-    3. Escape any internal double quotes properly so the output is 100% valid JSON.
-    4. Output ONLY raw JSON without markdown backticks.
+    You are a professional software UI and technical-training localizer.
+    Translate every user-facing text value into {clean_lang}.
+    Preserve the exact JSON structure, all keys, object IDs, question IDs, module IDs,
+    numeric values, booleans, array lengths, array order, and answer indexes.
+    Do not translate identifier values such as q1, vehicle_basics, or diagnostic_reasoning.
+    Do not change the meaning or correctness of quiz questions or answer choices.
+    Keep automotive brand names, model names, units, file extensions, and technical standards unchanged.
+    Keep emojis intact. Do not add, remove, or reorder fields.
+    Return one complete valid JSON object only, without markdown fences or commentary.
 
-    Input JSON:
-    {json.dumps(base_ui, ensure_ascii=False)}
+    JSON to localize:
+    {payload}
     """
-    try:
-        config = types.GenerateContentConfig(
-            temperature=0.1,
-            response_mime_type="application/json"
-        )
-        response = _call_with_fallback(client, prompt, config)
-        translated = _clean_json(response.text)
-        return {**base_ui, **translated}
-    except Exception:
-        return base_ui
+    last_error = None
+    for attempt in range(2):
+        try:
+            retry_prompt = prompt
+            if attempt:
+                retry_prompt += """
+                Your previous output was incomplete or invalid. Return the full JSON object again.
+                Check that every original key and nested array is present and unchanged in structure.
+                """
+            config = types.GenerateContentConfig(
+                temperature=0.1,
+                response_mime_type="application/json"
+            )
+            response = _call_with_fallback(client, retry_prompt, config)
+            translated = _clean_json(response.text)
+            if not isinstance(translated, dict):
+                raise ValueError("Translated UI payload is not a JSON object.")
+            missing = set(base_ui) - set(translated)
+            if missing:
+                raise ValueError("Translated UI payload omitted required keys.")
+            return {**base_ui, **translated}
+        except Exception as exc:
+            last_error = exc
+    return base_ui

@@ -46,9 +46,22 @@ def detect_browser_language() -> str:
         headers = st.context.headers
         accept_lang = headers.get("Accept-Language", "")
         if accept_lang:
-            primary_code = accept_lang.split(",")[0].split("-")[0].lower().strip()
-            if primary_code in lang_map:
-                return lang_map[primary_code]
+            candidates = []
+            for item in accept_lang.split(","):
+                parts = [part.strip() for part in item.split(";")]
+                code = parts[0].split("-")[0].lower().strip()
+                quality = 1.0
+                for part in parts[1:]:
+                    if part.startswith("q="):
+                        try:
+                            quality = float(part[2:])
+                        except ValueError:
+                            quality = 0.0
+                if code in lang_map and quality > 0:
+                    candidates.append((quality, lang_map[code]))
+            if candidates:
+                candidates.sort(key=lambda item: item[0], reverse=True)
+                return candidates[0][1]
     except Exception:
         pass
     return "🇬🇧 English"
@@ -264,6 +277,63 @@ DEFAULT_UI = {
     "yr_lbl": "Year", "eng_lbl": "Engine Type", "mil_lbl": "Mileage (km)"
 }
 
+# Additional labels used throughout the localized interface.
+UI_EXTRA_DEFAULT = {
+ "hero_eyebrow":"AHMEDOV’S MOTORS AI · VEHICLE SUPPORT",
+ "language_label":"Language","language_custom":"Write any language name:","translation_spinner":"Preparing the interface language...",
+ "vehicle_help":"Select the exact make, model and production year. All three are required for an analysis.",
+ "enter_make":"Enter vehicle make","model_label":"Model","enter_model":"Enter exact model",
+ "image_source":"Image source","license_label":"License","creator_label":"Creator",
+ "no_reference":"No model-labelled reference image found. The selected vehicle details will still be used for analysis.",
+ "provider_label":"AI analysis provider","lead_engineer":"Lead Engineer",
+ "diag_banner_title":"AI DIAGNOSTICS","diag_banner_desc":"Analyze vehicle symptoms using text, photos and sound.",
+ "diag_heading":"1. Describe the vehicle issue","diag_caption":"Add vehicle details in the sidebar, then describe symptoms. A dashboard photo or engine recording is optional.",
+ "upload_audio":"Upload engine sound","upload_image":"Upload warning light or engine photo",
+ "vehicle_required":"Please select or enter the vehicle make, exact model and production year before analysis.",
+ "evidence_required":"Please enter symptoms, upload an engine sound, or attach a dashboard photo.",
+ "analysis_spinner":"AI is reviewing the symptoms and uploaded evidence...",
+ "analysis_error":"AI analysis is temporarily unavailable. Please try again later. Your vehicle information has not been confirmed as a diagnosis.",
+ "diagnostic_result":"Diagnostic result","not_estimated":"Not estimated",
+ "cost_desc":"A qualified mechanic must confirm the fault before a repair quote can be given.",
+ "not_measured":"Not measured","co2_desc":"No live vehicle telemetry or verified fuel-consumption data is connected.",
+ "download_pdf":"Download AI diagnostic report (PDF)",
+ "pdf_tab_title":"AI-assisted workshop information report (PDF)",
+ "pdf_caption":"Download a summary of the latest preliminary assessment. This is not an inspection certificate or confirmed repair quote.",
+ "pdf_info":"The report is also available directly below the AI diagnosis.",
+ "pdf_ready":"Your AI-assisted information report is ready.","pdf_missing":"Complete an AI analysis first to generate the information report.",
+ "sim_banner_title":"WORKSHOP MENTOR–APPRENTICE SIMULATOR","sim_banner_desc":"Interactive AI mentor exercises · build diagnostic reasoning and workshop knowledge",
+ "sim_title":"Workshop mentor and apprentice academy",
+ "sim_caption":"The AI mentor presents a workshop case, the student compares four possible causes, then receives feedback. This is training content, not a real vehicle diagnosis.",
+ "sim_info":"MENTOR: presents a case → APPRENTICE: compares symptoms and chooses an answer → MENTOR: checks and explains the result.",
+ "learning_path":"Step-by-step learning path","learning_path_expander":"Learning path and modules",
+ "learning_path_caption":"Mark a module after studying it and discussing it with an instructor.",
+ "module_done":"I have completed this module","progress":"Learning progress","next_module":"Next recommended module",
+ "all_modules_done":"All learning modules are marked complete. Reinforce your knowledge with simulator exercises.",
+ "correct_answers":"Correct answers","cases_completed":"Cases completed","learning_accuracy":"Learning accuracy",
+ "mentor_tip":"Mentor recommendation","no_mistakes":"No mistakes have been recorded yet. Continue comparing evidence in future exercises.",
+ "mentor_no_mistakes":"No mistakes have been recorded yet. Continue comparing evidence in future exercises.",
+ "correct_answer_heading":"Correct answer:",
+ "final_score":"Final score",
+ "mentor_hint_default":"Compare the symptoms and consider which evidence distinguishes the possible causes.",
+ "topic_label":"Workshop topic","level_label":"Apprentice level","new_task":"Ask the mentor for a new workshop exercise",
+ "generating_task":"The mentor is preparing a new learning scenario...","task_error":"The learning scenario could not be created. Please try again later.",
+ "history":"Apprentice practice history","history_caption":"Results are stored only during this browser session and may not be available after it ends.",
+ "correct_answer":"Correct answer","objective":"Learning objective","mentor_hint":"A hint from the mentor",
+ "task_title":"Mentor's workshop task","student_answer":"Apprentice's answer","choose_cause":"Choose the most likely cause:",
+ "check_answer":"Ask the mentor to check my answer","choose_first":"Choose one of the answers first.",
+ "correct_feedback":"Well done! Your answer is correct.","wrong_feedback":"Good attempt. Let's review the reasoning with the mentor.",
+ "teacher_explanation":"Mentor's explanation","safety_note":"Safety note: hazardous inspections or repairs must only be carried out under qualified supervision.",
+ "next_task":"Next exercise","final_exam":"Final knowledge assessment",
+ "final_exam_caption":"10 mixed questions. Your result is calculated after submission. This is a learning quiz, not an official qualification certificate.",
+ "start_exam":"Start final assessment","choose_answer":"Choose an answer:","check_answers":"Check answers",
+ "answer_all":"Please answer all 10 questions.","exam_pass":"You passed the assessment","exam_retry":"More practice is recommended",
+ "pass_threshold":"Pass threshold","topic_results":"Results by topic","exam_review":"Mentor feedback and answer review",
+ "session_only":"This result is stored only in the current browser session. It is not an official certificate or proof of practical competence.",
+ "restart_exam":"Restart assessment","active_language":"Active language",
+ "year_reference":"year appears in the image title","year_unverified":"year/trim not independently verified"
+}
+DEFAULT_UI.update(UI_EXTRA_DEFAULT)
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -322,15 +392,50 @@ st.markdown("""
         border: 1px solid #00D4FF !important;
         border-radius: 8px !important;
     }
-    button[data-baseweb="tab"] {
-        color: #94A3B8 !important;
-        font-size: 15px !important;
-        font-weight: 600 !important;
-        padding: 10px 18px !important;
+    .stTabs [data-baseweb="tab-list"] {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+        border-bottom: 1px solid rgba(0, 212, 255, 0.22) !important;
+        padding: 8px 4px 14px !important;
     }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        color: #00D4FF !important;
-        border-bottom: 3px solid #00D4FF !important;
+    .stTabs button[data-baseweb="tab"] {
+        color: #CBD5E1 !important;
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        min-height: 56px !important;
+        padding: 13px 22px !important;
+        border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+        border-radius: 14px !important;
+        background: linear-gradient(145deg, rgba(20, 31, 49, 0.96), rgba(9, 15, 27, 0.96)) !important;
+        transition: all 0.2s ease !important;
+    }
+    .stTabs button[data-baseweb="tab"]:hover {
+        color: #FFFFFF !important;
+        border-color: rgba(0, 212, 255, 0.7) !important;
+        transform: translateY(-1px);
+    }
+    .stTabs button[data-baseweb="tab"][aria-selected="true"] {
+        color: #FFFFFF !important;
+        border: 2px solid #00E676 !important;
+        background: linear-gradient(110deg, rgba(0, 212, 255, 0.24), rgba(0, 230, 118, 0.16)) !important;
+        box-shadow: 0 0 22px rgba(0, 212, 255, 0.2), inset 0 0 16px rgba(0, 230, 118, 0.08) !important;
+    }
+    .stTabs [data-baseweb="tab-panel"] { padding-top: 20px !important; }
+    .module-banner {
+        display: flex; align-items: center; gap: 18px;
+        padding: 22px 24px; margin: 2px 0 20px; border-radius: 18px;
+        border: 1px solid rgba(0, 212, 255, 0.48);
+        background: radial-gradient(circle at 8% 50%, rgba(0, 212, 255, 0.18), transparent 35%), linear-gradient(110deg, rgba(0, 212, 255, 0.16), rgba(15, 23, 42, 0.96) 58%, rgba(0, 230, 118, 0.09));
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .module-banner .module-icon { font-size: 38px; line-height: 1; filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3)); }
+    .module-banner strong { display: block; color: #F8FAFC; font-size: 22px; font-weight: 900; letter-spacing: 0.55px; }
+    .module-banner small { display: block; color: #D0DCE9; font-size: 13px; line-height: 1.55; margin-top: 6px; }
+    .module-banner.simulator-banner {
+        border-color: rgba(0, 230, 118, 0.58);
+        background: radial-gradient(circle at 8% 50%, rgba(0, 230, 118, 0.17), transparent 36%), linear-gradient(110deg, rgba(0, 230, 118, 0.16), rgba(15, 23, 42, 0.96) 58%, rgba(0, 212, 255, 0.12));
+        box-shadow: 0 14px 32px rgba(0, 230, 118, 0.1), inset 0 1px 0 rgba(255,255,255,0.04);
     }
     code {
         background-color: #1E293B !important;
@@ -338,15 +443,21 @@ st.markdown("""
         border: 1px solid #334155 !important;
     }
     .hero-panel {
-        position: relative;
-        overflow: hidden;
-        padding: 26px 28px 22px;
-        margin: 4px 0 18px;
-        border: 1px solid rgba(0, 212, 255, 0.28);
-        border-radius: 20px;
+        display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+        gap: 22px; align-items: stretch; position: relative; overflow: hidden;
+        padding: 24px; margin: 4px 0 18px;
+        border: 1px solid rgba(0, 212, 255, 0.32); border-radius: 20px;
         background: radial-gradient(circle at 88% 12%, rgba(0, 212, 255, 0.18), transparent 32%), linear-gradient(125deg, rgba(17, 27, 44, 0.98), rgba(8, 13, 23, 0.98));
         box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
     }
+    .hero-copy { min-width: 0; }
+    .hero-media { min-height: 330px; position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(0,212,255,0.3); background: linear-gradient(145deg,#17283b,#080e18); }
+    .hero-media img { width: 100%; height: 100%; min-height: 330px; object-fit: cover; display: block; filter: saturate(0.88) contrast(1.06); }
+    .hero-media:after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent,rgba(3,8,16,0.9)); pointer-events: none; }
+    .hero-media-label { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 15px; color: #fff; font-weight: 800; font-size: 16px; text-shadow: 0 2px 8px #000; }
+    .hero-car-placeholder { min-height: 330px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#7DD3FC; background: radial-gradient(circle,rgba(0,212,255,0.16),transparent 55%); }
+    .hero-car-placeholder span { font-size: 82px; filter: drop-shadow(0 0 22px rgba(0,212,255,0.3)); }
+    .hero-car-placeholder small { font-size: 12px; letter-spacing: 2px; font-weight: 800; }
     .hero-eyebrow { color: #67E8F9; font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; margin-bottom: 9px; }
     .hero-title { max-width: 850px; color: #F8FAFC; font-size: clamp(25px, 3.3vw, 39px); line-height: 1.14; letter-spacing: -1.1px; font-weight: 800; margin: 0 0 10px; }
     .hero-subtitle { max-width: 900px; color: #CBD5E1; font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
@@ -488,11 +599,18 @@ st.markdown("""
             font-size: 20px;
             overflow-wrap: anywhere;
         }
-        button[data-baseweb="tab"] {
-            font-size: 12px !important;
-            padding: 8px 7px !important;
-            white-space: normal !important;
+        .stTabs [data-baseweb="tab-list"] { gap: 7px !important; padding: 5px 2px 10px !important; }
+        .stTabs button[data-baseweb="tab"] {
+            flex: 1 1 100% !important; min-height: 48px !important;
+            font-size: 14px !important; padding: 10px 12px !important;
+            white-space: normal !important; justify-content: center !important;
         }
+        .hero-panel { grid-template-columns: 1fr; padding: 16px; gap: 15px; }
+        .hero-media, .hero-media img, .hero-car-placeholder { min-height: 220px; max-height: 260px; }
+        .module-banner { padding: 14px 13px; gap: 11px; }
+        .module-banner .module-icon { font-size: 25px; }
+        .module-banner strong { font-size: 16px; }
+        .module-banner small { font-size: 11px; }
         [data-testid="stFileUploaderDropzone"] {
             padding: 8px !important;
         }
@@ -562,7 +680,6 @@ with st.sidebar:
     detected_label = next((label for label, value in language_labels.items() if value == detected_lang), "English")
     default_idx = all_languages.index(detected_label)
 
-    st.markdown("🌐 **Language**")
     selected_lang = st.selectbox(
         "Language",
         all_languages,
@@ -570,7 +687,7 @@ with st.sidebar:
         label_visibility="collapsed"
     )
     if selected_lang == "Custom / Any Other Language...":
-        target_language = st.text_input("Write any language name:", value="English")
+        target_language = st.text_input(ui.get("language_custom", "Write any language name:"), value="English")
     else:
         target_language = language_labels[selected_lang]
 
@@ -595,22 +712,66 @@ with st.sidebar:
     st.markdown(f"""
     <div style="display:flex; align-items:center; gap:8px; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.25); border-radius:8px; padding:6px 10px; margin-top:-6px; margin-bottom:8px;">
         {active_flag_svg}
-        <span style="font-size:12px; color:#00D4FF; font-weight:700;">Active Region: {html.escape(str(target_language.split(' ', 1)[-1]))}</span>
+        <span style="font-size:12px; color:#00D4FF; font-weight:700;">🌐 {html.escape(str(target_language))}</span>
     </div>
     """, unsafe_allow_html=True)
     
 
-    if target_language in UI_STRINGS:
-        ui = UI_STRINGS[target_language]
+    static_ui = UI_STRINGS.get(target_language, {})
+    localization_source = {
+        "curriculum_data": [dict(item) for item in CURRICULUM],
+        "exam_data": [dict(item) for item in FINAL_EXAM],
+        "sim_topic_labels": {
+            "Aralash diagnostika": "Aralash diagnostika",
+            "Dvigatel": "Dvigatel",
+            "Elektr tizimi": "Elektr tizimi",
+            "Tormoz tizimi": "Tormoz tizimi",
+            "Transmissiya": "Transmissiya",
+            "Osma va rul boshqaruvi": "Osma va rul boshqaruvi",
+            "Sovutish tizimi": "Sovutish tizimi"
+        },
+        "sim_level_labels": {
+            "Boshlang‘ich": "Boshlang‘ich",
+            "O‘rta": "O‘rta",
+            "Ilg‘or": "Ilg‘or"
+        },
+        "pdf_headers": {
+            "s1": "1. VEHICLE PROFILE",
+            "s2": "2. DIAGNOSTIC SUMMARY AND SAFETY",
+            "s3": "3. TECHNICAL EXPLANATION",
+            "s4": "4. RECOMMENDED WORKSHOP ACTIONS",
+            "s5": "5. COST AND ENVIRONMENTAL DATA STATUS",
+            "brand": "Make and model", "eng": "Engine type", "odo": "Mileage",
+            "conf": "Assessment status", "risk": "Risk level", "fault": "Primary fault",
+            "adv": "Safety advice", "rep": "Repair", "co2": "CO2 emissions",
+            "fuel": "Fuel consumption", "date": "Date", "language": "Language",
+            "assessment": "Preliminary / unverified",
+            "report_subtitle": "AI-ASSISTED VEHICLE INFORMATION REPORT",
+            "report_notice": "Preliminary educational information — not an official inspection or certificate",
+            "report_footer": "Generated with Ahmedov's Motors AI | AI-assisted preliminary information",
+            "note": "Repair costs and environmental figures have not been independently measured or verified. A reliable estimate requires actual vehicle fuel type and consumption, local prices, and confirmed fault data. This report therefore does not present speculative savings or repair costs."
+        }
+    }
+    if target_language in {"English", "🇬🇧 English"}:
+        ui = {**DEFAULT_UI, **localization_source, **static_ui}
     else:
-        if target_language not in st.session_state.ui_cache:
-            with st.spinner(f"Translating UI to {target_language}..."):
-                st.session_state.ui_cache[target_language] = translate_ui_strings(DEFAULT_UI, target_language)
-        ui = st.session_state.ui_cache[target_language]
+        cache_key = f"complete::{target_language}"
+        if cache_key not in st.session_state.ui_cache:
+            missing_strings = {key: value for key, value in DEFAULT_UI.items() if key not in static_ui}
+            missing_strings.update(localization_source)
+            with st.spinner(DEFAULT_UI["translation_spinner"]):
+                translated_missing = translate_ui_strings(missing_strings, target_language)
+            st.session_state.ui_cache[cache_key] = {**missing_strings, **translated_missing}
+        ui = {**DEFAULT_UI, **localization_source, **st.session_state.ui_cache[cache_key], **static_ui}
+    curriculum_items = ui.get("curriculum_data", list(CURRICULUM))
+    exam_items = ui.get("exam_data", list(FINAL_EXAM))
+    sim_topic_labels = ui.get("sim_topic_labels", {})
+    sim_level_labels = ui.get("sim_level_labels", {})
 
+    st.markdown(f"🌐 **{ui['language_label']}**")
     st.divider()
     st.markdown(f"**{ui['veh_hdr']}**")
-    st.caption("Select the exact make, model and production year. All three are required for an analysis.")
+    st.caption(ui["vehicle_help"])
     def reset_vehicle_model_selection():
         # A model chosen for the previous make must never carry over to a new make.
         st.session_state["vehicle_model_select"] = SELECT_OPTION
@@ -622,14 +783,14 @@ with st.sidebar:
         key="vehicle_make_select", on_change=reset_vehicle_model_selection
     )
     if selected_make == OTHER_OPTION:
-        car_brand = st.text_input("Enter vehicle make", key="vehicle_make_custom").strip()
+        car_brand = st.text_input(ui["enter_make"], key="vehicle_make_custom").strip()
         model_options = [SELECT_OPTION, OTHER_OPTION]
     else:
         car_brand = "" if selected_make == SELECT_OPTION else selected_make
         model_options = [SELECT_OPTION] + get_models(car_brand) if car_brand else [SELECT_OPTION]
-    selected_model = st.selectbox("Model", model_options, index=0, key="vehicle_model_select")
+    selected_model = st.selectbox(ui["model_label"], model_options, index=0, key="vehicle_model_select")
     if selected_model == OTHER_OPTION:
-        car_model = st.text_input("Enter exact model", key="vehicle_model_custom").strip()
+        car_model = st.text_input(ui["enter_model"], key="vehicle_model_custom").strip()
     else:
         car_model = "" if selected_model == SELECT_OPTION else selected_model
     year_options = [SELECT_OPTION] + list(range(2027, 1885, -1))
@@ -700,48 +861,63 @@ with st.sidebar:
             return None
         return None
 
+    reference_image = None
     if vehicle_label and car_year:
         reference_image = find_vehicle_reference_image(car_brand, car_model, car_year)
-        if reference_image:
-            year_note = "year appears in the image title" if reference_image.get("year_match") else "year/trim not independently verified"
-            st.image(reference_image["url"], caption=f"{vehicle_label} · {car_year} · reference image ({year_note})", use_container_width=True)
-            source_label = html.escape(reference_image.get("title", "Wikimedia Commons image"))
-            license_label = html.escape(reference_image.get("license", "License details unavailable"))
-            artist_label = html.escape(reference_image.get("artist", "Creator not listed"))
-            file_page = reference_image.get("file_page", "")
-            if file_page:
-                st.caption(f"Image source: [Wikimedia Commons — {source_label}]({file_page}) · License: {license_label} · Creator: {artist_label}")
-            else:
-                st.caption(f"Image source: {source_label} · License: {license_label} · Creator: {artist_label}")
-        else:
-            st.info("No model-labelled reference image found. The selected vehicle details will still be used for analysis.")
+        if not reference_image:
+            st.info(ui["no_reference"])
 
     st.divider()
-    st.markdown("🧠 **AI analysis provider** · Gemini multimodal (used when configured)")
-    st.caption("Lead Engineer: Nurmuhammadjon Ahmedov")
+    st.markdown(f"🧠 **{ui['provider_label']}** · Gemini multimodal (when configured)")
+    st.caption(f"{ui['lead_engineer']}: Nurmuhammadjon Ahmedov")
+
+hero_image_url = ""
+if reference_image and str(reference_image.get("url", "")).startswith("https://"):
+    hero_image_url = html.escape(str(reference_image["url"]), quote=True)
+hero_image_markup = (
+    f'<img src="{hero_image_url}" alt="{html.escape(str(vehicle_label or "Selected vehicle"), quote=True)}" loading="lazy">'
+    if hero_image_url else
+    '<div class="hero-car-placeholder"><span>🚘</span><small>AHMEDOV’S MOTORS AI</small></div>'
+)
 
 st.markdown(f"""
 <section class="hero-panel">
-    <div class="hero-eyebrow">AHMEDOV'S MOTORS AI · VEHICLE SUPPORT</div>
-    <h1 class="hero-title">{html.escape(str(ui.get('hero_title', DEFAULT_UI['hero_title'])))}</h1>
-    <div class="hero-subtitle">{html.escape(str(ui.get('hero_subtitle', DEFAULT_UI['hero_subtitle'])))}</div>
-    <div class="feature-grid">
-        <div class="feature-card">
-            <strong>🔍 {html.escape(str(ui.get('feature_diag_title', DEFAULT_UI['feature_diag_title'])))}</strong>
-            <span>{html.escape(str(ui.get('feature_diag_desc', DEFAULT_UI['feature_diag_desc'])))}</span>
+    <div class="hero-copy">
+        <div class="hero-eyebrow">{html.escape(str(ui.get('hero_eyebrow', DEFAULT_UI.get('hero_eyebrow', 'AHMEDOV’S MOTORS AI'))))}</div>
+        <h1 class="hero-title">{html.escape(str(ui.get('hero_title', DEFAULT_UI['hero_title'])))}</h1>
+        <div class="hero-subtitle">{html.escape(str(ui.get('hero_subtitle', DEFAULT_UI['hero_subtitle'])))}</div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <strong>🔍 {html.escape(str(ui.get('feature_diag_title', DEFAULT_UI['feature_diag_title'])))}</strong>
+                <span>{html.escape(str(ui.get('feature_diag_desc', DEFAULT_UI['feature_diag_desc'])))}</span>
+            </div>
+            <div class="feature-card">
+                <strong>🛡️ {html.escape(str(ui.get('feature_safety_title', DEFAULT_UI['feature_safety_title'])))}</strong>
+                <span>{html.escape(str(ui.get('feature_safety_desc', DEFAULT_UI['feature_safety_desc'])))}</span>
+            </div>
+            <div class="feature-card">
+                <strong>🎓 {html.escape(str(ui.get('feature_report_title', DEFAULT_UI['feature_report_title'])))}</strong>
+                <span>{html.escape(str(ui.get('feature_report_desc', DEFAULT_UI['feature_report_desc'])))}</span>
+            </div>
         </div>
-        <div class="feature-card">
-            <strong>🛡️ {html.escape(str(ui.get('feature_safety_title', DEFAULT_UI['feature_safety_title'])))}</strong>
-            <span>{html.escape(str(ui.get('feature_safety_desc', DEFAULT_UI['feature_safety_desc'])))}</span>
-        </div>
-        <div class="feature-card">
-            <strong>🎓 {html.escape(str(ui.get('feature_report_title', DEFAULT_UI['feature_report_title'])))}</strong>
-            <span>{html.escape(str(ui.get('feature_report_desc', DEFAULT_UI['feature_report_desc'])))}</span>
-        </div>
+        <div class="hero-note">⚠️ {html.escape(str(ui.get('hero_note', DEFAULT_UI['hero_note'])))}</div>
     </div>
-    <div class="hero-note">⚠️ {html.escape(str(ui.get('hero_note', DEFAULT_UI['hero_note'])))}</div>
+    <div class="hero-media">{hero_image_markup}<div class="hero-media-label">{html.escape(str(vehicle_label or "AHMEDOV’S MOTORS AI"))}</div></div>
 </section>
 """, unsafe_allow_html=True)
+
+if reference_image:
+    source_label = html.escape(reference_image.get("title", "Wikimedia Commons image"))
+    license_label = html.escape(reference_image.get("license", "License details unavailable"))
+    artist_label = html.escape(reference_image.get("artist", "Creator not listed"))
+    file_page = reference_image.get("file_page", "")
+    year_note = ui["year_reference"] if reference_image.get("year_match") else ui["year_unverified"]
+    image_credit = f"{ui['image_source']}: "
+    if file_page:
+        image_credit += f"[Wikimedia Commons — {source_label}]({file_page})"
+    else:
+        image_credit += source_label
+    st.caption(f"{vehicle_label} · {car_year} · {year_note} · {image_credit} · {ui['license_label']}: {license_label} · {ui['creator_label']}: {artist_label}")
 
 st.markdown(f"""
 <div class="live-hud-banner">
@@ -801,8 +977,14 @@ st.write("")
 tab1, tab2, tab3 = st.tabs([ui["t1"], ui["t2"], ui["t3"]])
 
 with tab1:
-    st.markdown("#### 1. Describe the vehicle issue")
-    st.caption("Add the vehicle details in the sidebar, then describe the symptoms. A dashboard photo or engine recording is optional supporting information.")
+    st.markdown(f"""
+    <div class="module-banner diagnostic-banner">
+        <span class="module-icon">🔍</span>
+        <div><strong>{html.escape(str(ui['diag_banner_title']))}</strong><small>{html.escape(str(ui['diag_banner_desc']))}</small></div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.markdown(f"#### {ui['diag_heading']}")
+    st.caption(ui["diag_caption"])
     col_audio, col_img = st.columns(2)
     with col_audio:
         st.markdown(f"**{ui['audio_lbl']}**")
@@ -832,9 +1014,9 @@ with tab1:
 
     if st.button(ui["run_btn"]):
         if not car_brand or not car_model or not car_year:
-            st.warning("Please select or enter the vehicle make, exact model and production year before analysis.")
+            st.warning(ui["vehicle_required"])
         elif not symptoms_text and not audio_file and not image_file:
-            st.warning("Please enter symptoms, upload an engine sound, or attach a dashboard photo.")
+            st.warning(ui["evidence_required"])
         else:
             st.session_state.agent_step = 2
             safety_res = check_input_safety(symptoms_text, has_media=bool(audio_file or image_file))
@@ -881,7 +1063,7 @@ with tab1:
                     st.rerun()
                 else:
                     st.session_state.agent_step = 3
-                    with st.spinner(f"AI Agent reviewing the provided symptoms and media in {target_language}..."):
+                    with st.spinner(ui["analysis_spinner"]):
                         try:
                             a_bytes = audio_file.getvalue() if audio_file else None
                             a_mime = audio_file.type if audio_file else None
@@ -916,8 +1098,7 @@ with tab1:
                             # Keep provider details and internal exception text out of the public UI.
                             st.session_state.agent_step = 1
                             st.error(
-                                "AI analysis is temporarily unavailable. Please try again later. "
-                                "Your vehicle information has not been confirmed as a diagnosis."
+                                ui["analysis_error"]
                             )
 
     if st.session_state.last_diagnosis and st.session_state.last_eco:
@@ -942,8 +1123,8 @@ with tab1:
             st.markdown(f"""
             <div class="kpi-card kpi-cyan">
                 <div class="kpi-label">{html.escape(str(ui.get('k_cost', DEFAULT_UI['k_cost'])))}</div>
-                <div class="kpi-value">Not estimated</div>
-                <div class="kpi-desc">A mechanic must confirm the fault before a repair quote can be given.</div>
+                <div class="kpi-value">{html.escape(str(ui['not_estimated']))}</div>
+                <div class="kpi-desc">{html.escape(str(ui['cost_desc']))}</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -951,42 +1132,76 @@ with tab1:
             st.markdown(f"""
             <div class="kpi-card kpi-green">
                 <div class="kpi-label">{html.escape(str(ui.get('k_co2', DEFAULT_UI['k_co2'])))}</div>
-                <div class="kpi-value">Not measured</div>
-                <div class="kpi-desc">No live vehicle telemetry or verified fuel-consumption data is connected.</div>
+                <div class="kpi-value">{html.escape(str(ui['not_measured']))}</div>
+                <div class="kpi-desc">{html.escape(str(ui['co2_desc']))}</div>
             </div>
             """, unsafe_allow_html=True)
 
         st.write("")
-        st.subheader("🔧 Diagnostic Result")
+        st.subheader(f"🔧 {ui['diagnostic_result']}")
         st.text(diag.get("detailed_explanation", ""))
 
         st.markdown(f"**{html.escape(str(ui.get('steps_hdr', 'Recommended Action Steps:')))}**")
         for idx, step_txt in enumerate(diag.get("action_steps", []), 1):
             st.text(f"{idx}. {step_txt}")
 
-with tab2:
-    st.subheader("🎓 Ustoz–Shogird Workshop Academy")
-    st.caption("An interactive learning mode: the AI mentor presents a workshop case, the student reasons through four possible causes, then receives feedback and a teaching explanation. It is training content, not a real vehicle diagnosis.")
-    st.info("USTOZ: case beradi → SHOGIRD: alomatlarni tahlil qiladi va javob tanlaydi → USTOZ: natijani tekshiradi va tushuntiradi.")
+        report_profile = st.session_state.get("last_vehicle_profile") or {
+            "vehicle_label": vehicle_label,
+            "car_year": car_year,
+            "engine_type": engine_type,
+            "mileage": mileage,
+            "target_language": target_language
+        }
+        report_pdf = generate_workshop_pdf(
+            car_brand=report_profile["vehicle_label"],
+            car_year=report_profile["car_year"],
+            engine_type=report_profile["engine_type"],
+            mileage=report_profile["mileage"],
+            diagnosis=diag,
+            eco_data=eco,
+            target_language=report_profile["target_language"],
+            localized_headers=ui.get("pdf_headers")
+        )
+        st.download_button(
+            label=f"📥 {ui['download_pdf']}",
+            data=report_pdf,
+            file_name=f"AhmedovsMotors_Report_{report_profile['vehicle_label'].replace(' ', '_')}.pdf",
+            mime="application/pdf",
+            key="download_diagnostic_pdf_inline",
+            use_container_width=True
+        )
 
-    st.markdown("#### 🗺️ Bosqichma-bosqich o‘quv dasturi")
+with tab2:
+    st.markdown("""
+    <div class="module-banner simulator-banner">
+        <span class="module-icon">🎓</span>
+        <div><strong>{html.escape(str(ui['sim_banner_title']))}</strong><small>{html.escape(str(ui['sim_banner_desc']))}</small></div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.subheader(f"🎓 {ui['sim_title']}")
+    st.caption(ui["sim_caption"])
+    st.info(ui["sim_info"])
+
+    st.markdown(f"#### 🗺️ {ui['learning_path']}")
     completed_modules = []
-    with st.expander("O‘quv yo‘l xaritasi va bo‘limlar", expanded=False):
-        st.caption("Har bir bo‘limni o‘rganib, ustoz bilan muhokama qilganingizdan keyin belgilashingiz mumkin.")
-        for module in CURRICULUM:
+    with st.expander(ui["learning_path_expander"], expanded=False):
+        st.caption(ui["learning_path_caption"])
+        for module in curriculum_items:
             st.markdown(f"**{module['title']}** · {module['level']}")
             st.write(module["objective"])
             for topic_line in module["topics"]:
                 st.markdown(f"- {topic_line}")
-            if st.checkbox("Bo‘limni o‘rgandim", key=f"curriculum_done_{module['id']}"):
+            if st.checkbox(ui["module_done"], key=f"curriculum_done_{module['id']}"):
                 completed_modules.append(module["id"])
         learning_progress = get_learning_progress(completed_modules)
         st.progress(learning_progress["percent"] / 100)
-        st.caption(f"Dastur bajarilishi: {learning_progress['completed']} / {learning_progress['total']} bo‘lim · {learning_progress['percent']}%")
+        st.caption(f"{ui['progress']}: {learning_progress['completed']} / {learning_progress['total']} · {learning_progress['percent']}%")
         if learning_progress["next_module"]:
-            st.info(f"Keyingi tavsiya etilgan bo‘lim: {learning_progress['next_module']['title']}")
+            next_id = learning_progress["next_module"]["id"]
+            localized_next = next((item for item in curriculum_items if item.get("id") == next_id), learning_progress["next_module"])
+            st.info(f"{ui['next_module']}: {localized_next['title']}")
         else:
-            st.success("Barcha o‘quv bo‘limlari belgilandi. Endi simulyator mashqlarida bilimni mustahkamlang.")
+            st.success(ui["all_modules_done"])
 
     st.session_state.setdefault("sim_data", None)
     st.session_state.setdefault("sim_round", 0)
@@ -996,72 +1211,78 @@ with tab2:
     st.session_state.setdefault("sim_history", [])
 
     score_col, attempts_col, rate_col = st.columns(3)
-    score_col.metric("Correct answers", st.session_state.sim_score)
-    attempts_col.metric("Cases completed", st.session_state.sim_attempted)
+    score_col.metric(ui["correct_answers"], st.session_state.sim_score)
+    attempts_col.metric(ui["cases_completed"], st.session_state.sim_attempted)
     accuracy = (100 * st.session_state.sim_score / st.session_state.sim_attempted) if st.session_state.sim_attempted else 0
-    rate_col.metric("Learning accuracy", f"{accuracy:.0f}%")
+    rate_col.metric(ui["learning_accuracy"], f"{accuracy:.0f}%")
     study_tip = get_simulator_recommendation(st.session_state.sim_history)
     if study_tip:
+        recommended_module = next(
+            (item for item in curriculum_items if item.get("id") == study_tip["module"]["id"]),
+            study_tip["module"]
+        )
         st.info(
-            f"👨‍🏫 Ustoz tavsiyasi: **{study_tip['topic']}** mavzusida {study_tip['misses']} ta xato qayd etildi. "
-            f"Takrorlash uchun: **{study_tip['module']['title']}** bo‘limini ko‘rib chiqing."
+            f"👨‍🏫 {ui['mentor_tip']}: **{sim_topic_labels.get(study_tip['topic'], study_tip['topic'])}** · "
+            f"{study_tip['misses']} · {ui['next_module']}: **{recommended_module['title']}**"
         )
     elif st.session_state.sim_attempted:
-        st.success("Hozircha xatolar qayd etilmadi. Keyingi mashg‘ulotlarda ham dalillarni solishtirishni davom ettiring.")
+        st.success(ui["mentor_no_mistakes"])
 
     sim_topic = st.selectbox(
-        "Mashg‘ulot mavzusi",
-        ["Aralash diagnostika", "Dvigatel", "Elektr tizimi", "Tormoz tizimi", "Transmissiya", "Osma va rul boshqaruvi", "Sovutish tizimi"],
+        ui["topic_label"],
+        list(sim_topic_labels.keys()),
+        format_func=lambda value: sim_topic_labels.get(value, value),
         key="sim_topic"
     )
     sim_level = st.selectbox(
-        "Shogird darajasi",
-        ["Boshlang‘ich", "O‘rta", "Ilg‘or"],
+        ui["level_label"],
+        list(sim_level_labels.keys()),
+        format_func=lambda value: sim_level_labels.get(value, value),
         key="sim_level"
     )
 
-    if st.button("🎲 Ustozdan yangi ustaxona topshirig‘i", use_container_width=True):
+    if st.button(f"🎲 {ui['new_task']}", use_container_width=True):
         st.session_state.sim_data = None
         st.session_state.sim_checked = False
         st.session_state.sim_round += 1
-        with st.spinner("Ustoz yangi o‘quv vaziyatini tayyorlamoqda..."):
+        with st.spinner(ui["generating_task"]):
             try:
                 st.session_state.sim_data = generate_simulator_challenge(
                     target_language, topic=sim_topic, difficulty=sim_level
                 )
             except Exception:
-                st.error("O‘quv vaziyatini yaratib bo‘lmadi. AI xizmati sozlamalarini tekshirib, qayta urinib ko‘ring.")
+                st.error(ui["task_error"])
 
     if st.session_state.sim_history:
-        with st.expander("📚 Shogirdning mashg‘ulotlar tarixi", expanded=False):
-            st.caption("Natijalar shu brauzer sessiyasi davomida saqlanadi; sahifani to‘liq yopganda yoki sessiya tugaganda tarix tiklanmasligi mumkin.")
+        with st.expander(f"📚 {ui['history']}", expanded=False):
+            st.caption(ui["history_caption"])
             for item in reversed(st.session_state.sim_history[-20:]):
                 mark = "✅" if item["correct"] else "↻"
                 st.write(f'{mark} {item["topic"]} · {item["level"]} · {item["selected"]}')
                 if not item["correct"]:
-                    st.caption(f'To‘g‘ri javob: {item["answer"]}')
+                    st.caption(f'{ui["correct_answer"]}: {item["answer"]}')
                 if item["objective"]:
-                    st.caption(f'Maqsad: {item["objective"]}')
+                    st.caption(f'{ui["objective"]}: {item["objective"]}')
 
     if st.session_state.sim_data:
         sim = st.session_state.sim_data
-        st.markdown("### 🧰 Ustoz topshirig‘i")
-        st.markdown(f"**O‘quv maqsadi:** {html.escape(sim.get('learning_objective', 'Diagnostik fikrlashni mashq qilish.'))}")
+        st.markdown(f"### 🧰 {ui['task_title']}")
+        st.markdown(f"**{ui['learning_objective']}:** {html.escape(sim.get('learning_objective', ''))}")
         st.text(sim.get("scenario", ""))
-        with st.expander("💡 Ustozdan kichik ishora"):
-            st.write(sim.get("mentor_hint", "Alomatlarni solishtiring va qaysi dalil sabablarni farqlashini o‘ylab ko‘ring."))
+        with st.expander(f"💡 {ui['mentor_hint']}"):
+            st.write(sim.get("mentor_hint", ui["mentor_hint_default"]))
 
-        st.markdown("### 🧑‍🔧 Shogird javobi")
+        st.markdown(f"### 🧑‍🔧 {ui['student_answer']}")
         choice = st.radio(
-            "Eng ehtimoliy sababni tanlang:",
+            ui["choose_cause"],
             sim.get("options", []),
             index=None,
             key=f"sim_choice_{st.session_state.sim_round}",
             disabled=st.session_state.sim_checked
         )
-        if st.button("✅ Javobimni ustozga tekshirtirish", disabled=st.session_state.sim_checked):
+        if st.button(f"✅ {ui['check_answer']}", disabled=st.session_state.sim_checked):
             if choice is None:
-                st.warning("Avval javoblardan birini tanlang.")
+                st.warning(ui["choose_first"])
             else:
                 st.session_state.sim_checked = True
                 is_correct = choice == sim["options"][sim["correct_index"]]
@@ -1083,14 +1304,14 @@ with tab2:
             correct_opt = sim["options"][sim["correct_index"]]
             selected = st.session_state.get(f"sim_choice_{st.session_state.sim_round}")
             if selected == correct_opt:
-                st.success("🎉 Barakalla! Javobingiz to‘g‘ri.")
+                st.success(f"🎉 {ui['correct_feedback']}")
             else:
-                st.warning("Yaxshi urinish. Keling, ustoz bilan sababini tahlil qilamiz.")
-                st.markdown(f"**To‘g‘ri javob:** {html.escape(correct_opt)}")
-            st.markdown("### 👨‍🏫 Ustozning tushuntirishi")
+                st.warning(ui["wrong_feedback"])
+                st.markdown(f"**{ui['correct_answer_heading']}** {html.escape(correct_opt)}")
+            st.markdown(f"### 👨‍🏫 {ui['teacher_explanation']}")
             st.text(sim.get("mechanic_explanation", ""))
-            st.caption("Eslatma: xavfli tekshiruv yoki ta’mirlash ishlarini faqat malakali ustoz nazoratida bajaring.")
-            if st.button("Keyingi topshiriq", use_container_width=True):
+            st.caption(ui["safety_note"])
+            if st.button(ui["next_task"], use_container_width=True):
                 st.session_state.sim_data = None
                 st.session_state.sim_checked = False
                 st.session_state.sim_round += 1
@@ -1098,13 +1319,13 @@ with tab2:
 
 
     st.divider()
-    st.subheader("🏁 Yakuniy bilim sinovi")
-    st.caption("10 ta aralash savol. Natija javoblarni topshirganingizdan keyin hisoblanadi. Bu o‘quv testi, rasmiy malaka sertifikati emas.")
+    st.subheader(f"🏁 {ui['final_exam']}")
+    st.caption(ui["final_exam_caption"])
     st.session_state.setdefault("final_exam_started", False)
     st.session_state.setdefault("final_exam_submitted", False)
     st.session_state.setdefault("final_exam_result", None)
 
-    if st.button("📝 Yakuniy sinovni boshlash", use_container_width=True):
+    if st.button(f"📝 {ui['start_exam']}", use_container_width=True):
         st.session_state.final_exam_started = True
         st.session_state.final_exam_submitted = False
         st.session_state.final_exam_result = None
@@ -1112,10 +1333,10 @@ with tab2:
 
     if st.session_state.final_exam_started:
         exam_answers = []
-        for q_index, question in enumerate(FINAL_EXAM, 1):
+        for q_index, question in enumerate(exam_items, 1):
             st.markdown(f"**{q_index}. {question['question']}**")
             answer = st.radio(
-                "Javobni tanlang:",
+                ui["choose_answer"],
                 question["options"],
                 index=None,
                 key=f"final_exam_answer_{question['id']}",
@@ -1125,47 +1346,47 @@ with tab2:
             exam_answers.append(answer)
 
         if not st.session_state.final_exam_submitted:
-            if st.button("📊 Javoblarni tekshirish", type="primary", use_container_width=True):
+            if st.button(f"📊 {ui['check_answers']}", type="primary", use_container_width=True):
                 if any(answer is None for answer in exam_answers):
-                    st.warning("Iltimos, barcha 10 savolga javob bering.")
+                    st.warning(ui["answer_all"])
                 else:
                     answer_indexes = [
                         question["options"].index(answer)
                         for question, answer in zip(FINAL_EXAM, exam_answers)
                     ]
-                    st.session_state.final_exam_result = grade_final_exam(answer_indexes)
+                    st.session_state.final_exam_result = grade_final_exam(answer_indexes, questions=exam_items)
                     st.session_state.final_exam_submitted = True
                     st.rerun()
 
         if st.session_state.final_exam_submitted and st.session_state.final_exam_result:
             result = st.session_state.final_exam_result
-            st.metric("Yakuniy natija", f"{result['percent']}%")
+            st.metric(ui["final_score"], f"{result['percent']}%")
             st.progress(result["percent"] / 100)
             if result["passed"]:
-                st.success(f"Sinovdan o‘tdingiz: {result['correct']} / {result['total']} to‘g‘ri javob.")
+                st.success(f"{ui['exam_pass']}: {result['correct']} / {result['total']}")
             else:
-                st.info(f"Yana mashq qilish tavsiya etiladi: {result['correct']} / {result['total']} to‘g‘ri javob. O‘tish mezoni — 70%.")
-            st.markdown("**Mavzular bo‘yicha natija**")
+                st.info(f"{ui['exam_retry']}: {result['correct']} / {result['total']} · {ui['pass_threshold']}: 70%")
+            st.markdown(f"**{ui['topic_results']}**")
             for topic, stats in result["topic_stats"].items():
                 st.write(f"{topic}: {stats['correct']} / {stats['total']}")
-            with st.expander("Ustoz izohi va javoblar tahlili", expanded=True):
+            with st.expander(ui["exam_review"], expanded=True):
                 for index, detail in enumerate(result["details"], 1):
                     symbol = "✅" if detail["is_correct"] else "↻"
                     st.markdown(f"{symbol} **{index}. {detail['topic']}**")
                     st.write(detail["explanation"])
-            st.caption("Natija faqat joriy brauzer sessiyasida saqlanadi; rasmiy sertifikat yoki amaliy malaka tasdig‘i hisoblanmaydi.")
-            if st.button("Sinovni qayta boshlash"):
+            st.caption(ui["session_only"])
+            if st.button(ui["restart_exam"]):
                 st.session_state.final_exam_started = False
                 st.session_state.final_exam_submitted = False
                 st.session_state.final_exam_result = None
-                for question in FINAL_EXAM:
+                for question in exam_items:
                     st.session_state.pop(f"final_exam_answer_{question['id']}", None)
                 st.rerun()
 
 with tab3:
-    st.subheader("📄 AI-Assisted Workshop Information Report (PDF)")
-    st.caption("Create a downloadable summary of the latest preliminary assessment. The report records the vehicle details and AI-assisted explanation; it is not an inspection certificate or a confirmed repair quote.")
-    st.info("A report becomes available after you complete an analysis in the AI Diagnostics tab. Check the vehicle details before downloading.")
+    st.subheader(f"📄 {ui['pdf_tab_title']}")
+    st.caption(ui["pdf_caption"])
+    st.info(ui["pdf_info"])
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
         eco = st.session_state.last_eco
@@ -1185,15 +1406,16 @@ with tab3:
             mileage=report_profile["mileage"],
             diagnosis=diag,
             eco_data=eco,
-            target_language=report_profile["target_language"]
+            target_language=report_profile["target_language"],
+            localized_headers=ui.get("pdf_headers")
         )
 
-        st.success("✅ AI-assisted diagnostic information report is ready.")
+        st.success(f"✅ {ui['pdf_ready']}")
         st.download_button(
-            label="📥 DOWNLOAD AI DIAGNOSTIC REPORT (.pdf)",
+            label=f"📥 {ui['download_pdf']}",
             data=pdf_bytes,
             file_name=f"AhmedovsMotors_Report_{report_vehicle_label.replace(' ', '_')}.pdf",
             mime="application/pdf"
         )
     else:
-        st.info("Run an AI analysis in Tab 1 first to generate the information report.")
+        st.info(ui["pdf_missing"])
