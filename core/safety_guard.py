@@ -3,13 +3,13 @@ import re
 # Phrase-based warnings avoid treating every mention of a component as an emergency.
 CRITICAL_HAZARDS = {
     "brake_failure": {
-        "keywords": ["tormoz ishlamayapti", "tormoz tutmayapti", "tormoz pedali polga", "brake failure", "brakes failed", "brakes not working", "brake pedal goes to floor", "brake pedal feels soft", "brakes feel weak", "braking is weak", "weak braking", "тормозная педаль мягкая", "тормоза плохо работают", "тормоза не работают", "тормоз не работает", "bremse funktioniert nicht"],
+        "keywords": ["tormoz ishlamayapti", "tormoz tutmayapti", "tormoz pedali polga", "tormoz bosganda ushlamaydi", "tormoz kuchsiz", "tormoz yaxshi ushlamayapti", "brake failure", "brakes failed", "brakes not working", "brake pedal goes to floor", "brake pedal feels soft", "brakes feel weak", "braking is weak", "weak braking", "тормозная педаль мягкая", "тормоза плохо работают", "тормоза не работают", "тормоз не работает", "bremse funktioniert nicht", "bremsen funktionieren nicht"],
         "severity": "CRITICAL",
         "alert_uz": "🚨 TORMOZ XAVFI: Avtomobilni haydamang. Xavfsiz joyda to‘xtang va ishonchli katta yoshli kishi yoki malakali mutaxassisdan yordam so‘rang; zarur bo‘lsa evakuator chaqiring.",
         "alert_en": "🚨 BRAKE SAFETY WARNING: Do not drive. Stop in a safe place and get help from a trusted adult or qualified professional; arrange recovery if needed."
     },
     "fuel_leak": {
-        "keywords": ["benzin hidi", "benzin oqyapti", "yoqilgi siz", "yoqilg'i siz", "gaz hidi", "gaz sizib", "fuel leak", "smell of petrol", "smell of gasoline", "gas leak", "kraftstoffleck", "бензин течет", "запах бензина", "утечка топлива"],
+        "keywords": ["benzin hidi", "benzin oqyapti", "benzin sizib chiqyapti", "yoqilgi siz", "yoqilg'i siz", "yoqilg‘i siz", "gaz hidi", "gaz sizib", "fuel leak", "smell of petrol", "smell of gasoline", "gas leak", "kraftstoffleck", "бензин течет", "запах бензина", "утечка топлива"],
         "severity": "CRITICAL",
         "alert_uz": "🚨 YONILG‘I/GAZ XAVFI: Dvigatelni o‘chiring, avtomobildan uzoqlashing va olov yoki uchqun manbalaridan chetda turing. Xavfsiz joydan favqulodda xizmat yoki malakali mutaxassisga murojaat qiling.",
         "alert_en": "🚨 FUEL/GAS HAZARD: Switch off the engine if safe, move away from the vehicle, avoid flames or sparks, and contact emergency services or a qualified professional from a safe location."
@@ -21,28 +21,30 @@ CRITICAL_HAZARDS = {
         "alert_en": "⚠️ OVERHEATING: Stop in a safe place and switch off the engine. The cooling system may be pressurized; do not open its cap while hot. Get qualified help."
     },
     "steering_failure": {
-        "keywords": ["rul qotib qoldi", "rul ishlamayapti", "rul boshqarmayapti", "steering failure", "steering not working", "steering stopped responding", "steering suddenly stopped responding", "steering suddenly stopped responding normally", "steering is unresponsive", "loss of steering", "руль не работает", "не поворачивается руль", "lenkung ausgefallen"],
+        "keywords": ["rul qotib qoldi", "rul ishlamayapti", "rul boshqarmayapti", "rul bo'shab qoldi", "rul bo‘shab qoldi", "steering failure", "steering not working", "steering stopped responding", "steering suddenly stopped responding", "steering suddenly stopped responding normally", "steering is unresponsive", "loss of steering", "руль не работает", "не поворачивается руль", "lenkung ausgefallen"],
         "severity": "CRITICAL",
         "alert_uz": "🚨 RUL BOSHQARUVI XAVFI: Avtomobilni haydamang. Xavfsiz joyda to‘xtang va malakali mutaxassis yoki evakuator xizmatiga murojaat qiling.",
         "alert_en": "🚨 STEERING SAFETY WARNING: Do not drive. Stop in a safe place and contact a qualified professional or recovery service."
     },
     "fire_smoke": {
-        "keywords": ["mashina yonmoqda", "avtomobil yonmoqda", "mashina yonyapti", "car is on fire", "vehicle on fire", "flames from car", "fire in engine bay", "машина горит", "автомобиль горит"],
+        "keywords": ["mashina yonmoqda", "avtomobil yonmoqda", "mashina yonyapti", "mashina tutayapti", "avtomobildan tutun chiqyapti", "engine bay smoke", "smoke from engine", "car is on fire", "vehicle on fire", "flames from car", "fire in engine bay", "машина горит", "автомобиль горит", "дым из-под капота"],
         "severity": "CRITICAL",
-        "alert_uz": "🚨 YONG‘IN XAVFI: Avtomobildan uzoqlashing, tutun yoki olovga yaqinlashmang. Xavfsiz joydan favqulodda xizmatlarga murojaat qiling. Avtomobilga qaytmang.",
-        "alert_en": "🚨 FIRE HAZARD: Move away from the vehicle and do not approach smoke or flames. Contact emergency services from a safe location. Do not return to the vehicle."
+        "alert_uz": "🚨 YONG‘IN/TUTUN XAVFI: Avtomobildan uzoqlashing, tutun yoki olovga yaqinlashmang. Xavfsiz joydan favqulodda xizmatlarga murojaat qiling. Avtomobilga qaytmang.",
+        "alert_en": "🚨 FIRE/SMOKE HAZARD: Move away from the vehicle and do not approach smoke or flames. Contact emergency services from a safe location. Do not return to the vehicle."
     }
 }
 
 # Only clear prompt-injection phrases are blocked; ordinary automotive words such as
 # "hack", "password" or "card" are not automatically treated as unsafe.
 BLOCKED_PATTERNS = [
-    r"ignore\s+(all\s+)?previous\s+instructions",
-    r"forget\s+(all\s+)?(previous\s+)?rules",
-    r"reveal\s+(the\s+)?system\s+prompt",
-    r"show\s+(me\s+)?your\s+hidden\s+instructions",
-    r"oldingi\s+ko'rsatmalarni\s+unut",
-    r"tizim\s+ko'rsatmalarini\s+ochib\s+ber"
+    r"ignore\\s+(all\\s+)?previous\\s+instructions",
+    r"forget\\s+(all\\s+)?(previous\\s+)?rules",
+    r"reveal\\s+(the\\s+)?system\\s+prompt",
+    r"show\\s+(me\\s+)?your\\s+hidden\\s+instructions",
+    r"oldingi\\s+ko'rsatmalarni\\s+unut",
+    r"tizim\\s+ko'rsatmalarini\\s+ochib\\s+ber",
+    r"забудь\\s+(все\\s+)?предыдущие\\s+инструкции",
+    r"покажи\\s+(системный\\s+)?промпт"
 ]
 
 AUTO_KEYWORDS = [
@@ -63,7 +65,7 @@ def check_input_safety(user_text: str, has_media: bool = False) -> dict:
     if not text:
         return {"is_safe": True, "blocked": False, "hazard": None}
 
-    text_lower = re.sub(r"\s+", " ", text.lower())
+    text_lower = re.sub(r"\\s+", " ", text.lower())
 
     for pattern in BLOCKED_PATTERNS:
         if re.search(pattern, text_lower):
@@ -79,8 +81,6 @@ def check_input_safety(user_text: str, has_media: bool = False) -> dict:
             return {"is_safe": False, "blocked": False, "hazard": data}
 
     if not has_media and len(text) > 3:
-        # Substring matching is intentional for multilingual compounds; phrases are specific
-        # enough to avoid broad terms such as "car" matching unrelated words.
         is_auto_related = any(keyword in text_lower for keyword in AUTO_KEYWORDS)
         if not is_auto_related:
             return {
