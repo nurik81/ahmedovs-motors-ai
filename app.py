@@ -864,18 +864,7 @@ with st.sidebar:
     reference_image = None
     if vehicle_label and car_year:
         reference_image = find_vehicle_reference_image(car_brand, car_model, car_year)
-        if reference_image:
-            year_note = ui["year_reference"] if reference_image.get("year_match") else ui["year_unverified"]
-            st.image(reference_image["url"], caption=f"{vehicle_label} · {car_year} · reference image ({year_note})", use_container_width=True)
-            source_label = html.escape(reference_image.get("title", "Wikimedia Commons image"))
-            license_label = html.escape(reference_image.get("license", "License details unavailable"))
-            artist_label = html.escape(reference_image.get("artist", "Creator not listed"))
-            file_page = reference_image.get("file_page", "")
-            if file_page:
-                st.caption(f"{ui['image_source']}: [Wikimedia Commons — {source_label}]({file_page}) · {ui['license_label']}: {license_label} · {ui['creator_label']}: {artist_label}")
-            else:
-                st.caption(f"{ui['image_source']}: {source_label} · {ui['license_label']}: {license_label} · {ui['creator_label']}: {artist_label}")
-        else:
+        if not reference_image:
             st.info(ui["no_reference"])
 
     st.divider()
@@ -916,6 +905,19 @@ st.markdown(f"""
     <div class="hero-media">{hero_image_markup}<div class="hero-media-label">{html.escape(str(vehicle_label or "AHMEDOV’S MOTORS AI"))}</div></div>
 </section>
 """, unsafe_allow_html=True)
+
+if reference_image:
+    source_label = html.escape(reference_image.get("title", "Wikimedia Commons image"))
+    license_label = html.escape(reference_image.get("license", "License details unavailable"))
+    artist_label = html.escape(reference_image.get("artist", "Creator not listed"))
+    file_page = reference_image.get("file_page", "")
+    year_note = ui["year_reference"] if reference_image.get("year_match") else ui["year_unverified"]
+    image_credit = f"{ui['image_source']}: "
+    if file_page:
+        image_credit += f"[Wikimedia Commons — {source_label}]({file_page})"
+    else:
+        image_credit += source_label
+    st.caption(f"{vehicle_label} · {car_year} · {year_note} · {image_credit} · {ui['license_label']}: {license_label} · {ui['creator_label']}: {artist_label}")
 
 st.markdown(f"""
 <div class="live-hud-banner">
