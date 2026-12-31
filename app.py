@@ -720,6 +720,22 @@ with st.sidebar:
             "Boshlang‘ich": "Boshlang‘ich",
             "O‘rta": "O‘rta",
             "Ilg‘or": "Ilg‘or"
+        },
+        "pdf_headers": {
+            "s1": "1. VEHICLE PROFILE",
+            "s2": "2. DIAGNOSTIC SUMMARY AND SAFETY",
+            "s3": "3. TECHNICAL EXPLANATION",
+            "s4": "4. RECOMMENDED WORKSHOP ACTIONS",
+            "s5": "5. COST AND ENVIRONMENTAL DATA STATUS",
+            "brand": "Make and model", "eng": "Engine type", "odo": "Mileage",
+            "conf": "Assessment status", "risk": "Risk level", "fault": "Primary fault",
+            "adv": "Safety advice", "rep": "Repair", "co2": "CO2 emissions",
+            "fuel": "Fuel consumption", "date": "Date", "language": "Language",
+            "assessment": "Preliminary / unverified",
+            "report_subtitle": "AI-ASSISTED VEHICLE INFORMATION REPORT",
+            "report_notice": "Preliminary educational information — not an official inspection or certificate",
+            "report_footer": "Generated with Ahmedov's Motors AI | AI-assisted preliminary information",
+            "note": "Repair costs and environmental figures have not been independently measured or verified. A reliable estimate requires actual vehicle fuel type and consumption, local prices, and confirmed fault data. This report therefore does not present speculative savings or repair costs."
         }
     }
     if target_language in {"English", "🇬🇧 English"}:
@@ -1114,7 +1130,8 @@ with tab1:
             mileage=report_profile["mileage"],
             diagnosis=diag,
             eco_data=eco,
-            target_language=report_profile["target_language"]
+            target_language=report_profile["target_language"],
+            localized_headers=ui.get("pdf_headers")
         )
         st.download_button(
             label=f"📥 {ui['download_pdf']}",
@@ -1360,7 +1377,8 @@ with tab3:
             mileage=report_profile["mileage"],
             diagnosis=diag,
             eco_data=eco,
-            target_language=report_profile["target_language"]
+            target_language=report_profile["target_language"],
+            localized_headers=ui.get("pdf_headers")
         )
 
         st.success(f"✅ {ui['pdf_ready']}")
