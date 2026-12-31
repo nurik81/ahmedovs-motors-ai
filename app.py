@@ -1151,7 +1151,9 @@ with tab2:
         st.progress(learning_progress["percent"] / 100)
         st.caption(f"{ui['progress']}: {learning_progress['completed']} / {learning_progress['total']} · {learning_progress['percent']}%")
         if learning_progress["next_module"]:
-            st.info(f"{ui['next_module']}: {learning_progress['next_module']['title']}")
+            next_id = learning_progress["next_module"]["id"]
+            localized_next = next((item for item in curriculum_items if item.get("id") == next_id), learning_progress["next_module"])
+            st.info(f"{ui['next_module']}: {localized_next['title']}")
         else:
             st.success(ui["all_modules_done"])
 
@@ -1169,9 +1171,13 @@ with tab2:
     rate_col.metric(ui["learning_accuracy"], f"{accuracy:.0f}%")
     study_tip = get_simulator_recommendation(st.session_state.sim_history)
     if study_tip:
+        recommended_module = next(
+            (item for item in curriculum_items if item.get("id") == study_tip["module"]["id"]),
+            study_tip["module"]
+        )
         st.info(
-            f"👨‍🏫 Ustoz tavsiyasi: **{study_tip['topic']}** mavzusida {study_tip['misses']} ta xato qayd etildi. "
-            f"Takrorlash uchun: **{study_tip['module']['title']}** bo‘limini ko‘rib chiqing."
+            f"👨‍🏫 {ui['mentor_tip']}: **{sim_topic_labels.get(study_tip['topic'], study_tip['topic'])}** · "
+            f"{study_tip['misses']} · {ui['next_module']}: **{recommended_module['title']}**"
         )
     elif st.session_state.sim_attempted:
         st.success("Hozircha xatolar qayd etilmadi. Keyingi mashg‘ulotlarda ham dalillarni solishtirishni davom ettiring.")
