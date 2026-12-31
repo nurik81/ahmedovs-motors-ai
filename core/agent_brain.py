@@ -325,4 +325,3 @@ def translate_ui_strings(base_ui: dict, target_language: str) -> dict:
         except Exception as exc:
             last_error = exc
     return base_ui
-        return base_ui
