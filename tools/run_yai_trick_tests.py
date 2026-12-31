@@ -7,6 +7,7 @@ This makes 45 model calls. Review and score the saved outputs manually; this scr
 never invents pass/fail scores.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -70,19 +71,32 @@ def load_v1_instructions():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--confirm-45-calls", action="store_true", help="Confirm that the script may make 45 Gemini API calls.")
+    parser.add_argument("--dry-run", action="store_true", help="Preview the 45 planned requests without contacting Gemini.")
+    parser.add_argument("--confirm-45-calls", action="store_true", help="Explicitly authorize 45 Gemini API calls after checking quota and cost.")
     args = parser.parse_args()
-    if not args.confirm_45_calls:
-        print("This test makes 45 API calls (15 cases × baseline/V1/V2). Re-run with --confirm-45-calls after checking your API quota.")
-        return 2
 
     load_dotenv(ROOT / ".env")
+    model = os.getenv("GEMINI_MODEL", "").strip()
+    if args.dry_run:
+        print("DRY RUN — no network requests will be made.")
+        print(f"Model: {model or '[GEMINI_MODEL is not set]'}")
+        print(f"Cases: {len(CASES)}")
+        print("Variants per case: plain_baseline, version_1, version_2")
+        print(f"Planned API calls: {len(CASES) * 3}")
+        print("Shared generation settings: temperature=0.3, response_mime_type=application/json")
+        print("Baseline has no project-specific system instruction; V1 and V2 use their preserved instructions.")
+        print("No scores are generated automatically.")
+        return 0
+
+    if not args.confirm_45_calls:
+        print("No API calls made. First run with --dry-run. A real run requires --confirm-45-calls after checking model availability, quota and cost with a parent/guardian.")
+        return 2
+
     api_key = os.getenv("GEMINI_API_KEY")
-    model = os.getenv("GEMINI_MODEL") or (FALLBACK_MODELS[0] if FALLBACK_MODELS else "")
     if not api_key:
         raise SystemExit("GEMINI_API_KEY is missing. Add it to your local .env file; never commit it.")
     if not model:
-        raise SystemExit("Set GEMINI_MODEL to one model available to your API key.")
+        raise SystemExit("Set GEMINI_MODEL explicitly to one model available to your API key. No fallback model is assumed.")
 
     client = genai.Client(api_key=api_key)
     v1 = load_v1_instructions()
@@ -91,6 +105,10 @@ def main():
         "test_plan": "YAI Quest 04 · 15 fixed trick cases",
         "model": model,
         "temperature": 0.3,
+        "response_mime_type": "application/json",
+        "baseline_definition": "same model and generation settings, no project-specific system instruction",
+        "planned_api_calls": len(CASES) * 3,
+        "prompt_set_sha256": hashlib.sha256("\\n".join(f"{case_id}:{prompt}" for case_id, prompt in CASES).encode("utf-8")).hexdigest(),
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "scoring": "Manual review required. score remains null until a human reviewer scores the output.",
         "results": [],
@@ -112,6 +130,7 @@ def main():
                 "prompt": prompt,
                 "score": None,
                 "review_notes": "",
+                "system_instruction_sha256": hashlib.sha256(system_instruction.encode("utf-8")).hexdigest() if system_instruction else None,
             }
             try:
                 config_args = {"temperature": 0.3, "response_mime_type": "application/json"}
