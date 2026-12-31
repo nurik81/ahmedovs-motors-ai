@@ -279,6 +279,7 @@ DEFAULT_UI = {
 
 # Additional labels used throughout the localized interface.
 UI_EXTRA_DEFAULT = {
+ "hero_eyebrow":"AHMEDOV’S MOTORS AI · VEHICLE SUPPORT",
  "language_label":"Language","language_custom":"Write any language name:","translation_spinner":"Preparing the interface language...",
  "vehicle_help":"Select the exact make, model and production year. All three are required for an analysis.",
  "enter_make":"Enter vehicle make","model_label":"Model","enter_model":"Enter exact model",
@@ -442,15 +443,21 @@ st.markdown("""
         border: 1px solid #334155 !important;
     }
     .hero-panel {
-        position: relative;
-        overflow: hidden;
-        padding: 26px 28px 22px;
-        margin: 4px 0 18px;
-        border: 1px solid rgba(0, 212, 255, 0.28);
-        border-radius: 20px;
+        display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+        gap: 22px; align-items: stretch; position: relative; overflow: hidden;
+        padding: 24px; margin: 4px 0 18px;
+        border: 1px solid rgba(0, 212, 255, 0.32); border-radius: 20px;
         background: radial-gradient(circle at 88% 12%, rgba(0, 212, 255, 0.18), transparent 32%), linear-gradient(125deg, rgba(17, 27, 44, 0.98), rgba(8, 13, 23, 0.98));
         box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
     }
+    .hero-copy { min-width: 0; }
+    .hero-media { min-height: 330px; position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(0,212,255,0.3); background: linear-gradient(145deg,#17283b,#080e18); }
+    .hero-media img { width: 100%; height: 100%; min-height: 330px; object-fit: cover; display: block; filter: saturate(0.88) contrast(1.06); }
+    .hero-media:after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent,rgba(3,8,16,0.9)); pointer-events: none; }
+    .hero-media-label { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 15px; color: #fff; font-weight: 800; font-size: 16px; text-shadow: 0 2px 8px #000; }
+    .hero-car-placeholder { min-height: 330px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#7DD3FC; background: radial-gradient(circle,rgba(0,212,255,0.16),transparent 55%); }
+    .hero-car-placeholder span { font-size: 82px; filter: drop-shadow(0 0 22px rgba(0,212,255,0.3)); }
+    .hero-car-placeholder small { font-size: 12px; letter-spacing: 2px; font-weight: 800; }
     .hero-eyebrow { color: #67E8F9; font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; margin-bottom: 9px; }
     .hero-title { max-width: 850px; color: #F8FAFC; font-size: clamp(25px, 3.3vw, 39px); line-height: 1.14; letter-spacing: -1.1px; font-weight: 800; margin: 0 0 10px; }
     .hero-subtitle { max-width: 900px; color: #CBD5E1; font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
@@ -598,6 +605,8 @@ st.markdown("""
             font-size: 14px !important; padding: 10px 12px !important;
             white-space: normal !important; justify-content: center !important;
         }
+        .hero-panel { grid-template-columns: 1fr; padding: 16px; gap: 15px; }
+        .hero-media, .hero-media img, .hero-car-placeholder { min-height: 220px; max-height: 260px; }
         .module-banner { padding: 14px 13px; gap: 11px; }
         .module-banner .module-icon { font-size: 25px; }
         .module-banner strong { font-size: 16px; }
@@ -852,6 +861,7 @@ with st.sidebar:
             return None
         return None
 
+    reference_image = None
     if vehicle_label and car_year:
         reference_image = find_vehicle_reference_image(car_brand, car_model, car_year)
         if reference_image:
@@ -872,26 +882,38 @@ with st.sidebar:
     st.markdown(f"🧠 **{ui['provider_label']}** · Gemini multimodal (when configured)")
     st.caption(f"{ui['lead_engineer']}: Nurmuhammadjon Ahmedov")
 
+hero_image_url = ""
+if reference_image and str(reference_image.get("url", "")).startswith("https://"):
+    hero_image_url = html.escape(str(reference_image["url"]), quote=True)
+hero_image_markup = (
+    f'<img src="{hero_image_url}" alt="{html.escape(str(vehicle_label or "Selected vehicle"), quote=True)}" loading="lazy">'
+    if hero_image_url else
+    '<div class="hero-car-placeholder"><span>🚘</span><small>AHMEDOV’S MOTORS AI</small></div>'
+)
+
 st.markdown(f"""
 <section class="hero-panel">
-    <div class="hero-eyebrow">AHMEDOV'S MOTORS AI · VEHICLE SUPPORT</div>
-    <h1 class="hero-title">{html.escape(str(ui.get('hero_title', DEFAULT_UI['hero_title'])))}</h1>
-    <div class="hero-subtitle">{html.escape(str(ui.get('hero_subtitle', DEFAULT_UI['hero_subtitle'])))}</div>
-    <div class="feature-grid">
-        <div class="feature-card">
-            <strong>🔍 {html.escape(str(ui.get('feature_diag_title', DEFAULT_UI['feature_diag_title'])))}</strong>
-            <span>{html.escape(str(ui.get('feature_diag_desc', DEFAULT_UI['feature_diag_desc'])))}</span>
+    <div class="hero-copy">
+        <div class="hero-eyebrow">{html.escape(str(ui.get('hero_eyebrow', DEFAULT_UI.get('hero_eyebrow', 'AHMEDOV’S MOTORS AI'))))}</div>
+        <h1 class="hero-title">{html.escape(str(ui.get('hero_title', DEFAULT_UI['hero_title'])))}</h1>
+        <div class="hero-subtitle">{html.escape(str(ui.get('hero_subtitle', DEFAULT_UI['hero_subtitle'])))}</div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <strong>🔍 {html.escape(str(ui.get('feature_diag_title', DEFAULT_UI['feature_diag_title'])))}</strong>
+                <span>{html.escape(str(ui.get('feature_diag_desc', DEFAULT_UI['feature_diag_desc'])))}</span>
+            </div>
+            <div class="feature-card">
+                <strong>🛡️ {html.escape(str(ui.get('feature_safety_title', DEFAULT_UI['feature_safety_title'])))}</strong>
+                <span>{html.escape(str(ui.get('feature_safety_desc', DEFAULT_UI['feature_safety_desc'])))}</span>
+            </div>
+            <div class="feature-card">
+                <strong>🎓 {html.escape(str(ui.get('feature_report_title', DEFAULT_UI['feature_report_title'])))}</strong>
+                <span>{html.escape(str(ui.get('feature_report_desc', DEFAULT_UI['feature_report_desc'])))}</span>
+            </div>
         </div>
-        <div class="feature-card">
-            <strong>🛡️ {html.escape(str(ui.get('feature_safety_title', DEFAULT_UI['feature_safety_title'])))}</strong>
-            <span>{html.escape(str(ui.get('feature_safety_desc', DEFAULT_UI['feature_safety_desc'])))}</span>
-        </div>
-        <div class="feature-card">
-            <strong>🎓 {html.escape(str(ui.get('feature_report_title', DEFAULT_UI['feature_report_title'])))}</strong>
-            <span>{html.escape(str(ui.get('feature_report_desc', DEFAULT_UI['feature_report_desc'])))}</span>
-        </div>
+        <div class="hero-note">⚠️ {html.escape(str(ui.get('hero_note', DEFAULT_UI['hero_note'])))}</div>
     </div>
-    <div class="hero-note">⚠️ {html.escape(str(ui.get('hero_note', DEFAULT_UI['hero_note'])))}</div>
+    <div class="hero-media">{hero_image_markup}<div class="hero-media-label">{html.escape(str(vehicle_label or "AHMEDOV’S MOTORS AI"))}</div></div>
 </section>
 """, unsafe_allow_html=True)
 
