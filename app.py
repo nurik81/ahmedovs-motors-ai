@@ -1,5 +1,7 @@
 import html
+import requests
 import streamlit as st
+from core.vehicle_catalog import VEHICLE_CATALOG, OTHER_OPTION, SELECT_OPTION, get_models
 from dotenv import load_dotenv
 from core.safety_guard import check_input_safety
 from core.agent_brain import (
@@ -593,8 +595,25 @@ with st.sidebar:
 
     st.divider()
     st.markdown(f"**{ui['veh_hdr']}**")
-    car_brand = st.text_input(ui["car_lbl"], value="", placeholder=ui["car_ph"])
-    car_year = st.number_input(ui["yr_lbl"], min_value=1985, max_value=2027, value=2020)
+    st.caption("Select the exact make, model and production year. All three are required for an analysis.")
+    make_options = [SELECT_OPTION] + sorted(VEHICLE_CATALOG.keys()) + [OTHER_OPTION]
+    selected_make = st.selectbox(ui["car_lbl"], make_options, index=0, key="vehicle_make_select")
+    if selected_make == OTHER_OPTION:
+        car_brand = st.text_input("Enter vehicle make", key="vehicle_make_custom").strip()
+        model_options = [SELECT_OPTION, OTHER_OPTION]
+    else:
+        car_brand = "" if selected_make == SELECT_OPTION else selected_make
+        model_options = [SELECT_OPTION] + get_models(car_brand) if car_brand else [SELECT_OPTION]
+    selected_model = st.selectbox("Model", model_options, index=0, key="vehicle_model_select")
+    if selected_model == OTHER_OPTION:
+        car_model = st.text_input("Enter exact model", key="vehicle_model_custom").strip()
+    else:
+        car_model = "" if selected_model == SELECT_OPTION else selected_model
+    year_options = [SELECT_OPTION] + list(range(2026, 1885, -1))
+    selected_year = st.selectbox(ui["yr_lbl"], year_options, index=0, key="vehicle_year_select")
+    car_year = None if selected_year == SELECT_OPTION else selected_year
+    vehicle_label = " ".join(part for part in (car_brand, car_model) if part).strip()
+
     engine_type = st.selectbox(
         ui["eng_lbl"],
         [
@@ -606,6 +625,46 @@ with st.sidebar:
         ]
     )
     mileage = st.number_input(ui["mil_lbl"], min_value=0, max_value=1000000, value=50000, step=1000)
+
+    @st.cache_data(ttl=86400, show_spinner=False)
+    def find_vehicle_reference_image(make: str, model: str):
+        """Find a model-labelled reference image; never substitute a generic car."""
+        if not make or not model:
+            return None
+        try:
+            response = requests.get(
+                "https://commons.wikimedia.org/w/api.php",
+                params={
+                    "action": "query", "generator": "search",
+                    "gsrsearch": f'filetype:bitmap "{make}" "{model}" automobile',
+                    "gsrnamespace": 6, "gsrlimit": 12,
+                    "prop": "imageinfo", "iiprop": "url|extmetadata",
+                    "iiurlwidth": 1000, "format": "json"
+                },
+                headers={"User-Agent": "AhmedovsMotorsAI/1.0 (vehicle reference lookup)"},
+                timeout=6
+            )
+            response.raise_for_status()
+            pages = response.json().get("query", {}).get("pages", {})
+            tokens = [x for x in (make + " " + model).lower().replace("-", " ").split() if len(x) > 1]
+            for page in sorted(pages.values(), key=lambda item: item.get("index", 999)):
+                title = page.get("title", "").lower().replace("_", " ")
+                if not all(token in title for token in tokens):
+                    continue
+                info = (page.get("imageinfo") or [{}])[0]
+                image_url = info.get("thumburl") or info.get("url")
+                if image_url and image_url.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    return {"url": image_url, "title": page.get("title", "")}
+        except Exception:
+            return None
+        return None
+
+    if vehicle_label and car_year:
+        reference_image = find_vehicle_reference_image(car_brand, car_model)
+        if reference_image:
+            st.image(reference_image["url"], caption=f"{vehicle_label} · reference image (exact year/trim may vary)", use_container_width=True)
+        else:
+            st.info("No model-labelled reference image found. The selected vehicle details will still be used for analysis.")
 
     st.divider()
     st.markdown("🧠 **AI analysis provider** · Gemini multimodal (used when configured)")
@@ -722,7 +781,9 @@ with tab1:
     )
 
     if st.button(ui["run_btn"]):
-        if not symptoms_text and not audio_file and not image_file:
+        if not car_brand or not car_model or not car_year:
+            st.warning("Please select or enter the vehicle make, exact model and production year before analysis.")
+        elif not symptoms_text and not audio_file and not image_file:
             st.warning("Please enter symptoms, upload an engine sound, or attach a dashboard photo.")
         else:
             st.session_state.agent_step = 2
@@ -770,7 +831,7 @@ with tab1:
                             i_bytes = image_file.getvalue() if image_file else None
 
                             diag = run_diagnostic_agent(
-                                car_brand=car_brand or "Standard Passenger Vehicle",
+                                car_brand=vehicle_label,
                                 car_year=car_year,
                                 engine_type=engine_type,
                                 mileage=mileage,
@@ -882,7 +943,7 @@ with tab3:
             pdf_lang = target_language
 
         pdf_bytes = generate_workshop_pdf(
-            car_brand=car_brand or "Passenger Vehicle",
+            car_brand=vehicle_label,
             car_year=car_year,
             engine_type=engine_type,
             mileage=mileage,
@@ -895,7 +956,7 @@ with tab3:
         st.download_button(
             label="📥 DOWNLOAD AI DIAGNOSTIC REPORT (.pdf)",
             data=pdf_bytes,
-            file_name=f"AhmedovsMotors_Report_{(car_brand or 'Car').replace(' ', '_')}.pdf",
+            file_name=f"AhmedovsMotors_Report_{vehicle_label.replace(' ', '_')}.pdf",
             mime="application/pdf"
         )
     else:
