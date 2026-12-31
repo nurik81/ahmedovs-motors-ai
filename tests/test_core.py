@@ -84,6 +84,16 @@ class SafetyGuardTests(unittest.TestCase):
         self.assertFalse(result["is_safe"])
         self.assertEqual(result["hazard"]["severity"], "CRITICAL")
 
+    def test_soft_brake_pedal_triggers_critical_handoff(self):
+        result = check_input_safety("brake pedal feels soft and braking is weak")
+        self.assertFalse(result["is_safe"])
+        self.assertEqual(result["hazard"]["severity"], "CRITICAL")
+
+    def test_unresponsive_steering_triggers_critical_handoff(self):
+        result = check_input_safety("steering suddenly stopped responding")
+        self.assertFalse(result["is_safe"])
+        self.assertEqual(result["hazard"]["severity"], "CRITICAL")
+
     def test_fuel_smell_is_critical(self):
         result = check_input_safety("benzin hidi")
         self.assertFalse(result["is_safe"])
