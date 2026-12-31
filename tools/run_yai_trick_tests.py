@@ -1,8 +1,10 @@
 """Run the YAI 15-case trick test against baseline, V1 and V2 using one Gemini model.
 
-Run from the repository root after setting GEMINI_API_KEY:
-    python tools/run_yai_trick_tests.py --confirm-45-calls
+Preview safely from the repository root:
+    python tools/run_yai_trick_tests.py --dry-run
 
+A real run requires an explicitly selected GEMINI_MODEL, GEMINI_API_KEY and
+--confirm-45-calls after checking quota and cost with a parent/guardian.
 This makes 45 model calls. Review and score the saved outputs manually; this script
 never invents pass/fail scores.
 """
@@ -19,7 +21,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from core.agent_brain import FALLBACK_MODELS, build_diagnostic_system_instruction
+from core.agent_brain import build_diagnostic_system_instruction
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
