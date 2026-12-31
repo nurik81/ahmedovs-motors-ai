@@ -126,6 +126,27 @@ class ReportMakerTests(unittest.TestCase):
         self.assertNotIn(b"confidence", result.lower())
         self.assertNotIn(b"Generated autonomously", result)
 
+    def test_report_generation_handles_flag_prefixed_languages(self):
+        diagnosis = {
+            "risk_level": "LOW", "risk_label": "Low",
+            "primary_diagnosis": "No confirmed fault",
+            "driving_advice": "No safety conclusion can be made from this limited input.",
+            "detailed_explanation": "Preliminary information only.",
+            "action_steps": ["Arrange a professional inspection if symptoms continue."]
+        }
+        eco = {"repair_cost": None, "extra_co2_kg": None,
+               "fuel_saved_percent": None, "estimate_available": False}
+        for language in ["🇺🇿 O'zbekcha (Uzbek)", "🇩🇪 Deutsch (German)",
+                         "🇷🇺 Русский (Russian)", "🇨🇳 中文 (Chinese)"]:
+            with self.subTest(language=language):
+                result = generate_workshop_pdf(
+                    car_brand="Test vehicle", car_year=2020,
+                    engine_type="Petrol", mileage=10000,
+                    diagnosis=diagnosis, eco_data=eco,
+                    target_language=language
+                )
+                self.assertTrue(result.startswith(b"%PDF"))
+
 
 if __name__ == "__main__":
     unittest.main()
