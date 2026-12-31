@@ -2,11 +2,37 @@ import unittest
 
 from core.safety_guard import check_input_safety
 from core.eco_calculator import calculate_impact
+from core.learning_path import CURRICULUM, get_learning_progress
 from core.agent_brain import (
     _validate_simulator_challenge, _validate_simulator_request,
     SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS
 )
 from core.report_maker import generate_workshop_pdf, get_pdf_note
+
+
+class LearningPathTests(unittest.TestCase):
+    def test_curriculum_has_unique_module_ids(self):
+        ids = [module["id"] for module in CURRICULUM]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertGreaterEqual(len(ids), 7)
+
+    def test_learning_progress_counts_only_known_modules(self):
+        result = get_learning_progress(["engine", "unknown", "engine"])
+        self.assertEqual(result["completed"], 1)
+        self.assertEqual(result["total"], len(CURRICULUM))
+        self.assertEqual(result["percent"], round(100 / len(CURRICULUM)))
+        self.assertEqual(result["next_module"]["id"], "vehicle_basics")
+
+    def test_learning_progress_handles_all_modules_completed(self):
+        result = get_learning_progress([module["id"] for module in CURRICULUM])
+        self.assertEqual(result["completed"], len(CURRICULUM))
+        self.assertEqual(result["percent"], 100)
+        self.assertIsNone(result["next_module"])
+
+    def test_learning_progress_rejects_invalid_container(self):
+        result = get_learning_progress("engine")
+        self.assertEqual(result["completed"], 0)
+        self.assertEqual(result["percent"], 0)
 
 
 class SafetyGuardTests(unittest.TestCase):
