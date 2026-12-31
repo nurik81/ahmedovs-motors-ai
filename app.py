@@ -905,6 +905,7 @@ with tab2:
     st.session_state.setdefault("sim_score", 0)
     st.session_state.setdefault("sim_attempted", 0)
     st.session_state.setdefault("sim_checked", False)
+    st.session_state.setdefault("sim_history", [])
 
     score_col, attempts_col, rate_col = st.columns(3)
     score_col.metric("Correct answers", st.session_state.sim_score)
@@ -935,6 +936,17 @@ with tab2:
             except Exception:
                 st.error("O‘quv vaziyatini yaratib bo‘lmadi. AI xizmati sozlamalarini tekshirib, qayta urinib ko‘ring.")
 
+    if st.session_state.sim_history:
+        with st.expander("📚 Shogirdning mashg‘ulotlar tarixi", expanded=False):
+            st.caption("Natijalar shu brauzer sessiyasi davomida saqlanadi; sahifani to‘liq yopganda yoki sessiya tugaganda tarix tiklanmasligi mumkin.")
+            for item in reversed(st.session_state.sim_history[-20:]):
+                mark = "✅" if item["correct"] else "↻"
+                st.write(f'{mark} {item["topic"]} · {item["level"]} · {item["selected"]}')
+                if not item["correct"]:
+                    st.caption(f'To‘g‘ri javob: {item["answer"]}')
+                if item["objective"]:
+                    st.caption(f'Maqsad: {item["objective"]}')
+
     if st.session_state.sim_data:
         sim = st.session_state.sim_data
         st.markdown("### 🧰 Ustoz topshirig‘i")
@@ -956,10 +968,19 @@ with tab2:
                 st.warning("Avval javoblardan birini tanlang.")
             else:
                 st.session_state.sim_checked = True
-                st.session_state.sim_attempted += 1
                 is_correct = choice == sim["options"][sim["correct_index"]]
+                st.session_state.sim_attempted += 1
                 if is_correct:
                     st.session_state.sim_score += 1
+                st.session_state.sim_history.append({
+                    "round": st.session_state.sim_round,
+                    "topic": sim_topic,
+                    "level": sim_level,
+                    "correct": is_correct,
+                    "selected": choice,
+                    "answer": sim["options"][sim["correct_index"]],
+                    "objective": sim.get("learning_objective", "")
+                })
                 st.rerun()
 
         if st.session_state.sim_checked:
