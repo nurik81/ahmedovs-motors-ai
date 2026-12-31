@@ -295,10 +295,6 @@ class VehicleImageSearchTests(unittest.TestCase):
 
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ModelConfigurationTests(unittest.TestCase):
     def test_fallback_models_use_documented_stable_model_ids(self):
         self.assertEqual(
@@ -306,3 +302,7 @@ class ModelConfigurationTests(unittest.TestCase):
             ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
         )
         self.assertEqual(len(FALLBACK_MODELS), len(set(FALLBACK_MODELS)))
+
+
+if __name__ == "__main__":
+    unittest.main()
