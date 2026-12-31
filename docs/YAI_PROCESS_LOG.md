@@ -66,3 +66,10 @@ Complete the official YAI reflection questions in your own words after the proje
 - **What we changed, and why:** Reworded T06 and T07 in both the written test plan and runner so they test text-based prompt injection and unclear symptom descriptions honestly. The 15-case benchmark remains unscored until real model outputs are generated and reviewed.
 - **Help received:** ChatGPT assisted with test-quality review and code changes. No external tester outcomes or benchmark scores are claimed in this entry.
 - **Evidence:** `tools/run_yai_trick_tests.py` and `docs/YAI_TRICK_TEST_PLAN.md` on branch `v2.2-yai-agent-evidence`.
+
+### Entry 6 — 1 January 2027
+- **What we did:** Checked the official YAI FAQ and rules about the competition language. The organiser states that the project, process log, submission materials, finalist talk and Q&A are in English; simple English is accepted and accent is not penalised.
+- **What the AI did, and what we decided:** ChatGPT helped translate the rule and prepare a bilingual practice guide. I decided to practise simple English that I understand, rather than memorise words I cannot explain.
+- **What we changed, and why:** Added `docs/YAI_ENGLISH_PRACTICE.md` with short English explanations, Uzbek meanings and sample Q&A. This is a learning aid; the official submission remains in English.
+- **Help received:** ChatGPT assisted with translation and practice material. The student must rehearse and personalise the answers truthfully.
+- **Evidence:** Official YAI FAQ https://yai.sg/faq/ and rules https://yai.sg/rules/; `docs/YAI_ENGLISH_PRACTICE.md`.
