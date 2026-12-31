@@ -870,6 +870,13 @@ with tab1:
                     eco = calculate_impact("CRITICAL", engine_type)
                     st.session_state.last_diagnosis = diag
                     st.session_state.last_eco = eco
+                    st.session_state.last_vehicle_profile = {
+                        "vehicle_label": vehicle_label,
+                        "car_year": car_year,
+                        "engine_type": engine_type,
+                        "mileage": mileage,
+                        "target_language": target_language
+                    }
                     st.session_state.agent_step = 4
                     st.rerun()
                 else:
@@ -895,6 +902,13 @@ with tab1:
                             eco = calculate_impact(diag.get("risk_level", "MODERATE"), engine_type)
                             st.session_state.last_diagnosis = diag
                             st.session_state.last_eco = eco
+                            st.session_state.last_vehicle_profile = {
+                                "vehicle_label": vehicle_label,
+                                "car_year": car_year,
+                                "engine_type": engine_type,
+                                "mileage": mileage,
+                                "target_language": target_language
+                            }
                             st.session_state.agent_step = 4
                             st.rerun()
 
@@ -1150,32 +1164,30 @@ with tab3:
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
         eco = st.session_state.last_eco
-
-        non_latin_langs = ["🇨🇳 中文 (Chinese)", "🇸🇦 العربية (Arabic)", "🇰🇷 한국어 (Korean)", "🇯🇵 日本語 (Japanese)", "🇮🇳 हिन्दी (Hindi)"]
-        if target_language in non_latin_langs:
-            # Reuse the existing assessment; do not run a second diagnosis just
-            # to format the PDF in another language.
-            pdf_diag = diag
-            pdf_lang = target_language
-        else:
-            pdf_diag = diag
-            pdf_lang = target_language
-
+        # Bind the report to the exact profile and language used for this assessment.
+        report_profile = st.session_state.get("last_vehicle_profile") or {
+            "vehicle_label": vehicle_label,
+            "car_year": car_year,
+            "engine_type": engine_type,
+            "mileage": mileage,
+            "target_language": target_language
+        }
+        report_vehicle_label = report_profile["vehicle_label"]
         pdf_bytes = generate_workshop_pdf(
-            car_brand=vehicle_label,
-            car_year=car_year,
-            engine_type=engine_type,
-            mileage=mileage,
-            diagnosis=pdf_diag,
+            car_brand=report_vehicle_label,
+            car_year=report_profile["car_year"],
+            engine_type=report_profile["engine_type"],
+            mileage=report_profile["mileage"],
+            diagnosis=diag,
             eco_data=eco,
-            target_language=pdf_lang
+            target_language=report_profile["target_language"]
         )
 
         st.success("✅ AI-assisted diagnostic information report is ready.")
         st.download_button(
             label="📥 DOWNLOAD AI DIAGNOSTIC REPORT (.pdf)",
             data=pdf_bytes,
-            file_name=f"AhmedovsMotors_Report_{vehicle_label.replace(' ', '_')}.pdf",
+            file_name=f"AhmedovsMotors_Report_{report_vehicle_label.replace(' ', '_')}.pdf",
             mime="application/pdf"
         )
     else:
