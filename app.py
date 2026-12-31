@@ -589,38 +589,48 @@ with tab1:
                         <div style="color: #F8FAFC; font-size: 13px;">{haz['alert_uz']}</div>
                     </div>
                     """, unsafe_allow_html=True)
+                    # Safety-critical symptoms bypass speculative AI diagnosis entirely.
+                    diag = {
+                        "risk_level": "CRITICAL",
+                        "risk_label": "Critical safety warning",
+                        "primary_diagnosis": "Potential safety-critical vehicle fault",
+                        "detailed_explanation": haz["alert_en"],
+                        "action_steps": ["Do not drive the vehicle.", "Move to a safe location if needed.", "Contact a trusted adult and a qualified professional or emergency service as appropriate."],
+                        "driving_advice": haz["alert_en"]
+                    }
+                    eco = calculate_impact("CRITICAL", engine_type)
+                    st.session_state.last_diagnosis = diag
+                    st.session_state.last_eco = eco
+                    st.session_state.agent_step = 4
+                    st.rerun()
+                else:
+                    st.session_state.agent_step = 3
+                    with st.spinner(f"AI Agent reviewing the provided symptoms and media in {target_language}..."):
+                        try:
+                            a_bytes = audio_file.read() if audio_file else None
+                            a_mime = audio_file.type if audio_file else None
+                            i_bytes = image_file.read() if image_file else None
 
-                st.session_state.agent_step = 3
-                with st.spinner(f"AI Agent reviewing the provided symptoms and media in {target_language}..."):
-                    try:
-                        a_bytes = audio_file.read() if audio_file else None
-                        a_mime = audio_file.type if audio_file else None
-                        i_bytes = image_file.read() if image_file else None
+                            diag = run_diagnostic_agent(
+                                car_brand=car_brand or "Standard Passenger Vehicle",
+                                car_year=car_year,
+                                engine_type=engine_type,
+                                mileage=mileage,
+                                symptoms_text=symptoms_text,
+                                target_language=target_language,
+                                audio_bytes=a_bytes,
+                                audio_mime=a_mime,
+                                image_bytes=i_bytes
+                            )
 
-                        diag = run_diagnostic_agent(
-                            car_brand=car_brand or "Standard Passenger Vehicle",
-                            car_year=car_year,
-                            engine_type=engine_type,
-                            mileage=mileage,
-                            symptoms_text=symptoms_text,
-                            target_language=target_language,
-                            audio_bytes=a_bytes,
-                            audio_mime=a_mime,
-                            image_bytes=i_bytes
-                        )
+                            eco = calculate_impact(diag.get("risk_level", "MODERATE"), engine_type)
+                            st.session_state.last_diagnosis = diag
+                            st.session_state.last_eco = eco
+                            st.session_state.agent_step = 4
+                            st.rerun()
 
-                        if safety_res.get("hazard"):
-                            diag["risk_level"] = "CRITICAL"
-
-                        eco = calculate_impact(diag.get("risk_level", "MODERATE"), engine_type)
-
-                        st.session_state.last_diagnosis = diag
-                        st.session_state.last_eco = eco
-                        st.session_state.agent_step = 4
-                        st.rerun()
-
-                    except Exception as e:
-                        st.error(f"Agent Error: {e}")
+                        except Exception as e:
+                            st.error(f"Agent Error: {e}")
 
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
