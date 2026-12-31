@@ -287,7 +287,7 @@ UI_EXTRA_DEFAULT = {
  "provider_label":"AI analysis provider","lead_engineer":"Lead Engineer",
  "diag_banner_title":"AI DIAGNOSTICS","diag_banner_desc":"Analyze vehicle symptoms using text, photos and sound.",
  "diag_heading":"1. Describe the vehicle issue","diag_caption":"Add vehicle details in the sidebar, then describe symptoms. A dashboard photo or engine recording is optional.",
- "upload_audio":"Upload engine sound","upload_image":"Upload warning light or engine photo",
+ "upload_audio":ui["upload_audio"],"upload_image":ui["upload_image"],
  "vehicle_required":"Please select or enter the vehicle make, exact model and production year before analysis.",
  "evidence_required":"Please enter symptoms, upload an engine sound, or attach a dashboard photo.",
  "analysis_spinner":"AI is reviewing the symptoms and uploaded evidence...",
@@ -666,15 +666,15 @@ with st.sidebar:
     detected_label = next((label for label, value in language_labels.items() if value == detected_lang), "English")
     default_idx = all_languages.index(detected_label)
 
-    st.markdown("🌐 **Language**")
+    st.markdown(f"🌐 **{ui.get('language_label', 'Language')}**")
     selected_lang = st.selectbox(
-        "Language",
+        ui.get("language_label", "Language"),
         all_languages,
         index=default_idx,
         label_visibility="collapsed"
     )
     if selected_lang == "Custom / Any Other Language...":
-        target_language = st.text_input("Write any language name:", value="English")
+        target_language = st.text_input(ui.get("language_custom", "Write any language name:"), value="English")
     else:
         target_language = language_labels[selected_lang]
 
@@ -699,7 +699,7 @@ with st.sidebar:
     st.markdown(f"""
     <div style="display:flex; align-items:center; gap:8px; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.25); border-radius:8px; padding:6px 10px; margin-top:-6px; margin-bottom:8px;">
         {active_flag_svg}
-        <span style="font-size:12px; color:#00D4FF; font-weight:700;">Active Region: {html.escape(str(target_language.split(' ', 1)[-1]))}</span>
+        <span style="font-size:12px; color:#00D4FF; font-weight:700;">{html.escape(str(ui.get('active_language', 'Active language')))}: {html.escape(str(target_language.split(' ', 1)[-1]))}</span>
     </div>
     """, unsafe_allow_html=True)
     
@@ -718,7 +718,7 @@ with st.sidebar:
 
     st.divider()
     st.markdown(f"**{ui['veh_hdr']}**")
-    st.caption("Select the exact make, model and production year. All three are required for an analysis.")
+    st.caption(ui["vehicle_help"])
     def reset_vehicle_model_selection():
         # A model chosen for the previous make must never carry over to a new make.
         st.session_state["vehicle_model_select"] = SELECT_OPTION
@@ -730,14 +730,14 @@ with st.sidebar:
         key="vehicle_make_select", on_change=reset_vehicle_model_selection
     )
     if selected_make == OTHER_OPTION:
-        car_brand = st.text_input("Enter vehicle make", key="vehicle_make_custom").strip()
+        car_brand = st.text_input(ui["enter_make"], key="vehicle_make_custom").strip()
         model_options = [SELECT_OPTION, OTHER_OPTION]
     else:
         car_brand = "" if selected_make == SELECT_OPTION else selected_make
         model_options = [SELECT_OPTION] + get_models(car_brand) if car_brand else [SELECT_OPTION]
-    selected_model = st.selectbox("Model", model_options, index=0, key="vehicle_model_select")
+    selected_model = st.selectbox(ui["model_label"], model_options, index=0, key="vehicle_model_select")
     if selected_model == OTHER_OPTION:
-        car_model = st.text_input("Enter exact model", key="vehicle_model_custom").strip()
+        car_model = st.text_input(ui["enter_model"], key="vehicle_model_custom").strip()
     else:
         car_model = "" if selected_model == SELECT_OPTION else selected_model
     year_options = [SELECT_OPTION] + list(range(2027, 1885, -1))
@@ -811,22 +811,22 @@ with st.sidebar:
     if vehicle_label and car_year:
         reference_image = find_vehicle_reference_image(car_brand, car_model, car_year)
         if reference_image:
-            year_note = "year appears in the image title" if reference_image.get("year_match") else "year/trim not independently verified"
+            year_note = ui["year_reference"] if reference_image.get("year_match") else ui["year_unverified"]
             st.image(reference_image["url"], caption=f"{vehicle_label} · {car_year} · reference image ({year_note})", use_container_width=True)
             source_label = html.escape(reference_image.get("title", "Wikimedia Commons image"))
             license_label = html.escape(reference_image.get("license", "License details unavailable"))
             artist_label = html.escape(reference_image.get("artist", "Creator not listed"))
             file_page = reference_image.get("file_page", "")
             if file_page:
-                st.caption(f"Image source: [Wikimedia Commons — {source_label}]({file_page}) · License: {license_label} · Creator: {artist_label}")
+                st.caption(f"{ui['image_source']}: [Wikimedia Commons — {source_label}]({file_page}) · {ui['license_label']}: {license_label} · {ui['creator_label']}: {artist_label}")
             else:
-                st.caption(f"Image source: {source_label} · License: {license_label} · Creator: {artist_label}")
+                st.caption(f"{ui['image_source']}: {source_label} · {ui['license_label']}: {license_label} · {ui['creator_label']}: {artist_label}")
         else:
-            st.info("No model-labelled reference image found. The selected vehicle details will still be used for analysis.")
+            st.info(ui["no_reference"])
 
     st.divider()
-    st.markdown("🧠 **AI analysis provider** · Gemini multimodal (used when configured)")
-    st.caption("Lead Engineer: Nurmuhammadjon Ahmedov")
+    st.markdown(f"🧠 **{ui['provider_label']}** · Gemini multimodal (when configured)")
+    st.caption(f"{ui['lead_engineer']}: Nurmuhammadjon Ahmedov")
 
 st.markdown(f"""
 <section class="hero-panel">
@@ -912,11 +912,11 @@ with tab1:
     st.markdown("""
     <div class="module-banner diagnostic-banner">
         <span class="module-icon">🔍</span>
-        <div><strong>AI DIAGNOSTIKA</strong><small>Avtomobil belgilarini tahlil qilish · rasm, ovoz va matn orqali</small></div>
+        <div><strong>{html.escape(str(ui['diag_banner_title']))}</strong><small>{html.escape(str(ui['diag_banner_desc']))}</small></div>
     </div>
     """, unsafe_allow_html=True)
-    st.markdown("#### 1. Describe the vehicle issue")
-    st.caption("Add the vehicle details in the sidebar, then describe the symptoms. A dashboard photo or engine recording is optional supporting information.")
+    st.markdown(f"#### {ui['diag_heading']}")
+    st.caption(ui["diag_caption"])
     col_audio, col_img = st.columns(2)
     with col_audio:
         st.markdown(f"**{ui['audio_lbl']}**")
@@ -946,9 +946,9 @@ with tab1:
 
     if st.button(ui["run_btn"]):
         if not car_brand or not car_model or not car_year:
-            st.warning("Please select or enter the vehicle make, exact model and production year before analysis.")
+            st.warning(ui["vehicle_required"])
         elif not symptoms_text and not audio_file and not image_file:
-            st.warning("Please enter symptoms, upload an engine sound, or attach a dashboard photo.")
+            st.warning(ui["evidence_required"])
         else:
             st.session_state.agent_step = 2
             safety_res = check_input_safety(symptoms_text, has_media=bool(audio_file or image_file))
@@ -995,7 +995,7 @@ with tab1:
                     st.rerun()
                 else:
                     st.session_state.agent_step = 3
-                    with st.spinner(f"AI Agent reviewing the provided symptoms and media in {target_language}..."):
+                    with st.spinner(ui["analysis_spinner"]):
                         try:
                             a_bytes = audio_file.getvalue() if audio_file else None
                             a_mime = audio_file.type if audio_file else None
@@ -1056,8 +1056,8 @@ with tab1:
             st.markdown(f"""
             <div class="kpi-card kpi-cyan">
                 <div class="kpi-label">{html.escape(str(ui.get('k_cost', DEFAULT_UI['k_cost'])))}</div>
-                <div class="kpi-value">Not estimated</div>
-                <div class="kpi-desc">A mechanic must confirm the fault before a repair quote can be given.</div>
+                <div class="kpi-value">{html.escape(str(ui['not_estimated']))}</div>
+                <div class="kpi-desc">{html.escape(str(ui['cost_desc']))}</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -1065,13 +1065,13 @@ with tab1:
             st.markdown(f"""
             <div class="kpi-card kpi-green">
                 <div class="kpi-label">{html.escape(str(ui.get('k_co2', DEFAULT_UI['k_co2'])))}</div>
-                <div class="kpi-value">Not measured</div>
-                <div class="kpi-desc">No live vehicle telemetry or verified fuel-consumption data is connected.</div>
+                <div class="kpi-value">{html.escape(str(ui['not_measured']))}</div>
+                <div class="kpi-desc">{html.escape(str(ui['co2_desc']))}</div>
             </div>
             """, unsafe_allow_html=True)
 
         st.write("")
-        st.subheader("🔧 Diagnostic Result")
+        st.subheader(f"🔧 {ui['diagnostic_result']}")
         st.text(diag.get("detailed_explanation", ""))
 
         st.markdown(f"**{html.escape(str(ui.get('steps_hdr', 'Recommended Action Steps:')))}**")
