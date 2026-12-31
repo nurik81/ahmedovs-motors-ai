@@ -142,7 +142,8 @@ def generate_workshop_pdf(
     pdf = AhmedovReportPDF(font_path=font_path)
     fn = pdf.font_family_name
     u = pdf.has_unicode
-    h = PDF_HEADERS.get(target_language, DEFAULT_PDF_HEADERS)
+    language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
+    h = PDF_HEADERS.get(target_language, PDF_HEADERS.get(language_key, DEFAULT_PDF_HEADERS))
 
     pdf.set_left_margin(10)
     pdf.set_right_margin(10)
