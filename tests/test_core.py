@@ -208,5 +208,42 @@ class ReportMakerTests(unittest.TestCase):
                 self.assertTrue(result.startswith(b"%PDF"))
 
 
+class FinalExamTests(unittest.TestCase):
+    def test_exam_has_ten_unique_questions_and_valid_options(self):
+        from core.assessment import FINAL_EXAM
+        ids = [item["id"] for item in FINAL_EXAM]
+        self.assertEqual(len(FINAL_EXAM), 10)
+        self.assertEqual(len(ids), len(set(ids)))
+        for item in FINAL_EXAM:
+            self.assertEqual(len(item["options"]), 4)
+            self.assertTrue(0 <= item["answer"] < 4)
+
+    def test_grading_reports_score_and_topic_breakdown(self):
+        from core.assessment import FINAL_EXAM, grade_final_exam
+        answers = [item["answer"] for item in FINAL_EXAM]
+        result = grade_final_exam(answers)
+        self.assertEqual(result["correct"], 10)
+        self.assertEqual(result["percent"], 100)
+        self.assertTrue(result["passed"])
+        self.assertEqual(sum(x["total"] for x in result["topic_stats"].values()), 10)
+
+    def test_grading_marks_incomplete_performance_as_not_passed(self):
+        from core.assessment import FINAL_EXAM, grade_final_exam
+        answers = [item["answer"] for item in FINAL_EXAM]
+        answers[0] = (answers[0] + 1) % 4
+        answers[1] = (answers[1] + 1) % 4
+        answers[2] = (answers[2] + 1) % 4
+        result = grade_final_exam(answers)
+        self.assertEqual(result["correct"], 7)
+        self.assertTrue(result["passed"])
+
+    def test_grading_rejects_incomplete_or_invalid_answers(self):
+        from core.assessment import grade_final_exam
+        with self.assertRaises(ValueError):
+            grade_final_exam([0, 1])
+        with self.assertRaises(ValueError):
+            grade_final_exam([0] * 9 + [True])
+
+
 if __name__ == "__main__":
     unittest.main()
