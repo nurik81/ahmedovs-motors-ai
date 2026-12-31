@@ -73,7 +73,11 @@ Evidence and development records:
 - `docs/YAI_AGENT_INSTRUCTIONS.md` — Version 1 and Version 2 instructions side by side.
 - `docs/YAI_TRICK_TEST_PLAN.md` — 15 fixed trick tests, baseline/V1/V2 score table and two outside-tester records.
 - `tools/run_yai_trick_tests.py` — optional 45-call runner for the same 15 prompts against a plain baseline, V1 and V2. It requires a local Gemini API key and explicit `--confirm-45-calls`; it saves raw outputs but does not score them.
-- `docs/YAI_PROCESS_LOG.md` — dated student process log; the student must complete remaining entries and reflections truthfully.
+- `docs/YAI_PROCESS_LOG.md` — dated student process log; the student must complete future entries and reflections truthfully.
+- `docs/YAI_PROJECT_INTRO.md` — nine-part project introduction and submission checklist.
+- `docs/YAI_FINALIST_TALK.md` — seven-minute finalist talk and Q&A rehearsal plan.
+- `docs/YAI_PROBE_PROTOCOL.md` — evidence worksheet for organiser probe questions.
+- `docs/YAI_FAMILY_BOSS_BATTLE.md` — family and two outside-tester evidence worksheets.
 
 **Testing status:** automated code tests are separate from the competition's live model trick tests. The 15-case scoreboard must remain blank until the plain baseline, V1 and V2 have actually been tested with the same model and the outputs have been reviewed. Two people outside the team must also try their own prompts. Do not present planned tests as completed results.
 
