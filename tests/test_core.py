@@ -94,6 +94,12 @@ class SafetyGuardTests(unittest.TestCase):
         self.assertFalse(result["is_safe"])
         self.assertEqual(result["hazard"]["severity"], "HIGH")
 
+    def test_vehicle_fire_triggers_critical_human_handoff(self):
+        result = check_input_safety("car is on fire")
+        self.assertFalse(result["is_safe"])
+        self.assertEqual(result["hazard"]["severity"], "CRITICAL")
+        self.assertIn("emergency services", result["hazard"]["alert_en"])
+
     def test_unrelated_question_is_blocked(self):
         result = check_input_safety("Bugun ob-havo qanday?")
         self.assertFalse(result["is_safe"])
