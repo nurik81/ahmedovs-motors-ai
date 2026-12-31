@@ -102,3 +102,11 @@ Complete the official YAI reflection questions in your own words after the proje
 - **What we changed, and why:** Added `docs/YAI_OUTSIDE_TESTER_GUIDE.md`; updated `docs/YAI_PROJECT_INTRO.md` and the CI evidence line in this log. This prepares the test session but does not mean any outside testing has happened.
 - **Help received:** ChatGPT assisted with drafting and repository edits. No outside tester results are claimed.
 - **Evidence:** `docs/YAI_OUTSIDE_TESTER_GUIDE.md`, `docs/YAI_PROJECT_INTRO.md`, branch `v2.2-yai-agent-evidence`.
+
+
+### Entry 11 — 1 January 2027
+- **What we did:** Reviewed the 15-case benchmark runner for safe execution and reproducibility. Added a no-network dry-run, required an explicitly selected Gemini model for live tests, and recorded prompt/instruction hashes and shared generation settings in the result file.
+- **What the AI did, and what we decided:** ChatGPT helped review the runner and document the procedure. I decided not to run the 45-call benchmark until the exact model, quota and possible cost are checked with a parent/guardian.
+- **What we changed, and why:** Updated `tools/run_yai_trick_tests.py` and `docs/YAI_TRICK_TEST_PLAN.md`. The dry-run previews the planned calls without contacting Gemini; the real run still requires explicit confirmation. No live calls or benchmark scores were produced.
+- **Help received:** ChatGPT assisted with code review and documentation. No API key or billing details were shared.
+- **Evidence:** `tools/run_yai_trick_tests.py`, `docs/YAI_TRICK_TEST_PLAN.md`, branch `v2.2-yai-agent-evidence`.
