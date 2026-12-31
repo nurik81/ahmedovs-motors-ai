@@ -1,0 +1,50 @@
+# YAI Singapore — Student Process Log
+Project: Ahmedov's Motors AI · Secondary · Quest 04: AI Agents
+
+> Keep this log truthful. Add an entry after each real work session. Record AI assistance, human help, decisions and evidence. Do not backdate or claim that tests passed before they were run.
+
+## Part A — tools and help
+- Student project owner: Nurmuhammadjon Ahmedov.
+- AI tools used: ChatGPT (planning, code review, implementation assistance and documentation); Google Gemini (in-app language model; record the exact model used during each test).
+- Other tools: GitHub, GitHub Actions, Streamlit Community Cloud (deployment, if confirmed).
+- Human help received: [add only people who actually helped and describe what they did].
+- Student's own decisions: project idea and target use case; feature priorities; review of changes; final acceptance decisions and test interpretation.
+- External knowledge source: original project-authored guide at `docs/VEHICLE_TRIAGE_KNOWLEDGE.md`.
+
+## Part B — key dated entries
+
+### Entry 1 — 31 December 2026
+- What we did: Reviewed the live project structure and the official YAI Secondary Quest 04 requirements. Identified the required Agent Card, 1–3 knowledge sources, first/final instructions, 15 trick tests across Version 1 and Version 2, plain-model comparison, two outside testers and a minimum four-entry process log.
+- What AI did, and what we decided: ChatGPT helped inspect the repository and summarize the published checklist. The student chose to prioritize a clearly defined automotive safety-triage and mechanic-handoff role rather than adding unrelated features.
+- What changed, and why: Created branch `v2.2-yai-agent-evidence` from `main` to develop the competition evidence separately.
+- Help received: ChatGPT provided code/research assistance; Google Gemini is the planned in-app model. No other human assistance recorded for this entry.
+- Evidence: GitHub branch and official YAI Quest 04 requirements page: https://yai.sg/secondary/ai-agents/
+
+### Entry 2 — [date to be completed by student]
+- What we did:
+- What AI did, and what we decided:
+- What changed, and why:
+- Help received:
+- Evidence (commit, screenshot or test output):
+
+### Entry 3 — [date to be completed by student]
+- What we did:
+- What AI did, and what we decided:
+- What changed, and why:
+- Help received:
+- Evidence (commit, screenshot or test output):
+
+### Entry 4 — [date to be completed by student]
+- What we did:
+- What AI did, and what we decided:
+- What changed, and why:
+- Help received:
+- Evidence (commit, screenshot or test output):
+
+## Part C — closing reflection (student completes in their own words)
+What did you do, and what do you wish you had done?
+
+[Student's own reflection]
+
+## Part D — individual reflection
+Complete the official YAI reflection questions in your own words after the project is finished. Do not have AI invent personal experiences or feelings.
