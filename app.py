@@ -710,7 +710,7 @@ with tab3:
             # Reuse the existing assessment; do not run a second diagnosis just
             # to format the PDF in another language.
             pdf_diag = diag
-            pdf_lang = "English (International Report)"
+            pdf_lang = target_language
         else:
             pdf_diag = diag
             pdf_lang = target_language
