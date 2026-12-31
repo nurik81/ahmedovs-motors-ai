@@ -2,7 +2,7 @@ import unittest
 
 from core.safety_guard import check_input_safety
 from core.eco_calculator import calculate_impact
-from core.learning_path import CURRICULUM, get_learning_progress
+from core.learning_path import CURRICULUM, get_learning_progress, get_simulator_recommendation
 from core.agent_brain import (
     _validate_simulator_challenge, _validate_simulator_request,
     SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS
@@ -29,6 +29,25 @@ class LearningPathTests(unittest.TestCase):
         self.assertEqual(result["completed"], len(CURRICULUM))
         self.assertEqual(result["percent"], 100)
         self.assertIsNone(result["next_module"])
+
+    def test_simulator_recommendation_uses_most_missed_topic(self):
+        history = [
+            {"topic": "Dvigatel", "correct": False},
+            {"topic": "Dvigatel", "correct": False},
+            {"topic": "Elektr tizimi", "correct": False},
+            {"topic": "Tormoz tizimi", "correct": True},
+        ]
+        result = get_simulator_recommendation(history)
+        self.assertEqual(result["topic"], "Dvigatel")
+        self.assertEqual(result["misses"], 2)
+        self.assertEqual(result["module"]["id"], "engine")
+
+    def test_simulator_recommendation_ignores_correct_and_unknown_topics(self):
+        history = [
+            {"topic": "Dvigatel", "correct": True},
+            {"topic": "Unlisted topic", "correct": False},
+        ]
+        self.assertIsNone(get_simulator_recommendation(history))
 
     def test_learning_progress_rejects_invalid_container(self):
         result = get_learning_progress("engine")
