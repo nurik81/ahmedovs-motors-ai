@@ -8,8 +8,8 @@ PDF_HEADERS = {
         "s2": "2. DIAGNOSTIKA XULOSASI VA XAVFSIZLIK",
         "s3": "3. TEXNIK TUSHUNTIRISH",
         "s4": "4. USTAXONA UCHUN AMALIY QADAMLAR",
-        "s5": "5. MOLIYAVIY VA EKOLOGIK TA'SIR",
-        "brand": "Marka va Model", "eng": "Dvigatel", "odo": "Masofa", "conf": "AI Ishonchi",
+        "s5": "5. MOLIYAVIY VA EKOLOGIK MA'LUMOTLAR HOLATI",
+        "brand": "Marka va Model", "eng": "Dvigatel", "odo": "Masofa", "conf": "Baholash holati",
         "risk": "Xavf Darajasi", "fault": "Asosiy Nosozlik", "adv": "Xavfsizlik Maslahati",
         "rep": "Ta'mirlash", "co2": "CO2 Yuklama", "fuel": "Yoqilg'i Isrofi"
     },
@@ -18,8 +18,8 @@ PDF_HEADERS = {
         "s2": "2. DIAGNOSEZUSAMMENFASSUNG & SICHERHEIT",
         "s3": "3. TECHNISCHE ERKLÄRUNG",
         "s4": "4. EMPFOHLENE WERKSTATTSCHRITTE",
-        "s5": "5. FINANZIELLE & ÖKOLOGISCHE AUSWIRKUNGEN",
-        "brand": "Marke & Modell", "eng": "Motortyp", "odo": "Kilometerstand", "conf": "KI-Sicherheit",
+        "s5": "5. STATUS NICHT VERIFIZIERTER KOSTEN- & UMWELTDATEN",
+        "brand": "Marke & Modell", "eng": "Motortyp", "odo": "Kilometerstand", "conf": "Bewertungsstatus",
         "risk": "Risikostufe", "fault": "Hauptfehler", "adv": "Sicherheitshinweis",
         "rep": "Reparatur", "co2": "CO2-Last", "fuel": "Mehrverbrauch"
     },
@@ -28,8 +28,8 @@ PDF_HEADERS = {
         "s2": "2. РЕЗЮМЕ ДИАГНОСТИКИ И БЕЗОПАСНОСТЬ",
         "s3": "3. ТЕХНИЧЕСКОЕ ОБЪЯСНЕНИЕ",
         "s4": "4. РЕКОМЕНДУЕМЫЕ ДЕЙСТВИЯ ДЛЯ СТО",
-        "s5": "5. ФИНАНСОВОЕ И ЭКОЛОГИЧЕСКОЕ ВЛИЯНИЕ",
-        "brand": "Марка и модель", "eng": "Двигатель", "odo": "Пробег", "conf": "Точность ИИ",
+        "s5": "5. СТАТУС ФИНАНСОВЫХ И ЭКОЛОГИЧЕСКИХ ДАННЫХ",
+        "brand": "Марка и модель", "eng": "Двигатель", "odo": "Пробег", "conf": "Статус оценки",
         "risk": "Уровень риска", "fault": "Основная неисправность", "adv": "Совет по безопасности",
         "rep": "Ремонт", "co2": "Выброс CO2", "fuel": "Перерасход"
     }
@@ -40,11 +40,41 @@ DEFAULT_PDF_HEADERS = {
     "s2": "2. DIAGNOSTIC SUMMARY & SAFETY STATUS",
     "s3": "3. TECHNICAL EXPLANATION",
     "s4": "4. RECOMMENDED WORKSHOP ACTION STEPS",
-    "s5": "5. FINANCIAL & ENVIRONMENTAL IMPACT (ECO-PENALTY)",
-    "brand": "Brand & Model", "eng": "Engine Type", "odo": "Odometer", "conf": "AI Confidence",
+    "s5": "5. UNVERIFIED COST & ENVIRONMENTAL DATA STATUS",
+    "brand": "Brand & Model", "eng": "Engine Type", "odo": "Odometer", "conf": "Assessment status",
     "risk": "RISK LEVEL", "fault": "Primary Fault", "adv": "Safety Advice",
     "rep": "Est. Repair", "co2": "CO2 Load", "fuel": "Fuel Waste"
 }
+
+PDF_NOTES = {
+    "O'zbekcha (Uzbek)": (
+        "Ta'mirlash xarajatlari va ekologik ko'rsatkichlar mustaqil ravishda o'lchanmagan yoki tasdiqlanmagan. "
+        "Ishonchli hisob-kitob uchun avtomobilning haqiqiy yoqilg'i turi, sarfi, mahalliy narxlar "
+        "va tasdiqlangan nosozlik ma'lumotlari kerak. Shu sababli ushbu hisobotda taxminiy tejamkorlik "
+        "yoki ta'mirlash narxi keltirilmaydi."
+    ),
+    "Deutsch (German)": (
+        "Reparaturkosten und Umweltwerte wurden nicht unabhängig gemessen oder bestätigt. "
+        "Eine verlässliche Schätzung erfordert die tatsächliche Kraftstoffart und den Verbrauch, "
+        "örtliche Preise sowie bestätigte Fehlerdaten. Daher enthält dieser Bericht keine spekulativen "
+        "Einsparungen oder Reparaturkosten."
+    ),
+    "Русский (Russian)": (
+        "Стоимость ремонта и экологические показатели не были независимо измерены или подтверждены. "
+        "Для достоверной оценки нужны фактический тип топлива и расход, местные цены и подтверждённые "
+        "данные о неисправности. Поэтому в отчёте не приводятся предположительные суммы экономии "
+        "или стоимости ремонта."
+    )
+}
+
+def get_pdf_note(target_language: str) -> str:
+    """Return a clear, language-appropriate note about unverified cost and environmental data."""
+    language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
+    return PDF_NOTES.get(target_language, PDF_NOTES.get(language_key,
+        "Environmental and cost figures are not independently measured or verified. "
+        "A reliable estimate requires the vehicle's actual fuel type, consumption, local prices, "
+        "and confirmed fault data. This report therefore does not present speculative savings or repair costs."
+    ))
 
 def _find_unicode_font() -> str | None:
     """Windows va Linux (Streamlit Cloud) tizimlaridagi Unicode TTF shriftni topadi."""
@@ -61,16 +91,15 @@ def _find_unicode_font() -> str | None:
     return None
 
 def _clean_text(text: str, has_unicode: bool) -> str:
+    """Preserve all characters when a Unicode font is available."""
     if not text:
         return ""
-    if has_unicode:
-        cleaned = "".join(ch for ch in text if ord(ch) < 0x0500)
-        if len(cleaned.strip()) >= 3:
-            return cleaned
     replacements = {"‘": "'", "’": "'", "ʻ": "'", "ʼ": "'", "“": '"', "”": '"', "—": "-", "–": "-", "₂": "2", "•": "|"}
     for k, v in replacements.items():
         text = text.replace(k, v)
-    return text.encode("latin-1", "ignore").decode("latin-1")
+    if has_unicode:
+        return text
+    return text.encode("latin-1", "replace").decode("latin-1")
 
 class AhmedovReportPDF(FPDF):
     def __init__(self, font_path: str | None = None):
@@ -114,12 +143,12 @@ class AhmedovReportPDF(FPDF):
         self.set_x(40)
         self.set_font(self.font_family_name, "B", 9)
         self.set_text_color(0, 212, 255)
-        self.cell(160, 5, "OFFICIAL AUTOMOTIVE DIAGNOSTIC & ECO CERTIFICATE", ln=True)
+        self.cell(160, 5, "AI-ASSISTED VEHICLE INFORMATION REPORT", ln=True)
 
         self.set_x(40)
         self.set_font(self.font_family_name, "", 8)
         self.set_text_color(160, 174, 192)
-        self.cell(160, 5, "Lead Engineer: Nurmuhammadjon Ahmedov | MVP v1.0 (GPT-6.3-Astra Ready)", ln=True)
+        self.cell(160, 5, "Preliminary educational information — not an official inspection or certificate", ln=True)
         self.ln(10)
 
     def footer(self):
@@ -128,7 +157,7 @@ class AhmedovReportPDF(FPDF):
         self.line(10, self.get_y(), 200, self.get_y())
         self.set_font(self.font_family_name, "I", 8)
         self.set_text_color(100, 116, 139)
-        self.cell(0, 10, "Generated autonomously by Ahmedov's Motors AI Agent | Fergana, Uzbekistan", align="C")
+        self.cell(0, 10, "Generated with Ahmedov's Motors AI | AI-assisted preliminary information", align="C")
 
 def generate_workshop_pdf(
     car_brand: str,
@@ -143,7 +172,8 @@ def generate_workshop_pdf(
     pdf = AhmedovReportPDF(font_path=font_path)
     fn = pdf.font_family_name
     u = pdf.has_unicode
-    h = PDF_HEADERS.get(target_language, DEFAULT_PDF_HEADERS)
+    language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
+    h = PDF_HEADERS.get(target_language, PDF_HEADERS.get(language_key, DEFAULT_PDF_HEADERS))
 
     pdf.set_left_margin(10)
     pdf.set_right_margin(10)
@@ -174,7 +204,7 @@ def generate_workshop_pdf(
     pdf.cell(95, 7, _clean_text(f"{h['eng']}: {engine_type}", u), border=1, ln=True)
     pdf.set_x(10)
     pdf.cell(95, 7, _clean_text(f"{h['odo']}: {mileage:,} km", u), border=1)
-    pdf.cell(95, 7, _clean_text(f"{h['conf']}: {diagnosis.get('confidence_percent', 88)}%", u), border=1, ln=True)
+    pdf.cell(95, 7, _clean_text(f"{h['conf']}: Preliminary / unverified", u), border=1, ln=True)
     pdf.ln(5)
 
     pdf.set_x(10)
@@ -240,9 +270,8 @@ def generate_workshop_pdf(
     pdf.ln(2)
 
     pdf.set_x(10)
-    pdf.set_font(fn, "B", 10)
-    pdf.cell(63, 8, _clean_text(f"{h['rep']}: {eco_data.get('repair_cost', 'N/A')}", u), border=1, align="C")
-    pdf.cell(63, 8, _clean_text(f"{h['co2']}: +{eco_data.get('extra_co2_kg', 0)} kg/mo", u), border=1, align="C")
-    pdf.cell(64, 8, _clean_text(f"{h['fuel']}: ~{eco_data.get('fuel_saved_percent', 0)}%", u), border=1, align="C", ln=True)
+    pdf.set_font(fn, "", 9)
+    pdf.set_text_color(71, 85, 105)
+    pdf.multi_cell(190, 6, _clean_text(get_pdf_note(target_language), u))
 
     return bytes(pdf.output())
