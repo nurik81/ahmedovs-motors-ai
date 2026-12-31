@@ -896,33 +896,75 @@ with tab1:
             st.text(f"{idx}. {step_txt}")
 
 with tab2:
-    st.subheader("🎓 Workshop learning simulator")
-    st.caption("Practice diagnostic reasoning with an AI-generated training case. This is an educational exercise, not a real vehicle diagnosis.")
-    st.info("How it works: generate a case → read the symptoms → choose the most likely cause → check the explanation.")
+    st.subheader("🎓 Ustoz–Shogird Workshop Academy")
+    st.caption("An interactive learning mode: the AI mentor presents a workshop case, the student reasons through four possible causes, then receives feedback and a teaching explanation. It is training content, not a real vehicle diagnosis.")
+    st.info("USTOZ: case beradi → SHOGIRD: alomatlarni tahlil qiladi va javob tanlaydi → USTOZ: natijani tekshiradi va tushuntiradi.")
 
-    if st.button("🎲 Generate New Workshop Fault Case"):
+    st.session_state.setdefault("sim_data", None)
+    st.session_state.setdefault("sim_round", 0)
+    st.session_state.setdefault("sim_score", 0)
+    st.session_state.setdefault("sim_attempted", 0)
+    st.session_state.setdefault("sim_checked", False)
+
+    score_col, attempts_col, rate_col = st.columns(3)
+    score_col.metric("Correct answers", st.session_state.sim_score)
+    attempts_col.metric("Cases completed", st.session_state.sim_attempted)
+    accuracy = (100 * st.session_state.sim_score / st.session_state.sim_attempted) if st.session_state.sim_attempted else 0
+    rate_col.metric("Learning accuracy", f"{accuracy:.0f}%")
+
+    if st.button("🎲 Ustozdan yangi ustaxona topshirig‘i", use_container_width=True):
         st.session_state.sim_data = None
-        with st.spinner("Generating real-world workshop case..."):
+        st.session_state.sim_checked = False
+        st.session_state.sim_round += 1
+        with st.spinner("Ustoz yangi o‘quv vaziyatini tayyorlamoqda..."):
             try:
                 st.session_state.sim_data = generate_simulator_challenge(target_language)
-            except Exception as e:
-                st.error(f"Error: {e}")
+            except Exception:
+                st.error("O‘quv vaziyatini yaratib bo‘lmadi. AI xizmati sozlamalarini tekshirib, qayta urinib ko‘ring.")
 
     if st.session_state.sim_data:
         sim = st.session_state.sim_data
-        st.markdown("**Workshop case**")
+        st.markdown("### 🧰 Ustoz topshirig‘i")
+        st.markdown(f"**O‘quv maqsadi:** {html.escape(sim.get('learning_objective', 'Diagnostik fikrlashni mashq qilish.'))}")
         st.text(sim.get("scenario", ""))
-        st.markdown("**Choose the most likely cause**")
-        choice = st.radio("Select one answer:", sim.get("options", []), label_visibility="collapsed")
-        if st.button("✅ Check My Diagnosis"):
-            correct_opt = sim["options"][sim["correct_index"]]
-            if choice == correct_opt:
-                st.success("🎉 Correct!")
+        with st.expander("💡 Ustozdan kichik ishora"):
+            st.write(sim.get("mentor_hint", "Alomatlarni solishtiring va qaysi dalil sabablarni farqlashini o‘ylab ko‘ring."))
+
+        st.markdown("### 🧑‍🔧 Shogird javobi")
+        choice = st.radio(
+            "Eng ehtimoliy sababni tanlang:",
+            sim.get("options", []),
+            index=None,
+            key=f"sim_choice_{st.session_state.sim_round}",
+            disabled=st.session_state.sim_checked
+        )
+        if st.button("✅ Javobimni ustozga tekshirtirish", disabled=st.session_state.sim_checked):
+            if choice is None:
+                st.warning("Avval javoblardan birini tanlang.")
             else:
-                st.error("❌ Not quite. Correct answer:")
-                st.text(correct_opt)
-            st.markdown("**Why this answer?**")
+                st.session_state.sim_checked = True
+                st.session_state.sim_attempted += 1
+                is_correct = choice == sim["options"][sim["correct_index"]]
+                if is_correct:
+                    st.session_state.sim_score += 1
+                st.rerun()
+
+        if st.session_state.sim_checked:
+            correct_opt = sim["options"][sim["correct_index"]]
+            selected = st.session_state.get(f"sim_choice_{st.session_state.sim_round}")
+            if selected == correct_opt:
+                st.success("🎉 Barakalla! Javobingiz to‘g‘ri.")
+            else:
+                st.warning("Yaxshi urinish. Keling, ustoz bilan sababini tahlil qilamiz.")
+                st.markdown(f"**To‘g‘ri javob:** {html.escape(correct_opt)}")
+            st.markdown("### 👨‍🏫 Ustozning tushuntirishi")
             st.text(sim.get("mechanic_explanation", ""))
+            st.caption("Eslatma: xavfli tekshiruv yoki ta’mirlash ishlarini faqat malakali ustoz nazoratida bajaring.")
+            if st.button("Keyingi topshiriq", use_container_width=True):
+                st.session_state.sim_data = None
+                st.session_state.sim_checked = False
+                st.session_state.sim_round += 1
+                st.rerun()
 
 with tab3:
     st.subheader("📄 AI-Assisted Workshop Information Report (PDF)")
