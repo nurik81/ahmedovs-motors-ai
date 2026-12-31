@@ -3,6 +3,7 @@ import unittest
 from core.safety_guard import check_input_safety
 from core.eco_calculator import calculate_impact
 from core.agent_brain import _validate_simulator_challenge
+from core.report_maker import generate_workshop_pdf
 
 
 class SafetyGuardTests(unittest.TestCase):
@@ -84,6 +85,36 @@ class EcoCalculatorTests(unittest.TestCase):
         self.assertIsNone(result["extra_co2_kg"])
         self.assertIsNone(result["fuel_saved_percent"])
         self.assertIn("Not estimated", result["estimate_note"])
+
+
+class ReportMakerTests(unittest.TestCase):
+    def test_report_is_pdf_and_uses_preliminary_language(self):
+        diagnosis = {
+            "risk_level": "MODERATE",
+            "risk_label": "Moderate",
+            "primary_diagnosis": "Possible ignition issue",
+            "driving_advice": "Arrange a professional inspection.",
+            "detailed_explanation": "This is a preliminary assessment based on the supplied symptoms.",
+            "action_steps": ["Have a qualified mechanic inspect the vehicle."]
+        }
+        eco = {
+            "repair_cost": None,
+            "extra_co2_kg": None,
+            "fuel_saved_percent": None,
+            "estimate_available": False
+        }
+        result = generate_workshop_pdf(
+            car_brand="Test vehicle",
+            car_year=2020,
+            engine_type="Petrol",
+            mileage=50000,
+            diagnosis=diagnosis,
+            eco_data=eco,
+            target_language="English"
+        )
+        self.assertTrue(result.startswith(b"%PDF"))
+        self.assertNotIn(b"OFFICIAL AUTOMOTIVE DIAGNOSTIC", result)
+        self.assertNotIn(b"confidence", result.lower())
 
 
 if __name__ == "__main__":
