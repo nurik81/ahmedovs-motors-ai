@@ -666,9 +666,9 @@ with st.sidebar:
     detected_label = next((label for label, value in language_labels.items() if value == detected_lang), "English")
     default_idx = all_languages.index(detected_label)
 
-    st.markdown(f"🌐 **{ui.get('language_label', 'Language')}**")
+    st.markdown("🌐 **Language**")
     selected_lang = st.selectbox(
-        ui.get("language_label", "Language"),
+        "Language",
         all_languages,
         index=default_idx,
         label_visibility="collapsed"
@@ -699,7 +699,7 @@ with st.sidebar:
     st.markdown(f"""
     <div style="display:flex; align-items:center; gap:8px; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.25); border-radius:8px; padding:6px 10px; margin-top:-6px; margin-bottom:8px;">
         {active_flag_svg}
-        <span style="font-size:12px; color:#00D4FF; font-weight:700;">{html.escape(str(ui.get('active_language', 'Active language')))}: {html.escape(str(target_language.split(' ', 1)[-1]))}</span>
+        <span style="font-size:12px; color:#00D4FF; font-weight:700;">🌐 {html.escape(str(target_language))}</span>
     </div>
     """, unsafe_allow_html=True)
     
@@ -716,6 +716,7 @@ with st.sidebar:
             st.session_state.ui_cache[cache_key] = {**missing_strings, **translated_missing}
         ui = {**DEFAULT_UI, **st.session_state.ui_cache[cache_key], **static_ui}
 
+    st.markdown(f"🌐 **{ui['language_label']}**")
     st.divider()
     st.markdown(f"**{ui['veh_hdr']}**")
     st.caption(ui["vehicle_help"])
@@ -1030,8 +1031,7 @@ with tab1:
                             # Keep provider details and internal exception text out of the public UI.
                             st.session_state.agent_step = 1
                             st.error(
-                                "AI analysis is temporarily unavailable. Please try again later. "
-                                "Your vehicle information has not been confirmed as a diagnosis."
+                                ui["analysis_error"]
                             )
 
     if st.session_state.last_diagnosis and st.session_state.last_eco:
