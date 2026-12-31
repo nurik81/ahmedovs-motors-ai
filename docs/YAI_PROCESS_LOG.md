@@ -41,6 +41,14 @@ Project: Ahmedov's Motors AI · Secondary · Quest 04: AI Agents
 - Help received:
 - Evidence (commit, screenshot or test output):
 
+
+### Entry 2 — 31 December 2026
+- What we did: Added an Agent Card, an original project-authored vehicle triage knowledge source, a 15-case trick-test plan and a side-by-side record of the first and improved agent instructions. Connected the knowledge source to the in-app diagnostic agent and added a knowledge-loading unit test.
+- What AI did, and what we decided: ChatGPT helped draft and implement the evidence pack and revise the agent instructions. The student’s chosen direction remains a single-purpose vehicle symptom triage and mechanic-handoff teammate.
+- What changed, and why: Version 2 now has a narrower role, stronger uncertainty handling, an explicit human handoff and a bundled knowledge source. These changes target the official Boss Check.
+- Help received: ChatGPT code/research/documentation assistance; Gemini is the in-app model. No outside tester results have been collected yet.
+- Evidence: Branch `v2.2-yai-agent-evidence`; files `docs/YAI_AGENT_CARD.md`, `docs/VEHICLE_TRIAGE_KNOWLEDGE.md`, `docs/YAI_TRICK_TEST_PLAN.md`, `docs/YAI_AGENT_INSTRUCTIONS.md`, and the updated agent implementation/tests.
+
 ## Part C — closing reflection (student completes in their own words)
 What did you do, and what do you wish you had done?
 
