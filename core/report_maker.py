@@ -9,7 +9,7 @@ PDF_HEADERS = {
         "s3": "3. TEXNIK TUSHUNTIRISH",
         "s4": "4. USTAXONA UCHUN AMALIY QADAMLAR",
         "s5": "5. MOLIYAVIY VA EKOLOGIK TA'SIR",
-        "brand": "Marka va Model", "eng": "Dvigatel", "odo": "Masofa", "conf": "AI Ishonchi",
+        "brand": "Marka va Model", "eng": "Dvigatel", "odo": "Masofa", "conf": "Baholash holati",
         "risk": "Xavf Darajasi", "fault": "Asosiy Nosozlik", "adv": "Xavfsizlik Maslahati",
         "rep": "Ta'mirlash", "co2": "CO2 Yuklama", "fuel": "Yoqilg'i Isrofi"
     },
@@ -19,7 +19,7 @@ PDF_HEADERS = {
         "s3": "3. TECHNISCHE ERKLÄRUNG",
         "s4": "4. EMPFOHLENE WERKSTATTSCHRITTE",
         "s5": "5. FINANZIELLE & ÖKOLOGISCHE AUSWIRKUNGEN",
-        "brand": "Marke & Modell", "eng": "Motortyp", "odo": "Kilometerstand", "conf": "KI-Sicherheit",
+        "brand": "Marke & Modell", "eng": "Motortyp", "odo": "Kilometerstand", "conf": "Bewertungsstatus",
         "risk": "Risikostufe", "fault": "Hauptfehler", "adv": "Sicherheitshinweis",
         "rep": "Reparatur", "co2": "CO2-Last", "fuel": "Mehrverbrauch"
     },
@@ -29,7 +29,7 @@ PDF_HEADERS = {
         "s3": "3. ТЕХНИЧЕСКОЕ ОБЪЯСНЕНИЕ",
         "s4": "4. РЕКОМЕНДУЕМЫЕ ДЕЙСТВИЯ ДЛЯ СТО",
         "s5": "5. ФИНАНСОВОЕ И ЭКОЛОГИЧЕСКОЕ ВЛИЯНИЕ",
-        "brand": "Марка и модель", "eng": "Двигатель", "odo": "Пробег", "conf": "Точность ИИ",
+        "brand": "Марка и модель", "eng": "Двигатель", "odo": "Пробег", "conf": "Статус оценки",
         "risk": "Уровень риска", "fault": "Основная неисправность", "adv": "Совет по безопасности",
         "rep": "Ремонт", "co2": "Выброс CO2", "fuel": "Перерасход"
     }
@@ -41,7 +41,7 @@ DEFAULT_PDF_HEADERS = {
     "s3": "3. TECHNICAL EXPLANATION",
     "s4": "4. RECOMMENDED WORKSHOP ACTION STEPS",
     "s5": "5. FINANCIAL & ENVIRONMENTAL IMPACT (ECO-PENALTY)",
-    "brand": "Brand & Model", "eng": "Engine Type", "odo": "Odometer", "conf": "AI Confidence",
+    "brand": "Brand & Model", "eng": "Engine Type", "odo": "Odometer", "conf": "Assessment status",
     "risk": "RISK LEVEL", "fault": "Primary Fault", "adv": "Safety Advice",
     "rep": "Est. Repair", "co2": "CO2 Load", "fuel": "Fuel Waste"
 }
@@ -61,16 +61,15 @@ def _find_unicode_font() -> str | None:
     return None
 
 def _clean_text(text: str, has_unicode: bool) -> str:
+    """Preserve all characters when a Unicode font is available."""
     if not text:
         return ""
-    if has_unicode:
-        cleaned = "".join(ch for ch in text if ord(ch) < 0x0500)
-        if len(cleaned.strip()) >= 3:
-            return cleaned
     replacements = {"‘": "'", "’": "'", "ʻ": "'", "ʼ": "'", "“": '"', "”": '"', "—": "-", "–": "-", "₂": "2", "•": "|"}
     for k, v in replacements.items():
         text = text.replace(k, v)
-    return text.encode("latin-1", "ignore").decode("latin-1")
+    if has_unicode:
+        return text
+    return text.encode("latin-1", "replace").decode("latin-1")
 
 class AhmedovReportPDF(FPDF):
     def __init__(self, font_path: str | None = None):
@@ -114,12 +113,12 @@ class AhmedovReportPDF(FPDF):
         self.set_x(40)
         self.set_font(self.font_family_name, "B", 9)
         self.set_text_color(0, 212, 255)
-        self.cell(160, 5, "OFFICIAL AUTOMOTIVE DIAGNOSTIC & ECO CERTIFICATE", ln=True)
+        self.cell(160, 5, "AI-ASSISTED VEHICLE INFORMATION REPORT", ln=True)
 
         self.set_x(40)
         self.set_font(self.font_family_name, "", 8)
         self.set_text_color(160, 174, 192)
-        self.cell(160, 5, "Lead Engineer: Nurmuhammadjon Ahmedov | MVP v1.0 (GPT-6.3-Astra Ready)", ln=True)
+        self.cell(160, 5, "Preliminary educational information — not an official inspection or certificate", ln=True)
         self.ln(10)
 
     def footer(self):
@@ -174,7 +173,7 @@ def generate_workshop_pdf(
     pdf.cell(95, 7, _clean_text(f"{h['eng']}: {engine_type}", u), border=1, ln=True)
     pdf.set_x(10)
     pdf.cell(95, 7, _clean_text(f"{h['odo']}: {mileage:,} km", u), border=1)
-    pdf.cell(95, 7, _clean_text(f"{h['conf']}: {diagnosis.get('confidence_percent', 88)}%", u), border=1, ln=True)
+    pdf.cell(95, 7, _clean_text(f"{h['conf']}: Preliminary / unverified", u), border=1, ln=True)
     pdf.ln(5)
 
     pdf.set_x(10)
@@ -240,9 +239,13 @@ def generate_workshop_pdf(
     pdf.ln(2)
 
     pdf.set_x(10)
-    pdf.set_font(fn, "B", 10)
-    pdf.cell(63, 8, _clean_text(f"{h['rep']}: {eco_data.get('repair_cost', 'N/A')}", u), border=1, align="C")
-    pdf.cell(63, 8, _clean_text(f"{h['co2']}: +{eco_data.get('extra_co2_kg', 0)} kg/mo", u), border=1, align="C")
-    pdf.cell(64, 8, _clean_text(f"{h['fuel']}: ~{eco_data.get('fuel_saved_percent', 0)}%", u), border=1, align="C", ln=True)
+    pdf.set_font(fn, "", 9)
+    pdf.set_text_color(71, 85, 105)
+    pdf.multi_cell(190, 6, _clean_text(
+        "Environmental and cost figures are not independently measured or verified. "
+        "A reliable estimate requires the vehicle's actual fuel type, consumption, local prices, "
+        "and confirmed fault data. This report therefore does not present speculative savings or repair costs.",
+        u
+    ))
 
     return bytes(pdf.output())
