@@ -68,3 +68,35 @@ def get_learning_progress(completed_ids):
         "percent": round(100 * count / total) if total else 0,
         "next_module": next_module,
     }
+
+
+SIMULATOR_TOPIC_MODULES = {
+    "Dvigatel": "engine",
+    "Elektr tizimi": "electrical",
+    "Tormoz tizimi": "brakes_steering",
+    "Transmissiya": "transmission",
+    "Osma va rul boshqaruvi": "brakes_steering",
+    "Sovutish tizimi": "cooling",
+    "Aralash diagnostika": "diagnostic_reasoning",
+}
+
+
+def get_simulator_recommendation(history):
+    """Recommend a curriculum module from repeated incorrect simulator attempts."""
+    if not isinstance(history, (list, tuple)):
+        history = ()
+    misses = {}
+    for item in history:
+        if not isinstance(item, dict) or item.get("correct") is not False:
+            continue
+        topic = item.get("topic")
+        if topic in SIMULATOR_TOPIC_MODULES:
+            misses[topic] = misses.get(topic, 0) + 1
+    if not misses:
+        return None
+    topic = max(misses, key=lambda key: (misses[key], key))
+    module_id = SIMULATOR_TOPIC_MODULES[topic]
+    module = next((entry for entry in CURRICULUM if entry["id"] == module_id), None)
+    if not module:
+        return None
+    return {"topic": topic, "misses": misses[topic], "module": module}
