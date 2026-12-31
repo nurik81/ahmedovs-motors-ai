@@ -48,7 +48,7 @@ def detect_browser_language() -> str:
     return "🇬🇧 English"
 UI_STRINGS = {
     "🇺🇿 O'zbekcha (Uzbek)": {
-        "hud_title": "JONLI DVIGATEL TELEMETRIYASI VA AKUSTIK YADRO",
+        "hud_title": "AI YORDAMIDA AVTOMOBIL BELGILARINI TAHLIL QILISH",
         "hud_sub": "● AVTONOM DIAGNOSTIKA AGENTI FAOL • MULTIMODAL TAYYOR",
         "off_topic": "🚫 Mavzudan tashqari so'rov: Men faqat avtomobillar diagnostikasi va ta'mirlash bo'yicha AI agentman. Iltimos, avtomobilingizdagi muammo haqida yozing.",
         "workflow": "⚡ Jonli AI Agent Avtonom Ish Jarayoni",
@@ -65,7 +65,7 @@ UI_STRINGS = {
         "yr_lbl": "Ishlab chiqarilgan yili", "eng_lbl": "Dvigatel turi", "mil_lbl": "Bosib o'tgan masofasi (km)"
     },
     "🇩🇪 Deutsch (German)": {
-        "hud_title": "LIVE-MOTORTELEMETRIE & AKUSTIKKERN",
+        "hud_title": "KI-GESTÜTZTE FAHRZEUGSYMPTOMANALYSE",
         "hud_sub": "● AUTONOMER DIAGNOSE-AGENT AKTIV • MULTIMODAL BEREIT",
         "off_topic": "🚫 Themenfremde Anfrage: Ich bin ein spezialisierter KI-Agent für Fahrzeugdiagnose. Bitte beschreiben Sie ein Fahrzeugproblem.",
         "workflow": "⚡ Live KI-Agent Autonomer Arbeitsablauf",
@@ -82,7 +82,7 @@ UI_STRINGS = {
         "yr_lbl": "Baujahr", "eng_lbl": "Motortyp", "mil_lbl": "Kilometerstand (km)"
     },
     "🇷🇺 Русский (Russian)": {
-        "hud_title": "ЖИВАЯ ТЕЛЕМЕТРИЯ ДВИГАТЕЛЯ И АКУСТИЧЕСКОЕ ЯДРО",
+        "hud_title": "ИИ-АНАЛИЗ СИМПТОМОВ АВТОМОБИЛЯ",
         "hud_sub": "● АВТОНОМНЫЙ ИИ-АГЕНТ АКТИВЕН • МУЛЬТИМОДАЛЬНЫЙ РЕЖИМ",
         "off_topic": "🚫 Запрос не по теме: Я специализированный ИИ-агент по диагностике автомобилей. Пожалуйста, опишите неисправность авто.",
         "workflow": "⚡ Автономный рабочий процесс ИИ-агента",
@@ -169,7 +169,7 @@ UI_STRINGS = {
 }
 
 DEFAULT_UI = {
-    "hud_title": "LIVE ENGINE TELEMETRY & ACOUSTIC CORE",
+    "hud_title": "AI-ASSISTED VEHICLE SYMPTOM ANALYSIS",
     "hud_sub": "● AUTONOMOUS DIAGNOSTIC AGENT ACTIVE • MULTIMODAL READY",
     "off_topic": "🚫 Off-Topic Request: I am a specialized Automotive Diagnostic AI Agent. Please describe a vehicle symptom, sound, or upload a dashboard photo.",
     "workflow": "⚡ Live AI Agent Autonomous Workflow",
@@ -188,7 +188,7 @@ DEFAULT_UI = {
 
 st.markdown("""
 <style>
-    @import url('https://googleapis.com');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     html, body, .stApp {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
@@ -384,7 +384,7 @@ if "ui_cache" not in st.session_state:
 with st.sidebar:
     st.markdown("""
     <div class="brand-box">
-        <svg width="210" height="72" viewBox="0 0 260 88" xmlns="http://w3.org">
+        <svg width="210" height="72" viewBox="0 0 260 88" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#2B3544"/>
@@ -401,7 +401,7 @@ with st.sidebar:
             <text x="130" y="52" font-family="Arial, sans-serif" font-size="16" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">AHMEDOV'S MOTORS</text>
             <text x="130" y="68" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#00D4FF" text-anchor="middle" letter-spacing="2.5">AI DIAGNOSTICS</text>
         </svg>
-        <div class="astra-badge">MVP v1.0 | GPT-6.3-Astra Ready</div>
+        <div class="astra-badge">AI-ASSISTED VEHICLE INFORMATION</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -591,7 +591,7 @@ with tab1:
                     """, unsafe_allow_html=True)
 
                 st.session_state.agent_step = 3
-                with st.spinner(f"AI Agent analyzing acoustics, visuals & telemetry in {target_language}..."):
+                with st.spinner(f"AI Agent reviewing the provided symptoms and media in {target_language}..."):
                     try:
                         a_bytes = audio_file.read() if audio_file else None
                         a_mime = audio_file.type if audio_file else None
@@ -689,7 +689,7 @@ with tab2:
                 st.error(f"❌ Not quite. Correct answer: **{correct_opt}**\n\n{sim.get('mechanic_explanation', '')}")
 
 with tab3:
-    st.subheader("📄 Official Workshop & Eco Diagnostic Certificate (PDF)")
+    st.subheader("📄 AI-Assisted Workshop Information Report (PDF)")
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
         eco = st.session_state.last_eco
@@ -720,12 +720,12 @@ with tab3:
             target_language=pdf_lang
         )
 
-        st.success("✅ Official branded PDF Diagnostic Certificate is ready with Ahmedov's Motors seal!")
+        st.success("✅ AI-assisted diagnostic information report is ready.")
         st.download_button(
-            label="📥 DOWNLOAD OFFICIAL PDF CERTIFICATE (.pdf)",
+            label="📥 DOWNLOAD AI DIAGNOSTIC REPORT (.pdf)",
             data=pdf_bytes,
             file_name=f"AhmedovsMotors_Certificate_{(car_brand or 'Car').replace(' ', '_')}.pdf",
             mime="application/pdf"
         )
     else:
-        st.info("Run an AI Diagnostic in Tab 1 first to generate your official branded PDF certificate.")
+        st.info("Run an AI analysis in Tab 1 first to generate the information report.")
