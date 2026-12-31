@@ -82,3 +82,35 @@ SELECT_OPTION = "— Select —"
 def get_models(make: str) -> list[str]:
     """Return known models for a make, including the manual-entry option."""
     return list(VEHICLE_CATALOG.get(make, [])) + [OTHER_OPTION]
+
+
+# Model-specific aliases improve Wikimedia Commons matches for regional model names.
+MODEL_IMAGE_ALIASES = {
+    ("lada", "2107"): ("VAZ-2107", "VAZ 2107", "Zhiguli 2107", "Lada 2107"),
+    ("lada", "2106"): ("VAZ-2106", "VAZ 2106", "Zhiguli 2106", "Lada 2106"),
+    ("lada", "2105"): ("VAZ-2105", "VAZ 2105", "Zhiguli 2105", "Lada 2105"),
+    ("lada", "niva"): ("Lada Niva", "VAZ Niva", "VAZ-2121"),
+    ("daewoo", "damas"): ("Daewoo Damas", "Chevrolet Damas"),
+    ("chevrolet", "damas"): ("Chevrolet Damas", "Daewoo Damas"),
+}
+
+
+def get_image_search_terms(make: str, model: str) -> list[str]:
+    """Return ordered exact-name search variants for a vehicle reference image."""
+    if not isinstance(make, str) or not isinstance(model, str):
+        return []
+    make = " ".join(make.strip().split())
+    model = " ".join(model.strip().split())
+    if not make or not model:
+        return []
+    key = (make.casefold(), model.casefold())
+    terms = list(MODEL_IMAGE_ALIASES.get(key, ()))
+    terms.append(f"{make} {model}")
+    unique = []
+    seen = set()
+    for term in terms:
+        normalized = " ".join(term.casefold().split())
+        if normalized and normalized not in seen:
+            unique.append(term)
+            seen.add(normalized)
+    return unique
