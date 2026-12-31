@@ -1,4 +1,5 @@
 import html
+import re
 import requests
 import streamlit as st
 from core.vehicle_catalog import VEHICLE_CATALOG, OTHER_OPTION, SELECT_OPTION, get_models, get_image_search_terms
@@ -669,7 +670,24 @@ with st.sidebar:
                     info = (page.get("imageinfo") or [{}])[0]
                     image_url = info.get("thumburl") or info.get("url")
                     if image_url and image_url.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".webp")):
-                        return {"url": image_url, "title": page.get("title", ""), "year_match": str(year) in title}
+                        metadata = info.get("extmetadata") or {}
+
+                        def plain_metadata(key: str) -> str:
+                            value = metadata.get(key, {}).get("value", "")
+                            value = re.sub(r"<[^>]*>", " ", str(value))
+                            return " ".join(html.unescape(value).split())[:300]
+
+                        file_page = info.get("descriptionurl", "")
+                        if not file_page.startswith("https://commons.wikimedia.org/wiki/File:"):
+                            file_page = ""
+                        return {
+                            "url": image_url,
+                            "title": page.get("title", ""),
+                            "year_match": str(year) in title,
+                            "file_page": file_page,
+                            "license": plain_metadata("LicenseShortName") or "License details unavailable",
+                            "artist": plain_metadata("Artist") or "Creator not listed"
+                        }
         except Exception:
             return None
         return None
@@ -679,6 +697,14 @@ with st.sidebar:
         if reference_image:
             year_note = "year appears in the image title" if reference_image.get("year_match") else "year/trim not independently verified"
             st.image(reference_image["url"], caption=f"{vehicle_label} · {car_year} · reference image ({year_note})", use_container_width=True)
+            source_label = html.escape(reference_image.get("title", "Wikimedia Commons image"))
+            license_label = html.escape(reference_image.get("license", "License details unavailable"))
+            artist_label = html.escape(reference_image.get("artist", "Creator not listed"))
+            file_page = reference_image.get("file_page", "")
+            if file_page:
+                st.caption(f"Image source: [Wikimedia Commons — {source_label}]({file_page}) · License: {license_label} · Creator: {artist_label}")
+            else:
+                st.caption(f"Image source: {source_label} · License: {license_label} · Creator: {artist_label}")
         else:
             st.info("No model-labelled reference image found. The selected vehicle details will still be used for analysis.")
 
