@@ -449,7 +449,7 @@ with st.sidebar:
     st.markdown(f"""
     <div style="display:flex; align-items:center; gap:8px; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.25); border-radius:8px; padding:6px 10px; margin-top:-6px; margin-bottom:8px;">
         {active_flag_svg}
-        <span style="font-size:12px; color:#00D4FF; font-weight:700;">Active Region: {target_language.split(' ', 1)[-1]}</span>
+        <span style="font-size:12px; color:#00D4FF; font-weight:700;">Active Region: {html.escape(str(target_language.split(' ', 1)[-1]))}</span>
     </div>
     """, unsafe_allow_html=True)
     
@@ -498,10 +498,10 @@ st.markdown(f"""
         </svg>
         <div>
             <div style="font-size:15px; font-weight:800; color:#FFFFFF; letter-spacing:0.8px;">
-                {ui.get('hud_title', DEFAULT_UI['hud_title'])}
+                {html.escape(str(ui.get('hud_title', DEFAULT_UI['hud_title'])))}
             </div>
             <div style="font-size:11px; color:#00E676; font-weight:600;">
-                {ui.get('hud_sub', DEFAULT_UI['hud_sub'])}
+                {html.escape(str(ui.get('hud_sub', DEFAULT_UI['hud_sub'])))}
             </div>
         </div>
     </div>
@@ -578,7 +578,7 @@ with tab1:
                 msg_local = ui.get("off_topic", safety_res["reason_en"])
                 st.markdown(f"""
                 <div style="background: rgba(255, 179, 0, 0.12); border: 1.5px solid #FFB300; border-left: 6px solid #FFB300; border-radius: 10px; padding: 14px 18px; margin: 12px 0;">
-                    <div style="color: #FFD54F; font-weight: 800; font-size: 14px;">{msg_local}</div>
+                    <div style="color: #FFD54F; font-weight: 800; font-size: 14px;">{html.escape(str(msg_local))}</div>
                 </div>
                 """, unsafe_allow_html=True)
             else:
