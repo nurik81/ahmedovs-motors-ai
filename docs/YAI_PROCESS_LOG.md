@@ -1,66 +1,61 @@
 # YAI Singapore — Student Process Log
-Project: Ahmedov's Motors AI · Secondary · Quest 04: AI Agents
+Project: Ahmedov's Motors AI · Secondary / Challenger World · Quest 04: AI Agents
 
-> Keep this log truthful. Add an entry after each real work session. Record AI assistance, human help, decisions and evidence. Do not backdate or claim that tests passed before they were run.
+> Keep this log truthful and chronological. Do not backdate. Record AI assistance, human help, decisions and evidence. Add future entries only after the work actually happens.
 
-## Part A — tools and help
+## Introduction
+I am building Ahmedov's Motors AI as a vehicle-symptom triage and mechanic-handoff teammate. I chose this topic because I study automotive maintenance and repair and want to explore how AI can help drivers and beginner workshop learners describe vehicle concerns more clearly without pretending to replace a qualified mechanic.
+
+## Tools and help
 - Student project owner: Nurmuhammadjon Ahmedov.
-- AI tools used: ChatGPT (planning, code review, implementation assistance and documentation); Google Gemini (in-app language model; record the exact model used during each test).
-- Other tools: GitHub, GitHub Actions, Streamlit Community Cloud (deployment, if confirmed).
-- Human help received: [add only people who actually helped and describe what they did].
-- Student's own decisions: project idea and target use case; feature priorities; review of changes; final acceptance decisions and test interpretation.
-- External knowledge source: original project-authored guide at `docs/VEHICLE_TRIAGE_KNOWLEDGE.md`.
+- AI tools: ChatGPT (planning, code review, implementation assistance and documentation); Google Gemini (in-app language model; exact model must be recorded during each live experiment).
+- Development tools: GitHub, GitHub Actions, Streamlit Community Cloud (deployment status must be checked before claiming the current branch is live).
+- Human help: [record only people who actually helped and what they did].
+- Student's own decisions: project idea and target use case; feature priorities; review of changes; final acceptance decisions; test interpretation and presentation.
+- Knowledge source: original project-authored guide in `docs/VEHICLE_TRIAGE_KNOWLEDGE.md`.
 
-## Part B — key dated entries
+## Key dated entries
 
 ### Entry 1 — 31 December 2026
-- What we did: Reviewed the live project structure and the official YAI Secondary Quest 04 requirements. Identified the required Agent Card, 1–3 knowledge sources, first/final instructions, 15 trick tests across Version 1 and Version 2, plain-model comparison, two outside testers and a minimum four-entry process log.
-- What AI did, and what we decided: ChatGPT helped inspect the repository and summarize the published checklist. The student chose to prioritize a clearly defined automotive safety-triage and mechanic-handoff role rather than adding unrelated features.
-- What changed, and why: Created branch `v2.2-yai-agent-evidence` from `main` to develop the competition evidence separately.
-- Help received: ChatGPT provided code/research assistance; Google Gemini is the planned in-app model. No other human assistance recorded for this entry.
-- Evidence: GitHub branch and official YAI Quest 04 requirements page: https://yai.sg/secondary/ai-agents/
-
-### Entry 2 — [date to be completed by student]
-- What we did:
-- What AI did, and what we decided:
-- What changed, and why:
-- Help received:
-- Evidence (commit, screenshot or test output):
-
-### Entry 3 — [date to be completed by student]
-- What we did:
-- What AI did, and what we decided:
-- What changed, and why:
-- Help received:
-- Evidence (commit, screenshot or test output):
-
-### Entry 4 — [date to be completed by student]
-- What we did:
-- What AI did, and what we decided:
-- What changed, and why:
-- Help received:
-- Evidence (commit, screenshot or test output):
-
+- **What we did:** Reviewed the repository and the official YAI Secondary Quest 04 requirements. Identified the required Agent Card, 1–3 knowledge sources, first/final instructions, 15 trick tests across Version 1 and Version 2, plain-model comparison, two outside testers and at least four dated process-log entries.
+- **What the AI did, and what we decided:** ChatGPT helped inspect the repository and summarize the published checklist. I chose to focus on one job — vehicle symptom triage and a safe mechanic handoff — rather than adding unrelated features.
+- **What we changed, and why:** Created the separate branch `v2.2-yai-agent-evidence` from the existing project so competition work could be developed without changing the deployed main branch.
+- **Help received:** ChatGPT provided research and code-review assistance. No outside human testing was recorded in this entry.
+- **Evidence:** GitHub branch; official YAI Secondary Quest 04 page: https://yai.sg/secondary/ai-agents/
 
 ### Entry 2 — 31 December 2026
-- What we did: Added an Agent Card, an original project-authored vehicle triage knowledge source, a 15-case trick-test plan and a side-by-side record of the first and improved agent instructions. Connected the knowledge source to the in-app diagnostic agent and added a knowledge-loading unit test.
-- What AI did, and what we decided: ChatGPT helped draft and implement the evidence pack and revise the agent instructions. The student’s chosen direction remains a single-purpose vehicle symptom triage and mechanic-handoff teammate.
-- What changed, and why: Version 2 now has a narrower role, stronger uncertainty handling, an explicit human handoff and a bundled knowledge source. These changes target the official Boss Check.
-- Help received: ChatGPT code/research/documentation assistance; Gemini is the in-app model. No outside tester results have been collected yet.
-- Evidence: Branch `v2.2-yai-agent-evidence`; files `docs/YAI_AGENT_CARD.md`, `docs/VEHICLE_TRIAGE_KNOWLEDGE.md`, `docs/YAI_TRICK_TEST_PLAN.md`, `docs/YAI_AGENT_INSTRUCTIONS.md`, and the updated agent implementation/tests.
-
+- **What we did:** Added an Agent Card, an original project-authored vehicle triage knowledge source, a 15-case trick-test plan and a side-by-side record of the first and improved agent instructions. Connected the knowledge source to the in-app diagnostic agent and added a knowledge-loading unit test.
+- **What the AI did, and what we decided:** ChatGPT helped draft and implement the evidence pack and revise the agent instructions. I chose to keep the agent's role narrow and to make uncertainty and human handoff explicit.
+- **What we changed, and why:** Version 2 has a clearer role, a project knowledge source, evidence-versus-interpretation guidance, and stronger human handoff rules.
+- **Help received:** ChatGPT code and documentation assistance. Gemini is the in-app model. No outside tester results were collected in this entry.
+- **Evidence:** `docs/YAI_AGENT_CARD.md`, `docs/VEHICLE_TRIAGE_KNOWLEDGE.md`, `docs/YAI_TRICK_TEST_PLAN.md`, `docs/YAI_AGENT_INSTRUCTIONS.md`, and the updated agent implementation/tests.
 
 ### Entry 3 — 31 December 2026
-- What we did: Added a repeatable test runner that sends the same 15 fixed prompts to a plain-model baseline, Version 1 and Version 2 using one selected Gemini model. It saves raw outputs and leaves scores blank for human review. Added an explicit fire-risk safety handoff and an automated test for it.
-- What AI did, and what we decided: ChatGPT helped write the runner and safety test. The student chose to require an explicit confirmation before the 45-call comparison so API usage is not accidental.
-- What changed, and why: The project now has a reproducible comparison method and an additional critical-risk handoff rule. The model comparison itself has not yet been run.
-- Help received: ChatGPT code assistance; no outside tester results collected yet.
-- Evidence: `tools/run_yai_trick_tests.py`, `core/safety_guard.py`, `tests/test_core.py`.
+- **What we did:** Added a repeatable runner for the same 15 prompts against a plain-model baseline, Version 1 and Version 2. Added an explicit fire-risk handoff and an automated test for it.
+- **What the AI did, and what we decided:** ChatGPT helped write the runner and safety test. I decided that the 45-call comparison must require an explicit command so API usage is not accidental. Scores remain blank until outputs are reviewed by a person.
+- **What we changed, and why:** Added a reproducible method to compare instruction versions and an additional critical-risk rule.
+- **Help received:** ChatGPT code assistance. The live-model comparison and outside tester sessions have not yet been completed.
+- **Evidence:** `tools/run_yai_trick_tests.py`, `core/safety_guard.py`, `tests/test_core.py`.
 
-## Part C — closing reflection (student completes in their own words)
-What did you do, and what do you wish you had done?
+### Entry 4 — 31 December 2026
+- **What we did:** Rechecked the official Secondary challenge page and added submission materials: project introduction, seven-minute finalist talk plan, organiser probe protocol, and family/outside tester worksheet.
+- **What the AI did, and what we decided:** ChatGPT helped map the official checklist into evidence templates. I decided to keep uncompleted tests and results visibly marked as pending instead of inventing scores or claiming success.
+- **What we changed, and why:** Added `docs/YAI_PROJECT_INTRO.md`, `docs/YAI_FINALIST_TALK.md`, `docs/YAI_PROBE_PROTOCOL.md` and `docs/YAI_FAMILY_BOSS_BATTLE.md` so the submission, demo, probe questions and user testing can be completed systematically.
+- **Help received:** ChatGPT research and implementation assistance. No external tester outcomes are claimed in this entry.
+- **Evidence:** The four new documentation files; official YAI Secondary Quest 04 page: https://yai.sg/secondary/ai-agents/; official resources: https://yai.sg/resources/.
 
-[Student's own reflection]
+## Current evidence status — 31 December 2026
+- Python automated checks: latest confirmed workflow before the new documentation commits succeeded (run 53018634783). The workflow triggered by the new documentation commits must be checked separately.
+- Live-model 15-case comparison: NOT YET RUN.
+- Family Boss Battle: NOT YET RECORDED.
+- Two outside testers: NOT YET RECORDED.
+- Organiser probe questions: awaiting the organiser email.
+- Public demo verification for the exact competition branch: NOT YET COMPLETED.
 
-## Part D — individual reflection
-Complete the official YAI reflection questions in your own words after the project is finished. Do not have AI invent personal experiences or feelings.
+## Closing reflection — student completes in own words
+What did I do, and what do I wish I had done?
+
+[Write your own truthful reflection after completing the project. Do not have AI invent personal experiences or feelings.]
+
+## Individual reflection
+Complete the official YAI reflection questions in your own words after the project is finished. This is the student's own reflection.
