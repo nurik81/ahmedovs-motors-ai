@@ -12,6 +12,7 @@ from core.agent_brain import (
 from core.eco_calculator import calculate_impact
 from core.report_maker import generate_workshop_pdf
 from core.learning_path import CURRICULUM, get_learning_progress
+from core.assessment import FINAL_EXAM, grade_final_exam
 
 load_dotenv()
 
@@ -1018,6 +1019,72 @@ with tab2:
                 st.session_state.sim_data = None
                 st.session_state.sim_checked = False
                 st.session_state.sim_round += 1
+                st.rerun()
+
+
+    st.divider()
+    st.subheader("🏁 Yakuniy bilim sinovi")
+    st.caption("10 ta aralash savol. Natija javoblarni topshirganingizdan keyin hisoblanadi. Bu o‘quv testi, rasmiy malaka sertifikati emas.")
+    st.session_state.setdefault("final_exam_started", False)
+    st.session_state.setdefault("final_exam_submitted", False)
+    st.session_state.setdefault("final_exam_result", None)
+
+    if st.button("📝 Yakuniy sinovni boshlash", use_container_width=True):
+        st.session_state.final_exam_started = True
+        st.session_state.final_exam_submitted = False
+        st.session_state.final_exam_result = None
+        st.rerun()
+
+    if st.session_state.final_exam_started:
+        exam_answers = []
+        for q_index, question in enumerate(FINAL_EXAM, 1):
+            st.markdown(f"**{q_index}. {question['question']}**")
+            answer = st.radio(
+                "Javobni tanlang:",
+                question["options"],
+                index=None,
+                key=f"final_exam_answer_{question['id']}",
+                disabled=st.session_state.final_exam_submitted,
+                label_visibility="collapsed"
+            )
+            exam_answers.append(answer)
+
+        if not st.session_state.final_exam_submitted:
+            if st.button("📊 Javoblarni tekshirish", type="primary", use_container_width=True):
+                if any(answer is None for answer in exam_answers):
+                    st.warning("Iltimos, barcha 10 savolga javob bering.")
+                else:
+                    answer_indexes = [
+                        question["options"].index(answer)
+                        for question, answer in zip(FINAL_EXAM, exam_answers)
+                    ]
+                    st.session_state.final_exam_result = grade_final_exam(answer_indexes)
+                    st.session_state.final_exam_submitted = True
+                    st.rerun()
+
+        if st.session_state.final_exam_submitted and st.session_state.final_exam_result:
+            result = st.session_state.final_exam_result
+            st.metric("Yakuniy natija", f"{result['percent']}%")
+            st.progress(result["percent"] / 100)
+            if result["passed"]:
+                st.success(f"Sinovdan o‘tdingiz: {result['correct']} / {result['total']} to‘g‘ri javob.")
+            else:
+                st.info(f"Yana mashq qilish tavsiya etiladi: {result['correct']} / {result['total']} to‘g‘ri javob. O‘tish mezoni — 70%.")
+            st.markdown("**Mavzular bo‘yicha natija**")
+            for topic, stats in result["topic_stats"].items():
+                st.write(f"{topic}: {stats['correct']} / {stats['total']}")
+            with st.expander("Ustoz izohi va javoblar tahlili", expanded=True):
+                for index, detail in enumerate(result["details"], 1):
+                    symbol = "✅" if detail["is_correct"] else "↻"
+                    st.markdown(f"{symbol} **{index}. {detail['topic']}**")
+                    st.write(detail["explanation"])
+            st.caption("Natija faqat joriy brauzer sessiyasida saqlanadi; rasmiy sertifikat yoki amaliy malaka tasdig‘i hisoblanmaydi.")
+            if st.button("Sinovni qayta boshlash"):
+                st.session_state.final_exam_started = False
+                st.session_state.final_exam_submitted = False
+                st.session_state.final_exam_result = None
+                for question in FINAL_EXAM:
+                    st.session_state.pop(f"final_exam_answer_{question['id']}", None)
                 st.rerun()
 
 with tab3:
