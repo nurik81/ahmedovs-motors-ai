@@ -422,19 +422,19 @@ st.markdown("""
     }
     .stTabs [data-baseweb="tab-panel"] { padding-top: 20px !important; }
     .module-banner {
-        display: flex; align-items: center; gap: 15px;
-        padding: 17px 20px; margin: 2px 0 18px; border-radius: 16px;
-        border: 1px solid rgba(0, 212, 255, 0.35);
-        background: linear-gradient(110deg, rgba(0, 212, 255, 0.13), rgba(15, 23, 42, 0.94) 58%, rgba(0, 230, 118, 0.08));
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+        display: flex; align-items: center; gap: 18px;
+        padding: 22px 24px; margin: 2px 0 20px; border-radius: 18px;
+        border: 1px solid rgba(0, 212, 255, 0.48);
+        background: radial-gradient(circle at 8% 50%, rgba(0, 212, 255, 0.18), transparent 35%), linear-gradient(110deg, rgba(0, 212, 255, 0.16), rgba(15, 23, 42, 0.96) 58%, rgba(0, 230, 118, 0.09));
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.04);
     }
-    .module-banner .module-icon { font-size: 30px; line-height: 1; }
-    .module-banner strong { display: block; color: #F8FAFC; font-size: 19px; font-weight: 900; letter-spacing: 0.3px; }
-    .module-banner small { display: block; color: #B9C8D8; font-size: 12px; line-height: 1.5; margin-top: 4px; }
+    .module-banner .module-icon { font-size: 38px; line-height: 1; filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3)); }
+    .module-banner strong { display: block; color: #F8FAFC; font-size: 22px; font-weight: 900; letter-spacing: 0.55px; }
+    .module-banner small { display: block; color: #D0DCE9; font-size: 13px; line-height: 1.55; margin-top: 6px; }
     .module-banner.simulator-banner {
-        border-color: rgba(0, 230, 118, 0.5);
-        background: linear-gradient(110deg, rgba(0, 230, 118, 0.15), rgba(15, 23, 42, 0.94) 58%, rgba(0, 212, 255, 0.1));
-        box-shadow: 0 10px 28px rgba(0, 230, 118, 0.08);
+        border-color: rgba(0, 230, 118, 0.58);
+        background: radial-gradient(circle at 8% 50%, rgba(0, 230, 118, 0.17), transparent 36%), linear-gradient(110deg, rgba(0, 230, 118, 0.16), rgba(15, 23, 42, 0.96) 58%, rgba(0, 212, 255, 0.12));
+        box-shadow: 0 14px 32px rgba(0, 230, 118, 0.1), inset 0 1px 0 rgba(255,255,255,0.04);
     }
     code {
         background-color: #1E293B !important;
