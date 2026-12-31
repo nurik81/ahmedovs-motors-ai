@@ -721,6 +721,7 @@ with tab2:
     st.caption("Train vocational students & junior mechanics with real-world workshop fault scenarios.")
 
     if st.button("🎲 Generate New Workshop Fault Case"):
+        st.session_state.sim_data = None
         with st.spinner("Generating real-world workshop case..."):
             try:
                 st.session_state.sim_data = generate_simulator_challenge(target_language)
@@ -743,6 +744,7 @@ with tab2:
 
 with tab3:
     st.subheader("📄 AI-Assisted Workshop Information Report (PDF)")
+    st.caption("Diagnostic text follows the selected language. PDF section headings are available in Uzbek, German and Russian; other languages use English headings.")
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
         eco = st.session_state.last_eco
