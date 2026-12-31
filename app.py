@@ -644,8 +644,8 @@ with tab1:
             st.markdown(f"""
             <div class="kpi-card kpi-cyan">
                 <div class="kpi-label">{ui['k_cost']}</div>
-                <div class="kpi-value">{eco.get('repair_cost', '$40 - $80')}</div>
-                <div class="kpi-desc">AI Confidence: <b>{diag.get('confidence_percent', 88)}%</b> • Parts & labor estimate</div>
+                <div class="kpi-value">Not estimated</div>
+                <div class="kpi-desc">A mechanic must confirm the fault before a repair quote can be given.</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -653,8 +653,8 @@ with tab1:
             st.markdown(f"""
             <div class="kpi-card kpi-green">
                 <div class="kpi-label">{ui['k_co2']}</div>
-                <div class="kpi-value">+{eco.get('extra_co2_kg', 12.0)} kg/month</div>
-                <div class="kpi-desc">Resolving saves ~{eco.get('fuel_saved_percent', 8)}% fuel waste.</div>
+                <div class="kpi-value">Not measured</div>
+                <div class="kpi-desc">No live vehicle telemetry or verified fuel-consumption data is connected.</div>
             </div>
             """, unsafe_allow_html=True)
 
