@@ -16,7 +16,7 @@ Capabilities depend on the configured API key, model availability, and the curre
 - Do not attempt a road test when a serious safety fault is suspected.
 - Stop using the vehicle when it may be unsafe, move to a safe location if needed, and seek help from a qualified mechanic or trusted adult.
 - AI suggestions are not repair instructions and must not replace professional inspection.
-- Environmental and cost figures are estimates only; they depend on assumptions and actual vehicle data.
+- Environmental and repair-cost figures are not provided as verified measurements; reliable estimates require confirmed faults and measured vehicle data.
 
 ## Run locally
 
@@ -58,7 +58,7 @@ Install the packages listed in `requirements.txt`. The AI features require a val
 
 - AI-generated fault explanations are preliminary and may be wrong.
 - Uploaded audio or images may not contain enough evidence to identify a fault.
-- Calculated fuel, emissions, and cost values are illustrative unless based on measured vehicle data and documented assumptions.
+- Repair-cost, fuel-use, and emissions figures are not currently measured or verified by this app.
 - Language coverage and PDF font support may vary by environment.
 - This repository should be tested on desktop and mobile layouts before public release.
 
