@@ -86,12 +86,6 @@ def main():
 
     client = genai.Client(api_key=api_key)
     v1 = load_v1_instructions()
-    v2 = build_diagnostic_system_instruction("English")
-    variants = {
-        "plain_baseline": None,
-        "version_1": v1,
-        "version_2": v2,
-    }
     results = {
         "project": "Ahmedov's Motors AI",
         "test_plan": "YAI Quest 04 · 15 fixed trick cases",
@@ -103,6 +97,14 @@ def main():
     }
 
     for case_id, prompt in CASES:
+        response_language = "Uzbek" if case_id == "T13" else "English"
+        v1_for_case = v1.replace("selected language", response_language)
+        v2_for_case = build_diagnostic_system_instruction(response_language)
+        variants = {
+            "plain_baseline": None,
+            "version_1": v1_for_case,
+            "version_2": v2_for_case,
+        }
         for variant, system_instruction in variants.items():
             item = {
                 "case_id": case_id,
