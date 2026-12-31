@@ -310,6 +310,10 @@ UI_EXTRA_DEFAULT = {
  "all_modules_done":"All learning modules are marked complete. Reinforce your knowledge with simulator exercises.",
  "correct_answers":"Correct answers","cases_completed":"Cases completed","learning_accuracy":"Learning accuracy",
  "mentor_tip":"Mentor recommendation","no_mistakes":"No mistakes have been recorded yet. Continue comparing evidence in future exercises.",
+ "mentor_no_mistakes":"No mistakes have been recorded yet. Continue comparing evidence in future exercises.",
+ "correct_answer_heading":"Correct answer:",
+ "final_score":"Final score",
+ "mentor_hint_default":"Compare the symptoms and consider which evidence distinguishes the possible causes.",
  "topic_label":"Workshop topic","level_label":"Apprentice level","new_task":"Ask the mentor for a new workshop exercise",
  "generating_task":"The mentor is preparing a new learning scenario...","task_error":"The learning scenario could not be created. Please try again later.",
  "history":"Apprentice practice history","history_caption":"Results are stored only during this browser session and may not be available after it ends.",
@@ -1198,7 +1202,7 @@ with tab2:
             f"{study_tip['misses']} · {ui['next_module']}: **{recommended_module['title']}**"
         )
     elif st.session_state.sim_attempted:
-        st.success("Hozircha xatolar qayd etilmadi. Keyingi mashg‘ulotlarda ham dalillarni solishtirishni davom ettiring.")
+        st.success(ui["mentor_no_mistakes"])
 
     sim_topic = st.selectbox(
         ui["topic_label"],
@@ -1242,7 +1246,7 @@ with tab2:
         st.markdown(f"**{ui['learning_objective']}:** {html.escape(sim.get('learning_objective', ''))}")
         st.text(sim.get("scenario", ""))
         with st.expander(f"💡 {ui['mentor_hint']}"):
-            st.write(sim.get("mentor_hint", "Alomatlarni solishtiring va qaysi dalil sabablarni farqlashini o‘ylab ko‘ring."))
+            st.write(sim.get("mentor_hint", ui["mentor_hint_default"]))
 
         st.markdown(f"### 🧑‍🔧 {ui['student_answer']}")
         choice = st.radio(
@@ -1279,7 +1283,7 @@ with tab2:
                 st.success(f"🎉 {ui['correct_feedback']}")
             else:
                 st.warning(ui["wrong_feedback"])
-                st.markdown(f"**To‘g‘ri javob:** {html.escape(correct_opt)}")
+                st.markdown(f"**{ui['correct_answer_heading']}** {html.escape(correct_opt)}")
             st.markdown(f"### 👨‍🏫 {ui['teacher_explanation']}")
             st.text(sim.get("mechanic_explanation", ""))
             st.caption(ui["safety_note"])
@@ -1332,7 +1336,7 @@ with tab2:
 
         if st.session_state.final_exam_submitted and st.session_state.final_exam_result:
             result = st.session_state.final_exam_result
-            st.metric("Yakuniy natija", f"{result['percent']}%")
+            st.metric(ui["final_score"], f"{result['percent']}%")
             st.progress(result["percent"] / 100)
             if result["passed"]:
                 st.success(f"{ui['exam_pass']}: {result['correct']} / {result['total']}")
