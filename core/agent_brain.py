@@ -156,6 +156,33 @@ def run_diagnostic_agent(
             "driving_advice": "If safety is uncertain or a critical warning is present, do not drive; seek qualified assistance."
         }
 
+def _validate_simulator_challenge(data: dict) -> dict:
+    """Validate generated quiz data before the UI indexes or displays it."""
+    scenario = data.get("scenario")
+    options = data.get("options")
+    correct_index = data.get("correct_index")
+    explanation = data.get("mechanic_explanation")
+
+    if not isinstance(scenario, str) or not scenario.strip():
+        raise ValueError("Simulator scenario is missing.")
+    if not isinstance(options, list) or len(options) != 4:
+        raise ValueError("Simulator must provide exactly four options.")
+    clean_options = [str(option).strip() for option in options]
+    if any(not option for option in clean_options) or len(set(clean_options)) != 4:
+        raise ValueError("Simulator options must be four distinct, non-empty choices.")
+    if isinstance(correct_index, bool) or not isinstance(correct_index, int) or not 0 <= correct_index < 4:
+        raise ValueError("Simulator answer index must be an integer from 0 to 3.")
+    if not isinstance(explanation, str) or not explanation.strip():
+        raise ValueError("Simulator explanation is missing.")
+
+    return {
+        "scenario": scenario.strip()[:3000],
+        "options": [option[:500] for option in clean_options],
+        "correct_index": correct_index,
+        "mechanic_explanation": explanation.strip()[:3000]
+    }
+
+
 def generate_simulator_challenge(target_language: str) -> dict:
     client = get_gemini_client()
 
@@ -164,7 +191,7 @@ def generate_simulator_challenge(target_language: str) -> dict:
     Respond 100% in {target_language}.
     Return ONLY a valid JSON object with keys:
     - "scenario": A realistic description of a car arriving at the workshop with specific symptoms (sound, smoke, behavior).
-    - "options": A list of 4 possible root causes (only 1 is correct).
+    - "options": A list of exactly 4 distinct possible root causes (only 1 is correct).
     - "correct_index": Integer (0, 1, 2, or 3) of the correct option.
     - "mechanic_explanation": Explain the likely cause at a high level and recommend safe checks by a qualified instructor. Do not give hazardous step-by-step repair instructions.
     """
@@ -174,7 +201,7 @@ def generate_simulator_challenge(target_language: str) -> dict:
         response_mime_type="application/json"
     )
     response = _call_with_fallback(client, prompt, config)
-    return _clean_json(response.text)
+    return _validate_simulator_challenge(_clean_json(response.text))
 
 def translate_ui_strings(base_ui: dict, target_language: str) -> dict:
     if target_language == "English":
