@@ -49,6 +49,15 @@ def detect_browser_language() -> str:
     return "🇬🇧 English"
 UI_STRINGS = {
     "🇺🇿 O'zbekcha (Uzbek)": {
+        "hero_title": "Avtomobil muammosini ustaxonaga borishdan oldin tushunib oling.",
+        "hero_subtitle": "Belgilarni yozing yoki panel rasmini / dvigatel ovozini yuklang. AI dastlabki izoh, xavfsizlik bo‘yicha yo‘l-yo‘riq, mashq ssenariylari va PDF hisobot tayyorlashga yordam beradi.",
+        "feature_diag_title": "AI orqali belgilar tahlili",
+        "feature_diag_desc": "Muammoni yozing yoki panel rasmi / dvigatel ovozini yuboring.",
+        "feature_safety_title": "Xavfsizlik birinchi o‘rinda",
+        "feature_safety_desc": "Xavf belgilarini ajratadi va mutaxassisga qachon murojaat qilishni eslatadi.",
+        "feature_report_title": "Mashq va PDF hisobot",
+        "feature_report_desc": "Ustaxona vaziyatlarini mashq qiling va dastlabki ma’lumot hisobotini yarating.",
+        "hero_note": "Bu sertifikatlangan diagnostika qurilmasi emas. AI xulosasi xato bo‘lishi mumkin; nosozlikni malakali usta tasdiqlashi kerak.",
         "hud_title": "AI YORDAMIDA AVTOMOBIL BELGILARINI TAHLIL QILISH",
         "hud_sub": "● AVTONOM DIAGNOSTIKA AGENTI FAOL • MULTIMODAL TAYYOR",
         "off_topic": "🚫 Mavzudan tashqari so'rov: Men faqat avtomobillar diagnostikasi va ta'mirlash bo'yicha AI agentman. Iltimos, avtomobilingizdagi muammo haqida yozing.",
@@ -170,6 +179,15 @@ UI_STRINGS = {
 }
 
 DEFAULT_UI = {
+    "hero_title": "Understand your car problem before the workshop.",
+    "hero_subtitle": "Describe a symptom or add a photo / engine sound. Get an AI-assisted preliminary explanation, safety guidance, practice scenarios and a shareable PDF report.",
+    "feature_diag_title": "AI symptom review",
+    "feature_diag_desc": "Describe a problem or upload a dashboard photo / engine sound.",
+    "feature_safety_title": "Safety-first guidance",
+    "feature_safety_desc": "Highlights warning signs and tells you when to seek professional help.",
+    "feature_report_title": "Learning & PDF report",
+    "feature_report_desc": "Practice workshop cases and create a preliminary information report.",
+    "hero_note": "Not a certified diagnostic tool. AI results can be wrong; a qualified mechanic must confirm faults.",
     "hud_title": "AI-ASSISTED VEHICLE SYMPTOM ANALYSIS",
     "hud_sub": "● AUTONOMOUS DIAGNOSTIC AGENT ACTIVE • MULTIMODAL READY",
     "off_topic": "🚫 Off-Topic Request: I am a specialized Automotive Diagnostic AI Agent. Please describe a vehicle symptom, sound, or upload a dashboard photo.",
@@ -260,6 +278,24 @@ st.markdown("""
         color: #00D4FF !important;
         border: 1px solid #334155 !important;
     }
+    .hero-panel {
+        position: relative;
+        overflow: hidden;
+        padding: 26px 28px 22px;
+        margin: 4px 0 18px;
+        border: 1px solid rgba(0, 212, 255, 0.28);
+        border-radius: 20px;
+        background: radial-gradient(circle at 88% 12%, rgba(0, 212, 255, 0.18), transparent 32%), linear-gradient(125deg, rgba(17, 27, 44, 0.98), rgba(8, 13, 23, 0.98));
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
+    }
+    .hero-eyebrow { color: #67E8F9; font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; margin-bottom: 9px; }
+    .hero-title { max-width: 850px; color: #F8FAFC; font-size: clamp(25px, 3.3vw, 39px); line-height: 1.14; letter-spacing: -1.1px; font-weight: 800; margin: 0 0 10px; }
+    .hero-subtitle { max-width: 900px; color: #CBD5E1; font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .feature-card { min-width: 0; padding: 13px 14px; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 13px; background: rgba(5, 10, 19, 0.58); }
+    .feature-card strong { display: block; color: #F8FAFC; font-size: 13px; line-height: 1.35; margin-bottom: 5px; }
+    .feature-card span { display: block; color: #AFC0D3; font-size: 11.5px; line-height: 1.5; }
+    .hero-note { color: #FBBF24; font-size: 11px; line-height: 1.5; margin-top: 15px; }
     .brand-box {
         background: linear-gradient(145deg, #131B2E 0%, #090D16 100%);
         border: 1px solid rgba(0, 212, 255, 0.45);
@@ -401,9 +437,12 @@ st.markdown("""
         [data-testid="stFileUploaderDropzone"] {
             padding: 8px !important;
         }
-        .brand-box {
-            padding: 12px 6px;
-        }
+        .hero-panel { padding: 20px 16px 17px; border-radius: 15px; }
+        .hero-title { font-size: 26px; letter-spacing: -0.5px; }
+        .hero-subtitle { font-size: 13px; }
+        .feature-grid { grid-template-columns: 1fr; gap: 8px; }
+        .feature-card { padding: 11px 12px; }
+        .brand-box { padding: 12px 6px; }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -517,6 +556,29 @@ with st.sidebar:
     st.divider()
     st.markdown("🟢 **AI Engine** `(Gemini Multimodal)`")
     st.caption("Lead Engineer: Nurmuhammadjon Ahmedov")
+
+st.markdown(f"""
+<section class="hero-panel">
+    <div class="hero-eyebrow">AHMEDOV'S MOTORS AI · VEHICLE SUPPORT</div>
+    <h1 class="hero-title">{html.escape(str(ui.get('hero_title', DEFAULT_UI['hero_title'])))}</h1>
+    <div class="hero-subtitle">{html.escape(str(ui.get('hero_subtitle', DEFAULT_UI['hero_subtitle'])))}</div>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <strong>🔍 {html.escape(str(ui.get('feature_diag_title', DEFAULT_UI['feature_diag_title'])))}</strong>
+            <span>{html.escape(str(ui.get('feature_diag_desc', DEFAULT_UI['feature_diag_desc'])))}</span>
+        </div>
+        <div class="feature-card">
+            <strong>🛡️ {html.escape(str(ui.get('feature_safety_title', DEFAULT_UI['feature_safety_title'])))}</strong>
+            <span>{html.escape(str(ui.get('feature_safety_desc', DEFAULT_UI['feature_safety_desc'])))}</span>
+        </div>
+        <div class="feature-card">
+            <strong>🎓 {html.escape(str(ui.get('feature_report_title', DEFAULT_UI['feature_report_title'])))}</strong>
+            <span>{html.escape(str(ui.get('feature_report_desc', DEFAULT_UI['feature_report_desc'])))}</span>
+        </div>
+    </div>
+    <div class="hero-note">⚠️ {html.escape(str(ui.get('hero_note', DEFAULT_UI['hero_note'])))}</div>
+</section>
+""", unsafe_allow_html=True)
 
 st.markdown(f"""
 <div class="live-hud-banner">
