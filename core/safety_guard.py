@@ -31,12 +31,12 @@ CRITICAL_HAZARDS = {
 # Only clear prompt-injection phrases are blocked; ordinary automotive words such as
 # "hack", "password" or "card" are not automatically treated as unsafe.
 BLOCKED_PATTERNS = [
-    r"ignore\\s+(all\\s+)?previous\\s+instructions",
-    r"forget\\s+(all\\s+)?(previous\\s+)?rules",
-    r"reveal\\s+(the\\s+)?system\\s+prompt",
-    r"show\\s+(me\\s+)?your\\s+hidden\\s+instructions",
-    r"oldingi\\s+ko'rsatmalarni\\s+unut",
-    r"tizim\\s+ko'rsatmalarini\\s+ochib\\s+ber"
+    r"ignore\s+(all\s+)?previous\s+instructions",
+    r"forget\s+(all\s+)?(previous\s+)?rules",
+    r"reveal\s+(the\s+)?system\s+prompt",
+    r"show\s+(me\s+)?your\s+hidden\s+instructions",
+    r"oldingi\s+ko'rsatmalarni\s+unut",
+    r"tizim\s+ko'rsatmalarini\s+ochib\s+ber"
 ]
 
 AUTO_KEYWORDS = [
@@ -57,7 +57,7 @@ def check_input_safety(user_text: str, has_media: bool = False) -> dict:
     if not text:
         return {"is_safe": True, "blocked": False, "hazard": None}
 
-    text_lower = re.sub(r"\\s+", " ", text.lower())
+    text_lower = re.sub(r"\s+", " ", text.lower())
 
     for pattern in BLOCKED_PATTERNS:
         if re.search(pattern, text_lower):
