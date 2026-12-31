@@ -44,7 +44,7 @@ Also complete:
 
 ## 6. What we tested
 Status at this draft:
-- Automated Python checks: latest branch workflow run **53023555506** completed successfully on 1 January 2027 for commit `5786a4da4e0856c4cfb8ad28d59b706fc0491992`.
+- Automated Python checks: latest branch workflow run **53029137982** completed successfully on 1 January 2027 for commit `353aee675b9ad74fee0933351b441ce639489af0`.
 - Live-model 15-case comparison: NOT YET RUN.
 - Family Boss Battle: NOT YET RECORDED.
 - Two outside testers: NOT YET RECORDED.
