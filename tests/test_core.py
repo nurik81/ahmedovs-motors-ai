@@ -264,6 +264,17 @@ class VehicleImageSearchTests(unittest.TestCase):
         self.assertEqual(get_image_search_terms("", "2107"), [])
         self.assertEqual(get_image_search_terms("Lada", None), [])
 
+    def test_year_specific_queries_are_prioritized(self):
+        terms = get_image_search_terms("Lada", "2107", 1985)
+        self.assertEqual(terms[0], "VAZ-2107 1985")
+        self.assertIn("Lada 2107", terms)
+        self.assertEqual(terms[-1], "Lada 2107")
+
+    def test_invalid_year_is_rejected(self):
+        self.assertEqual(get_image_search_terms("Toyota", "Camry", 1800), [])
+        self.assertEqual(get_image_search_terms("Toyota", "Camry", True), [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
