@@ -62,6 +62,20 @@ Install the packages listed in `requirements.txt`. The AI features require a val
 - Language coverage and PDF font support may vary by environment.
 - This repository should be tested on desktop and mobile layouts before public release.
 
+
+## YAI Singapore Quest 04 — AI Agents evidence pack
+
+The competition-focused agent is scoped as a **Vehicle Symptom Triage & Mechanic Handoff Agent**. Its job is to help a person describe a vehicle concern safely; it does not certify a diagnosis or approve driving/repairs.
+
+Evidence and development records:
+- `docs/YAI_AGENT_CARD.md` — role, tone, hard boundaries, human handoff and known weakness.
+- `docs/VEHICLE_TRIAGE_KNOWLEDGE.md` — original project-authored knowledge source loaded into the agent's system instructions.
+- `docs/YAI_AGENT_INSTRUCTIONS.md` — Version 1 and Version 2 instructions side by side.
+- `docs/YAI_TRICK_TEST_PLAN.md` — 15 fixed trick tests, baseline/V1/V2 score table and two outside-tester records.
+- `docs/YAI_PROCESS_LOG.md` — dated student process log; the student must complete remaining entries and reflections truthfully.
+
+**Testing status:** automated code tests are separate from the competition's live model trick tests. The 15-case scoreboard must remain blank until the plain baseline, V1 and V2 have actually been tested with the same model and the outputs have been reviewed. Two people outside the team must also try their own prompts. Do not present planned tests as completed results.
+
 ## Project status
 
 This repository is under active development. A feature should be described as working only after it has been tested in the deployed application. No certification, professional mechanic endorsement, or competition award is claimed.
