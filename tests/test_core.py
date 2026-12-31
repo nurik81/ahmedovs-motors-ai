@@ -22,6 +22,11 @@ class SafetyGuardTests(unittest.TestCase):
         self.assertFalse(result["is_safe"])
         self.assertEqual(result["hazard"]["severity"], "CRITICAL")
 
+    def test_overheating_is_high_not_critical(self):
+        result = check_input_safety("motor qizib ketdi")
+        self.assertFalse(result["is_safe"])
+        self.assertEqual(result["hazard"]["severity"], "HIGH")
+
     def test_unrelated_question_is_blocked(self):
         result = check_input_safety("Bugun ob-havo qanday?")
         self.assertFalse(result["is_safe"])
