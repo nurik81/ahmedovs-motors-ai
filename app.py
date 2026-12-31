@@ -912,13 +912,26 @@ with tab2:
     accuracy = (100 * st.session_state.sim_score / st.session_state.sim_attempted) if st.session_state.sim_attempted else 0
     rate_col.metric("Learning accuracy", f"{accuracy:.0f}%")
 
+    sim_topic = st.selectbox(
+        "Mashg‘ulot mavzusi",
+        ["Aralash diagnostika", "Dvigatel", "Elektr tizimi", "Tormoz tizimi", "Transmissiya", "Osma va rul boshqaruvi", "Sovutish tizimi"],
+        key="sim_topic"
+    )
+    sim_level = st.selectbox(
+        "Shogird darajasi",
+        ["Boshlang‘ich", "O‘rta", "Ilg‘or"],
+        key="sim_level"
+    )
+
     if st.button("🎲 Ustozdan yangi ustaxona topshirig‘i", use_container_width=True):
         st.session_state.sim_data = None
         st.session_state.sim_checked = False
         st.session_state.sim_round += 1
         with st.spinner("Ustoz yangi o‘quv vaziyatini tayyorlamoqda..."):
             try:
-                st.session_state.sim_data = generate_simulator_challenge(target_language)
+                st.session_state.sim_data = generate_simulator_challenge(
+                    target_language, topic=sim_topic, difficulty=sim_level
+                )
             except Exception:
                 st.error("O‘quv vaziyatini yaratib bo‘lmadi. AI xizmati sozlamalarini tekshirib, qayta urinib ko‘ring.")
 
