@@ -611,8 +611,16 @@ with st.sidebar:
     st.divider()
     st.markdown(f"**{ui['veh_hdr']}**")
     st.caption("Select the exact make, model and production year. All three are required for an analysis.")
+    def reset_vehicle_model_selection():
+        # A model chosen for the previous make must never carry over to a new make.
+        st.session_state["vehicle_model_select"] = SELECT_OPTION
+        st.session_state.pop("vehicle_model_custom", None)
+
     make_options = [SELECT_OPTION] + sorted(VEHICLE_CATALOG.keys()) + [OTHER_OPTION]
-    selected_make = st.selectbox(ui["car_lbl"], make_options, index=0, key="vehicle_make_select")
+    selected_make = st.selectbox(
+        ui["car_lbl"], make_options, index=0,
+        key="vehicle_make_select", on_change=reset_vehicle_model_selection
+    )
     if selected_make == OTHER_OPTION:
         car_brand = st.text_input("Enter vehicle make", key="vehicle_make_custom").strip()
         model_options = [SELECT_OPTION, OTHER_OPTION]
