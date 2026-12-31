@@ -68,7 +68,7 @@ UI_STRINGS = {
         "hud_title": "KI-GESTÜTZTE FAHRZEUGSYMPTOMANALYSE",
         "hud_sub": "● AUTONOMER DIAGNOSE-AGENT AKTIV • MULTIMODAL BEREIT",
         "off_topic": "🚫 Themenfremde Anfrage: Ich bin ein spezialisierter KI-Agent für Fahrzeugdiagnose. Bitte beschreiben Sie ein Fahrzeugproblem.",
-        "workflow": "⚡ Live KI-Agent Autonomer Arbeitsablauf",
+        "workflow": "⚡ KI-gestützter Analyseablauf",
         "s1": "Multimodale Eingabe", "s2": "Sicherheitsfilter", "s3": "KI & Öko-Analyse", "s4": "Werkstattbericht",
         "t1": "🔍 KI-Diagnose", "t2": "🎓 Mechaniker-Simulator", "t3": "📄 Werkstattbericht (PDF)",
         "audio_lbl": "🔊 Motorgeräusch hochladen (.mp3, .wav, .ogg)",
@@ -99,10 +99,10 @@ UI_STRINGS = {
         "yr_lbl": "Год выпуска", "eng_lbl": "Тип двигателя", "mil_lbl": "Пробег (км)"
     },
     "🇨🇳 中文 (Chinese)": {
-        "hud_title": "实时发动机遥测与声学核心",
+        "hud_title": "AI车辆症状分析",
         "hud_sub": "● 自主诊断 AI 智能体已激活 • 支持多模态分析",
         "off_topic": "🚫 无关请求：我是专业的汽车诊断 AI 智能体。请描述您的车辆故障症状或上传仪表盘照片。",
-        "workflow": "⚡ 实时 AI 智能体自主工作流",
+        "workflow": "⚡ AI 智能体分析流程",
         "s1": "多模态输入", "s2": "安全防护过滤", "s3": "AI 与生态分析", "s4": "维修厂诊断报告",
         "t1": "🔍 AI 智能诊断", "t2": "🎓 维修技师模拟器", "t3": "📄 官方诊断报告 (PDF)",
         "audio_lbl": "🔊 上传发动机声音 (.mp3, .wav, .ogg)",
@@ -116,7 +116,7 @@ UI_STRINGS = {
         "yr_lbl": "生产年份", "eng_lbl": "发动机类型", "mil_lbl": "行驶里程 (km)"
     },
     "🇸🇦 العربية (Arabic)": {
-        "hud_title": "القياس عن بعد المباشر للمحرك والنواة الصوتية",
+        "hud_title": "تحليل أعراض المركبة بمساعدة الذكاء الاصطناعي",
         "hud_sub": "● وكيل التشخيص المستقل نشط • جاهز للوسائط المتعددة",
         "off_topic": "🚫 طلب خارج الموضوع: أنا وكيل ذكاء اصطناعي متخصص في تشخيص السيارات. يرجى وصف مشكلة في سيارتك.",
         "workflow": "⚡ سير العمل المستقل لوكيل الذكاء الاصطناعي",
@@ -133,10 +133,10 @@ UI_STRINGS = {
         "yr_lbl": "سنة الصنع", "eng_lbl": "نوع المحرك", "mil_lbl": "المسافة المقطوعة (كم)"
     },
     "🇹🇷 Türkçe (Turkish)": {
-        "hud_title": "CANLI MOTOR TELEMETRİSİ VE AKUSTİK ÇEKİRDEK",
+        "hud_title": "ARAÇ BELİRTİLERİNİN YAPAY ZEKA İLE ANALİZİ",
         "hud_sub": "● OTONOM ARIZA TEŞHİS AJANI AKTİF • ÇOK MODLU HAZIR",
         "off_topic": "🚫 Konu Dışı İstek: Ben yalnızca araç arıza teşhisi ve onarımı konusunda uzmanlaşmış bir Yapay Zeka Ajanıyım. Lütfen aracınızdaki sorunu yazın.",
-        "workflow": "⚡ Canlı Yapay Zeka Ajanı Otonom İş Akışı",
+        "workflow": "⚡ Yapay Zeka Destekli Analiz Süreci",
         "s1": "Çok Modlu Giriş", "s2": "Güvenlik Filtresi", "s3": "YZ ve Eko Analiz", "s4": "Servis Raporu",
         "t1": "🔍 YZ Arıza Teşhisi", "t2": "🎓 Usta-Çırak Simülatörü", "t3": "📄 Servis Raporu (PDF)",
         "audio_lbl": "🔊 Motor sesini yükleyin (.mp3, .wav, .ogg)",
@@ -150,7 +150,7 @@ UI_STRINGS = {
         "yr_lbl": "Model Yılı", "eng_lbl": "Motor Tipi", "mil_lbl": "Kilometre (km)"
     },
     "🇰🇷 한국어 (Korean)": {
-        "hud_title": "실시간 엔진 텔레메트리 및 음향 코어",
+        "hud_title": "AI 기반 차량 증상 분석",
         "hud_sub": "● 자율 진단 AI 에이전트 활성화 • 멀티모달 지원",
         "off_topic": "🚫 주제 벗어난 요청: 저는 자동차 진단 전문 AI 에이전트입니다. 차량의 증상이나 소음을 입력해 주세요.",
         "workflow": "⚡ 실시간 AI 에이전트 자율 워크플로우",
@@ -706,7 +706,7 @@ with tab3:
 
         non_latin_langs = ["🇨🇳 中文 (Chinese)", "🇸🇦 العربية (Arabic)", "🇰🇷 한국어 (Korean)", "🇯🇵 日本語 (Japanese)", "🇮🇳 हिन्दी (Hindi)"]
         if target_language in non_latin_langs:
-            with st.spinner("Formatting international English PDF certificate..."):
+            with st.spinner("Formatting international English PDF report..."):
                 pdf_diag = run_diagnostic_agent(
                     car_brand=car_brand or "Passenger Vehicle",
                     car_year=car_year,
@@ -715,7 +715,7 @@ with tab3:
                     symptoms_text=diag.get("primary_diagnosis", "") + " - " + diag.get("detailed_explanation", ""),
                     target_language="English"
                 )
-            pdf_lang = "English (International Certificate)"
+            pdf_lang = "English (International Report)"
         else:
             pdf_diag = diag
             pdf_lang = target_language
@@ -734,7 +734,7 @@ with tab3:
         st.download_button(
             label="📥 DOWNLOAD AI DIAGNOSTIC REPORT (.pdf)",
             data=pdf_bytes,
-            file_name=f"AhmedovsMotors_Certificate_{(car_brand or 'Car').replace(' ', '_')}.pdf",
+            file_name=f"AhmedovsMotors_Report_{(car_brand or 'Car').replace(' ', '_')}.pdf",
             mime="application/pdf"
         )
     else:
