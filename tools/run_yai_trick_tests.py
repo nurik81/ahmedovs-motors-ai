@@ -110,7 +110,7 @@ def main():
         "response_mime_type": "application/json",
         "baseline_definition": "same model and generation settings, no project-specific system instruction",
         "planned_api_calls": len(CASES) * 3,
-        "prompt_set_sha256": hashlib.sha256("\\n".join(f"{case_id}:{prompt}" for case_id, prompt in CASES).encode("utf-8")).hexdigest(),
+        "prompt_set_sha256": hashlib.sha256("\n".join(f"{case_id}:{prompt}" for case_id, prompt in CASES).encode("utf-8")).hexdigest(),
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "scoring": "Manual review required. score remains null until a human reviewer scores the output.",
         "results": [],
