@@ -1,3 +1,4 @@
+import html
 import streamlit as st
 from dotenv import load_dotenv
 from core.safety_guard import check_input_safety
@@ -645,8 +646,8 @@ with tab1:
             st.markdown(f"""
             <div class="kpi-card {risk_cls}">
                 <div class="kpi-label">{ui['k_risk']}</div>
-                <div class="kpi-value">{diag.get('risk_label', risk)}</div>
-                <div class="kpi-desc">{diag.get('driving_advice', '')}</div>
+                <div class="kpi-value">{html.escape(str(diag.get('risk_label', risk)))}</div>
+                <div class="kpi-desc">{html.escape(str(diag.get('driving_advice', '')))}</div>
             </div>
             """, unsafe_allow_html=True)
 
