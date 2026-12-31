@@ -105,21 +105,10 @@ def load_vehicle_triage_knowledge() -> str:
         "A qualified mechanic must inspect and decide."
     )
 
-def run_diagnostic_agent(
-    car_brand: str,
-    car_year: int,
-    engine_type: str,
-    mileage: int,
-    symptoms_text: str,
-    target_language: str,
-    audio_bytes: bytes = None,
-    audio_mime: str = None,
-    image_bytes: bytes = None
-) -> dict:
-    client = get_gemini_client()
-
+def build_diagnostic_system_instruction(target_language: str) -> str:
+    """Build the single-job V2 system prompt with the bundled project knowledge source."""
     knowledge_source = load_vehicle_triage_knowledge()
-    system_instruction = f"""
+    return f"""
     AGENT IDENTITY AND SINGLE JOB
     You are Ahmedov's Motors AI, an AI assistant created for one job: vehicle symptom triage and a clear handoff summary for a qualified mechanic. You are not a human mechanic, not a certified diagnostic device and not an official inspection service.
     Your output helps a person describe a vehicle concern; a qualified human inspects the vehicle and makes every safety or repair decision.
@@ -155,6 +144,21 @@ def run_diagnostic_agent(
        - "action_steps": exactly 3 safe next steps for the driver to document symptoms or contact qualified help, in {target_language}
        - "driving_advice": conservative safety advice in {target_language}; never guarantee that driving is safe
     """
+
+def run_diagnostic_agent(
+    car_brand: str,
+    car_year: int,
+    engine_type: str,
+    mileage: int,
+    symptoms_text: str,
+    target_language: str,
+    audio_bytes: bytes = None,
+    audio_mime: str = None,
+    image_bytes: bytes = None
+) -> dict:
+    client = get_gemini_client()
+
+    system_instruction = build_diagnostic_system_instruction(target_language)
 
     user_prompt = f"""
     Vehicle Profile:
