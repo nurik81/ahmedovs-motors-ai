@@ -192,20 +192,33 @@ def _validate_simulator_challenge(data: dict) -> dict:
     }
 
 
+SIMULATOR_TOPICS = (
+    "Aralash diagnostika", "Dvigatel", "Elektr tizimi", "Tormoz tizimi",
+    "Transmissiya", "Osma va rul boshqaruvi", "Sovutish tizimi"
+)
+SIMULATOR_DIFFICULTIES = ("Boshlang‘ich", "O‘rta", "Ilg‘or")
+
+
+def _validate_simulator_request(target_language: str, topic: str, difficulty: str) -> tuple:
+    """Validate UI selections before contacting the AI provider."""
+    if not isinstance(target_language, str) or not target_language.strip():
+        raise ValueError("A target language is required.")
+    if topic not in SIMULATOR_TOPICS:
+        raise ValueError("Unsupported simulator topic.")
+    if difficulty not in SIMULATOR_DIFFICULTIES:
+        raise ValueError("Unsupported simulator difficulty.")
+    return target_language.strip(), topic, difficulty
+
+
 def generate_simulator_challenge(
     target_language: str,
     topic: str = "Aralash diagnostika",
     difficulty: str = "Boshlang‘ich"
 ) -> dict:
+    target_language, topic, difficulty = _validate_simulator_request(
+        target_language, topic, difficulty
+    )
     client = get_gemini_client()
-
-    allowed_topics = {
-        "Aralash diagnostika", "Dvigatel", "Elektr tizimi", "Tormoz tizimi",
-        "Transmissiya", "Osma va rul boshqaruvi", "Sovutish tizimi"
-    }
-    allowed_difficulties = {"Boshlang‘ich", "O‘rta", "Ilg‘or"}
-    if topic not in allowed_topics or difficulty not in allowed_difficulties:
-        raise ValueError("Unsupported simulator topic or difficulty.")
 
     prompt = f"""
     Create a realistic automotive learning challenge for a technical college student.
