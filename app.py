@@ -1,7 +1,7 @@
 import html
 import requests
 import streamlit as st
-from core.vehicle_catalog import VEHICLE_CATALOG, OTHER_OPTION, SELECT_OPTION, get_models
+from core.vehicle_catalog import VEHICLE_CATALOG, OTHER_OPTION, SELECT_OPTION, get_models, get_image_search_terms
 from dotenv import load_dotenv
 from core.safety_guard import check_input_safety
 from core.agent_brain import (
@@ -540,14 +540,26 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     detected_lang = detect_browser_language()
-    all_languages = [
-        "🇺🇿 O'zbekcha (Uzbek)", "🇬🇧 English", "🇩🇪 Deutsch (German)", "🇷🇺 Русский (Russian)",
-        "🇹🇷 Türkçe (Turkish)", "🇨🇳 中文 (Chinese)", "🇸🇦 العربية (Arabic)", "🇰🇷 한국어 (Korean)",
-        "🇯🇵 日本語 (Japanese)", "🇪🇸 Español (Spanish)", "🇫🇷 Français (French)",
-        "🇮🇹 Italiano (Italian)", "🇵🇹 Português (Portuguese)", "🇮🇳 हिन्दी (Hindi)",
-        "🇰🇿 Қазақша (Kazakh)", "🌐 Custom / Any Other Language..."
-    ]
-    default_idx = all_languages.index(detected_lang) if detected_lang in all_languages else 1
+    language_labels = {
+        "O'zbekcha (Uzbek)": "🇺🇿 O'zbekcha (Uzbek)",
+        "English": "🇬🇧 English",
+        "Deutsch (German)": "🇩🇪 Deutsch (German)",
+        "Русский (Russian)": "🇷🇺 Русский (Russian)",
+        "Türkçe (Turkish)": "🇹🇷 Türkçe (Turkish)",
+        "中文 (Chinese)": "🇨🇳 中文 (Chinese)",
+        "العربية (Arabic)": "🇸🇦 العربية (Arabic)",
+        "한국어 (Korean)": "🇰🇷 한국어 (Korean)",
+        "日本語 (Japanese)": "🇯🇵 日本語 (Japanese)",
+        "Español (Spanish)": "🇪🇸 Español (Spanish)",
+        "Français (French)": "🇫🇷 Français (French)",
+        "Italiano (Italian)": "🇮🇹 Italiano (Italian)",
+        "Português (Portuguese)": "🇵🇹 Português (Portuguese)",
+        "हिन्दी (Hindi)": "🇮🇳 हिन्दी (Hindi)",
+        "Қазақша (Kazakh)": "🇰🇿 Қазақша (Kazakh)"
+    }
+    all_languages = list(language_labels) + ["Custom / Any Other Language..."]
+    detected_label = next((label for label, value in language_labels.items() if value == detected_lang), "English")
+    default_idx = all_languages.index(detected_label)
 
     st.markdown("🌐 **Language**")
     selected_lang = st.selectbox(
@@ -556,10 +568,10 @@ with st.sidebar:
         index=default_idx,
         label_visibility="collapsed"
     )
-    if selected_lang == "🌐 Custom / Any Other Language...":
+    if selected_lang == "Custom / Any Other Language...":
         target_language = st.text_input("Write any language name:", value="English")
     else:
-        target_language = selected_lang
+        target_language = language_labels[selected_lang]
 
     SVG_FLAGS = {
         "🇺🇿": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#0099B5"/><rect y="5.3" width="24" height="5.4" fill="#FFFFFF"/><rect y="10.7" width="24" height="5.3" fill="#1EB53A"/><rect y="5" width="24" height="0.6" fill="#CE1126"/><rect y="10.4" width="24" height="0.6" fill="#CE1126"/></svg>',
@@ -634,29 +646,30 @@ with st.sidebar:
         if not make or not model:
             return None
         try:
-            response = requests.get(
-                "https://commons.wikimedia.org/w/api.php",
-                params={
-                    "action": "query", "generator": "search",
-                    "gsrsearch": f'filetype:bitmap "{make}" "{model}" automobile',
-                    "gsrnamespace": 6, "gsrlimit": 12,
-                    "prop": "imageinfo", "iiprop": "url|extmetadata",
-                    "iiurlwidth": 1000, "format": "json"
-                },
-                headers={"User-Agent": "AhmedovsMotorsAI/1.0 (vehicle reference lookup)"},
-                timeout=6
-            )
-            response.raise_for_status()
-            pages = response.json().get("query", {}).get("pages", {})
-            tokens = [x for x in (make + " " + model).lower().replace("-", " ").split() if len(x) > 1]
-            for page in sorted(pages.values(), key=lambda item: item.get("index", 999)):
-                title = page.get("title", "").lower().replace("_", " ")
-                if not all(token in title for token in tokens):
-                    continue
-                info = (page.get("imageinfo") or [{}])[0]
-                image_url = info.get("thumburl") or info.get("url")
-                if image_url and image_url.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".webp")):
-                    return {"url": image_url, "title": page.get("title", "")}
+            for search_term in get_image_search_terms(make, model):
+                response = requests.get(
+                    "https://commons.wikimedia.org/w/api.php",
+                    params={
+                        "action": "query", "generator": "search",
+                        "gsrsearch": f'filetype:bitmap "{search_term}" automobile',
+                        "gsrnamespace": 6, "gsrlimit": 12,
+                        "prop": "imageinfo", "iiprop": "url|extmetadata",
+                        "iiurlwidth": 1000, "format": "json"
+                    },
+                    headers={"User-Agent": "AhmedovsMotorsAI/1.0 (vehicle reference lookup)"},
+                    timeout=6
+                )
+                response.raise_for_status()
+                pages = response.json().get("query", {}).get("pages", {})
+                tokens = [x for x in search_term.lower().replace("-", " ").split() if len(x) > 1]
+                for page in sorted(pages.values(), key=lambda item: item.get("index", 999)):
+                    title = page.get("title", "").lower().replace("_", " ")
+                    if not all(token in title for token in tokens):
+                        continue
+                    info = (page.get("imageinfo") or [{}])[0]
+                    image_url = info.get("thumburl") or info.get("url")
+                    if image_url and image_url.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".webp")):
+                        return {"url": image_url, "title": page.get("title", "")}
         except Exception:
             return None
         return None
