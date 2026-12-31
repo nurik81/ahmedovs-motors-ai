@@ -369,6 +369,42 @@ st.markdown("""
         border-radius: 3px;
         animation: eqPulse 1.1s ease-in-out infinite;
     }
+
+    /* Compact layout for narrow phones and small tablets. */
+    @media (max-width: 640px) {
+        .live-hud-banner {
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px;
+        }
+        .live-hud-banner > div {
+            min-width: 0;
+        }
+        .step-box {
+            padding: 9px 4px;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+        .kpi-card {
+            padding: 14px;
+            margin-bottom: 8px;
+        }
+        .kpi-value {
+            font-size: 20px;
+            overflow-wrap: anywhere;
+        }
+        button[data-baseweb="tab"] {
+            font-size: 12px !important;
+            padding: 8px 7px !important;
+            white-space: normal !important;
+        }
+        [data-testid="stFileUploaderDropzone"] {
+            padding: 8px !important;
+        }
+        .brand-box {
+            padding: 12px 6px;
+        }
+    }
 </style>
 """, unsafe_allow_html=True)
 if "agent_step" not in st.session_state:
