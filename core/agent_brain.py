@@ -11,8 +11,8 @@ MODEL_PROVIDER = os.getenv("MODEL_PROVIDER", "gemini_free")
 # Agar 1-model band bo'lsa (503 xato), avtomatik keyingi modellarga o'tadi
 FALLBACK_MODELS = [
     "gemini-3.8-flash",
-    "gemini-3.5-flash",
-    "gemini-3.5-flash-lite"
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite"
 ]
 
 def get_gemini_client():
