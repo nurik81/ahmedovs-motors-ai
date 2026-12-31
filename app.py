@@ -524,16 +524,16 @@ step = st.session_state.agent_step
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     cls = "step-done" if step > 1 else "step-active"
-    st.markdown(f'<div class="step-box {cls}">🔵 <b>Step 1</b><br><small>{ui["s1"]}</small></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="step-box {cls}">🔵 <b>Step 1</b><br><small>{html.escape(str(ui.get("s1", DEFAULT_UI["s1"])))}</small></div>', unsafe_allow_html=True)
 with c2:
     cls = "step-done" if step > 2 else ("step-active" if step == 2 else "")
-    st.markdown(f'<div class="step-box {cls}">🛡️ <b>Step 2</b><br><small>{ui["s2"]}</small></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="step-box {cls}">🛡️ <b>Step 2</b><br><small>{html.escape(str(ui.get("s2", DEFAULT_UI["s2"])))}</small></div>', unsafe_allow_html=True)
 with c3:
     cls = "step-done" if step > 3 else ("step-active" if step == 3 else "")
-    st.markdown(f'<div class="step-box {cls}">🧠 <b>Step 3</b><br><small>{ui["s3"]}</small></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="step-box {cls}">🧠 <b>Step 3</b><br><small>{html.escape(str(ui.get("s3", DEFAULT_UI["s3"])))}</small></div>', unsafe_allow_html=True)
 with c4:
     cls = "step-done" if step == 4 else ""
-    st.markdown(f'<div class="step-box {cls}">📄 <b>Step 4</b><br><small>{ui["s4"]}</small></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="step-box {cls}">📄 <b>Step 4</b><br><small>{html.escape(str(ui.get("s4", DEFAULT_UI["s4"])))}</small></div>', unsafe_allow_html=True)
 
 st.write("")
 
@@ -586,8 +586,8 @@ with tab1:
                     haz = safety_res["hazard"]
                     st.markdown(f"""
                     <div style="background: rgba(255, 61, 0, 0.14); border: 1.5px solid #FF3D00; border-left: 6px solid #FF3D00; border-radius: 10px; padding: 14px 18px; margin: 12px 0; box-shadow: 0 0 20px rgba(255, 61, 0, 0.25);">
-                        <div style="color: #FF5252; font-weight: 800; font-size: 15px; margin-bottom: 4px;">{haz['alert_en']}</div>
-                        <div style="color: #F8FAFC; font-size: 13px;">{haz['alert_uz']}</div>
+                        <div style="color: #FF5252; font-weight: 800; font-size: 15px; margin-bottom: 4px;">{html.escape(str(haz.get('alert_en', 'Critical vehicle safety warning')))}</div>
+                        <div style="color: #F8FAFC; font-size: 13px;">{html.escape(str(haz.get('alert_uz', 'Vehicle safety warning')))}</div>
                     </div>
                     """, unsafe_allow_html=True)
                     # Safety-critical symptoms bypass speculative AI diagnosis entirely.
@@ -645,7 +645,7 @@ with tab1:
         with k1:
             st.markdown(f"""
             <div class="kpi-card {risk_cls}">
-                <div class="kpi-label">{ui['k_risk']}</div>
+                <div class="kpi-label">{html.escape(str(ui.get('k_risk', DEFAULT_UI['k_risk'])))}</div>
                 <div class="kpi-value">{html.escape(str(diag.get('risk_label', risk)))}</div>
                 <div class="kpi-desc">{html.escape(str(diag.get('driving_advice', '')))}</div>
             </div>
@@ -654,7 +654,7 @@ with tab1:
         with k2:
             st.markdown(f"""
             <div class="kpi-card kpi-cyan">
-                <div class="kpi-label">{ui['k_cost']}</div>
+                <div class="kpi-label">{html.escape(str(ui.get('k_cost', DEFAULT_UI['k_cost'])))}</div>
                 <div class="kpi-value">Not estimated</div>
                 <div class="kpi-desc">A mechanic must confirm the fault before a repair quote can be given.</div>
             </div>
@@ -663,7 +663,7 @@ with tab1:
         with k3:
             st.markdown(f"""
             <div class="kpi-card kpi-green">
-                <div class="kpi-label">{ui['k_co2']}</div>
+                <div class="kpi-label">{html.escape(str(ui.get('k_co2', DEFAULT_UI['k_co2'])))}</div>
                 <div class="kpi-value">Not measured</div>
                 <div class="kpi-desc">No live vehicle telemetry or verified fuel-consumption data is connected.</div>
             </div>
@@ -707,15 +707,9 @@ with tab3:
 
         non_latin_langs = ["🇨🇳 中文 (Chinese)", "🇸🇦 العربية (Arabic)", "🇰🇷 한국어 (Korean)", "🇯🇵 日本語 (Japanese)", "🇮🇳 हिन्दी (Hindi)"]
         if target_language in non_latin_langs:
-            with st.spinner("Formatting international English PDF report..."):
-                pdf_diag = run_diagnostic_agent(
-                    car_brand=car_brand or "Passenger Vehicle",
-                    car_year=car_year,
-                    engine_type=engine_type,
-                    mileage=mileage,
-                    symptoms_text=diag.get("primary_diagnosis", "") + " - " + diag.get("detailed_explanation", ""),
-                    target_language="English"
-                )
+            # Reuse the existing assessment; do not run a second diagnosis just
+            # to format the PDF in another language.
+            pdf_diag = diag
             pdf_lang = "English (International Report)"
         else:
             pdf_diag = diag
