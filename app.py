@@ -623,7 +623,7 @@ with st.sidebar:
         car_model = st.text_input("Enter exact model", key="vehicle_model_custom").strip()
     else:
         car_model = "" if selected_model == SELECT_OPTION else selected_model
-    year_options = [SELECT_OPTION] + list(range(2026, 1885, -1))
+    year_options = [SELECT_OPTION] + list(range(2027, 1885, -1))
     selected_year = st.selectbox(ui["yr_lbl"], year_options, index=0, key="vehicle_year_select")
     car_year = None if selected_year == SELECT_OPTION else selected_year
     vehicle_label = " ".join(part for part in (car_brand, car_model) if part).strip()
@@ -641,12 +641,12 @@ with st.sidebar:
     mileage = st.number_input(ui["mil_lbl"], min_value=0, max_value=1000000, value=50000, step=1000)
 
     @st.cache_data(ttl=86400, show_spinner=False)
-    def find_vehicle_reference_image(make: str, model: str):
+    def find_vehicle_reference_image(make: str, model: str, year: int):
         """Find a model-labelled reference image; never substitute a generic car."""
         if not make or not model:
             return None
         try:
-            for search_term in get_image_search_terms(make, model):
+            for search_term in get_image_search_terms(make, model, year):
                 response = requests.get(
                     "https://commons.wikimedia.org/w/api.php",
                     params={
@@ -669,15 +669,16 @@ with st.sidebar:
                     info = (page.get("imageinfo") or [{}])[0]
                     image_url = info.get("thumburl") or info.get("url")
                     if image_url and image_url.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".webp")):
-                        return {"url": image_url, "title": page.get("title", "")}
+                        return {"url": image_url, "title": page.get("title", ""), "year_match": str(year) in title}
         except Exception:
             return None
         return None
 
     if vehicle_label and car_year:
-        reference_image = find_vehicle_reference_image(car_brand, car_model)
+        reference_image = find_vehicle_reference_image(car_brand, car_model, car_year)
         if reference_image:
-            st.image(reference_image["url"], caption=f"{vehicle_label} · reference image (exact year/trim may vary)", use_container_width=True)
+            year_note = "year appears in the image title" if reference_image.get("year_match") else "year/trim not independently verified"
+            st.image(reference_image["url"], caption=f"{vehicle_label} · {car_year} · reference image ({year_note})", use_container_width=True)
         else:
             st.info("No model-labelled reference image found. The selected vehicle details will still be used for analysis.")
 
