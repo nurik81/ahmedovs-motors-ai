@@ -8,7 +8,7 @@ PDF_HEADERS = {
         "s2": "2. DIAGNOSTIKA XULOSASI VA XAVFSIZLIK",
         "s3": "3. TEXNIK TUSHUNTIRISH",
         "s4": "4. USTAXONA UCHUN AMALIY QADAMLAR",
-        "s5": "5. MOLIYAVIY VA EKOLOGIK TA'SIR",
+        "s5": "5. MOLIYAVIY VA EKOLOGIK MA'LUMOTLAR HOLATI",
         "brand": "Marka va Model", "eng": "Dvigatel", "odo": "Masofa", "conf": "Baholash holati",
         "risk": "Xavf Darajasi", "fault": "Asosiy Nosozlik", "adv": "Xavfsizlik Maslahati",
         "rep": "Ta'mirlash", "co2": "CO2 Yuklama", "fuel": "Yoqilg'i Isrofi"
@@ -28,7 +28,7 @@ PDF_HEADERS = {
         "s2": "2. РЕЗЮМЕ ДИАГНОСТИКИ И БЕЗОПАСНОСТЬ",
         "s3": "3. ТЕХНИЧЕСКОЕ ОБЪЯСНЕНИЕ",
         "s4": "4. РЕКОМЕНДУЕМЫЕ ДЕЙСТВИЯ ДЛЯ СТО",
-        "s5": "5. ФИНАНСОВОЕ И ЭКОЛОГИЧЕСКОЕ ВЛИЯНИЕ",
+        "s5": "5. СТАТУС ФИНАНСОВЫХ И ЭКОЛОГИЧЕСКИХ ДАННЫХ",
         "brand": "Марка и модель", "eng": "Двигатель", "odo": "Пробег", "conf": "Статус оценки",
         "risk": "Уровень риска", "fault": "Основная неисправность", "adv": "Совет по безопасности",
         "rep": "Ремонт", "co2": "Выброс CO2", "fuel": "Перерасход"
@@ -40,7 +40,7 @@ DEFAULT_PDF_HEADERS = {
     "s2": "2. DIAGNOSTIC SUMMARY & SAFETY STATUS",
     "s3": "3. TECHNICAL EXPLANATION",
     "s4": "4. RECOMMENDED WORKSHOP ACTION STEPS",
-    "s5": "5. FINANCIAL & ENVIRONMENTAL IMPACT (ECO-PENALTY)",
+    "s5": "5. UNVERIFIED COST & ENVIRONMENTAL DATA STATUS",
     "brand": "Brand & Model", "eng": "Engine Type", "odo": "Odometer", "conf": "Assessment status",
     "risk": "RISK LEVEL", "fault": "Primary Fault", "adv": "Safety Advice",
     "rep": "Est. Repair", "co2": "CO2 Load", "fuel": "Fuel Waste"
