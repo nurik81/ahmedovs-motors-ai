@@ -1078,6 +1078,31 @@ with tab1:
         for idx, step_txt in enumerate(diag.get("action_steps", []), 1):
             st.text(f"{idx}. {step_txt}")
 
+        report_profile = st.session_state.get("last_vehicle_profile") or {
+            "vehicle_label": vehicle_label,
+            "car_year": car_year,
+            "engine_type": engine_type,
+            "mileage": mileage,
+            "target_language": target_language
+        }
+        report_pdf = generate_workshop_pdf(
+            car_brand=report_profile["vehicle_label"],
+            car_year=report_profile["car_year"],
+            engine_type=report_profile["engine_type"],
+            mileage=report_profile["mileage"],
+            diagnosis=diag,
+            eco_data=eco,
+            target_language=report_profile["target_language"]
+        )
+        st.download_button(
+            label=f"📥 {ui['download_pdf']}",
+            data=report_pdf,
+            file_name=f"AhmedovsMotors_Report_{report_profile['vehicle_label'].replace(' ', '_')}.pdf",
+            mime="application/pdf",
+            key="download_diagnostic_pdf_inline",
+            use_container_width=True
+        )
+
 with tab2:
     st.markdown("""
     <div class="module-banner simulator-banner">
@@ -1085,28 +1110,28 @@ with tab2:
         <div><strong>USTOZ–SHOGIRD SIMULYATORI</strong><small>AI ustoz bilan interaktiv ustaxona mashqlari · bilimni sinash va fikrlashni rivojlantirish</small></div>
     </div>
     """, unsafe_allow_html=True)
-    st.subheader("🎓 Ustoz–Shogird Workshop Academy")
-    st.caption("An interactive learning mode: the AI mentor presents a workshop case, the student reasons through four possible causes, then receives feedback and a teaching explanation. It is training content, not a real vehicle diagnosis.")
-    st.info("USTOZ: case beradi → SHOGIRD: alomatlarni tahlil qiladi va javob tanlaydi → USTOZ: natijani tekshiradi va tushuntiradi.")
+    st.subheader(f"🎓 {ui['sim_title']}")
+    st.caption(ui["sim_caption"])
+    st.info(ui["sim_info"])
 
-    st.markdown("#### 🗺️ Bosqichma-bosqich o‘quv dasturi")
+    st.markdown(f"#### 🗺️ {ui['learning_path']}")
     completed_modules = []
-    with st.expander("O‘quv yo‘l xaritasi va bo‘limlar", expanded=False):
-        st.caption("Har bir bo‘limni o‘rganib, ustoz bilan muhokama qilganingizdan keyin belgilashingiz mumkin.")
+    with st.expander(ui["learning_path_expander"], expanded=False):
+        st.caption(ui["learning_path_caption"])
         for module in CURRICULUM:
             st.markdown(f"**{module['title']}** · {module['level']}")
             st.write(module["objective"])
             for topic_line in module["topics"]:
                 st.markdown(f"- {topic_line}")
-            if st.checkbox("Bo‘limni o‘rgandim", key=f"curriculum_done_{module['id']}"):
+            if st.checkbox(ui["module_done"], key=f"curriculum_done_{module['id']}"):
                 completed_modules.append(module["id"])
         learning_progress = get_learning_progress(completed_modules)
         st.progress(learning_progress["percent"] / 100)
-        st.caption(f"Dastur bajarilishi: {learning_progress['completed']} / {learning_progress['total']} bo‘lim · {learning_progress['percent']}%")
+        st.caption(f"{ui['progress']}: {learning_progress['completed']} / {learning_progress['total']} · {learning_progress['percent']}%")
         if learning_progress["next_module"]:
-            st.info(f"Keyingi tavsiya etilgan bo‘lim: {learning_progress['next_module']['title']}")
+            st.info(f"{ui['next_module']}: {learning_progress['next_module']['title']}")
         else:
-            st.success("Barcha o‘quv bo‘limlari belgilandi. Endi simulyator mashqlarida bilimni mustahkamlang.")
+            st.success(ui["all_modules_done"])
 
     st.session_state.setdefault("sim_data", None)
     st.session_state.setdefault("sim_round", 0)
@@ -1116,10 +1141,10 @@ with tab2:
     st.session_state.setdefault("sim_history", [])
 
     score_col, attempts_col, rate_col = st.columns(3)
-    score_col.metric("Correct answers", st.session_state.sim_score)
-    attempts_col.metric("Cases completed", st.session_state.sim_attempted)
+    score_col.metric(ui["correct_answers"], st.session_state.sim_score)
+    attempts_col.metric(ui["cases_completed"], st.session_state.sim_attempted)
     accuracy = (100 * st.session_state.sim_score / st.session_state.sim_attempted) if st.session_state.sim_attempted else 0
-    rate_col.metric("Learning accuracy", f"{accuracy:.0f}%")
+    rate_col.metric(ui["learning_accuracy"], f"{accuracy:.0f}%")
     study_tip = get_simulator_recommendation(st.session_state.sim_history)
     if study_tip:
         st.info(
@@ -1130,58 +1155,58 @@ with tab2:
         st.success("Hozircha xatolar qayd etilmadi. Keyingi mashg‘ulotlarda ham dalillarni solishtirishni davom ettiring.")
 
     sim_topic = st.selectbox(
-        "Mashg‘ulot mavzusi",
+        ui["topic_label"],
         ["Aralash diagnostika", "Dvigatel", "Elektr tizimi", "Tormoz tizimi", "Transmissiya", "Osma va rul boshqaruvi", "Sovutish tizimi"],
         key="sim_topic"
     )
     sim_level = st.selectbox(
-        "Shogird darajasi",
+        ui["level_label"],
         ["Boshlang‘ich", "O‘rta", "Ilg‘or"],
         key="sim_level"
     )
 
-    if st.button("🎲 Ustozdan yangi ustaxona topshirig‘i", use_container_width=True):
+    if st.button(f"🎲 {ui['new_task']}", use_container_width=True):
         st.session_state.sim_data = None
         st.session_state.sim_checked = False
         st.session_state.sim_round += 1
-        with st.spinner("Ustoz yangi o‘quv vaziyatini tayyorlamoqda..."):
+        with st.spinner(ui["generating_task"]):
             try:
                 st.session_state.sim_data = generate_simulator_challenge(
                     target_language, topic=sim_topic, difficulty=sim_level
                 )
             except Exception:
-                st.error("O‘quv vaziyatini yaratib bo‘lmadi. AI xizmati sozlamalarini tekshirib, qayta urinib ko‘ring.")
+                st.error(ui["task_error"])
 
     if st.session_state.sim_history:
-        with st.expander("📚 Shogirdning mashg‘ulotlar tarixi", expanded=False):
-            st.caption("Natijalar shu brauzer sessiyasi davomida saqlanadi; sahifani to‘liq yopganda yoki sessiya tugaganda tarix tiklanmasligi mumkin.")
+        with st.expander(f"📚 {ui['history']}", expanded=False):
+            st.caption(ui["history_caption"])
             for item in reversed(st.session_state.sim_history[-20:]):
                 mark = "✅" if item["correct"] else "↻"
                 st.write(f'{mark} {item["topic"]} · {item["level"]} · {item["selected"]}')
                 if not item["correct"]:
-                    st.caption(f'To‘g‘ri javob: {item["answer"]}')
+                    st.caption(f'{ui["correct_answer"]}: {item["answer"]}')
                 if item["objective"]:
-                    st.caption(f'Maqsad: {item["objective"]}')
+                    st.caption(f'{ui["objective"]}: {item["objective"]}')
 
     if st.session_state.sim_data:
         sim = st.session_state.sim_data
-        st.markdown("### 🧰 Ustoz topshirig‘i")
-        st.markdown(f"**O‘quv maqsadi:** {html.escape(sim.get('learning_objective', 'Diagnostik fikrlashni mashq qilish.'))}")
+        st.markdown(f"### 🧰 {ui['task_title']}")
+        st.markdown(f"**{ui['learning_objective']}:** {html.escape(sim.get('learning_objective', ''))}")
         st.text(sim.get("scenario", ""))
-        with st.expander("💡 Ustozdan kichik ishora"):
+        with st.expander(f"💡 {ui['mentor_hint']}"):
             st.write(sim.get("mentor_hint", "Alomatlarni solishtiring va qaysi dalil sabablarni farqlashini o‘ylab ko‘ring."))
 
-        st.markdown("### 🧑‍🔧 Shogird javobi")
+        st.markdown(f"### 🧑‍🔧 {ui['student_answer']}")
         choice = st.radio(
-            "Eng ehtimoliy sababni tanlang:",
+            ui["choose_cause"],
             sim.get("options", []),
             index=None,
             key=f"sim_choice_{st.session_state.sim_round}",
             disabled=st.session_state.sim_checked
         )
-        if st.button("✅ Javobimni ustozga tekshirtirish", disabled=st.session_state.sim_checked):
+        if st.button(f"✅ {ui['check_answer']}", disabled=st.session_state.sim_checked):
             if choice is None:
-                st.warning("Avval javoblardan birini tanlang.")
+                st.warning(ui["choose_first"])
             else:
                 st.session_state.sim_checked = True
                 is_correct = choice == sim["options"][sim["correct_index"]]
@@ -1203,14 +1228,14 @@ with tab2:
             correct_opt = sim["options"][sim["correct_index"]]
             selected = st.session_state.get(f"sim_choice_{st.session_state.sim_round}")
             if selected == correct_opt:
-                st.success("🎉 Barakalla! Javobingiz to‘g‘ri.")
+                st.success(f"🎉 {ui['correct_feedback']}")
             else:
-                st.warning("Yaxshi urinish. Keling, ustoz bilan sababini tahlil qilamiz.")
+                st.warning(ui["wrong_feedback"])
                 st.markdown(f"**To‘g‘ri javob:** {html.escape(correct_opt)}")
-            st.markdown("### 👨‍🏫 Ustozning tushuntirishi")
+            st.markdown(f"### 👨‍🏫 {ui['teacher_explanation']}")
             st.text(sim.get("mechanic_explanation", ""))
-            st.caption("Eslatma: xavfli tekshiruv yoki ta’mirlash ishlarini faqat malakali ustoz nazoratida bajaring.")
-            if st.button("Keyingi topshiriq", use_container_width=True):
+            st.caption(ui["safety_note"])
+            if st.button(ui["next_task"], use_container_width=True):
                 st.session_state.sim_data = None
                 st.session_state.sim_checked = False
                 st.session_state.sim_round += 1
@@ -1218,13 +1243,13 @@ with tab2:
 
 
     st.divider()
-    st.subheader("🏁 Yakuniy bilim sinovi")
-    st.caption("10 ta aralash savol. Natija javoblarni topshirganingizdan keyin hisoblanadi. Bu o‘quv testi, rasmiy malaka sertifikati emas.")
+    st.subheader(f"🏁 {ui['final_exam']}")
+    st.caption(ui["final_exam_caption"])
     st.session_state.setdefault("final_exam_started", False)
     st.session_state.setdefault("final_exam_submitted", False)
     st.session_state.setdefault("final_exam_result", None)
 
-    if st.button("📝 Yakuniy sinovni boshlash", use_container_width=True):
+    if st.button(f"📝 {ui['start_exam']}", use_container_width=True):
         st.session_state.final_exam_started = True
         st.session_state.final_exam_submitted = False
         st.session_state.final_exam_result = None
@@ -1235,7 +1260,7 @@ with tab2:
         for q_index, question in enumerate(FINAL_EXAM, 1):
             st.markdown(f"**{q_index}. {question['question']}**")
             answer = st.radio(
-                "Javobni tanlang:",
+                ui["choose_answer"],
                 question["options"],
                 index=None,
                 key=f"final_exam_answer_{question['id']}",
@@ -1245,9 +1270,9 @@ with tab2:
             exam_answers.append(answer)
 
         if not st.session_state.final_exam_submitted:
-            if st.button("📊 Javoblarni tekshirish", type="primary", use_container_width=True):
+            if st.button(f"📊 {ui['check_answers']}", type="primary", use_container_width=True):
                 if any(answer is None for answer in exam_answers):
-                    st.warning("Iltimos, barcha 10 savolga javob bering.")
+                    st.warning(ui["answer_all"])
                 else:
                     answer_indexes = [
                         question["options"].index(answer)
@@ -1262,19 +1287,19 @@ with tab2:
             st.metric("Yakuniy natija", f"{result['percent']}%")
             st.progress(result["percent"] / 100)
             if result["passed"]:
-                st.success(f"Sinovdan o‘tdingiz: {result['correct']} / {result['total']} to‘g‘ri javob.")
+                st.success(f"{ui['exam_pass']}: {result['correct']} / {result['total']}")
             else:
-                st.info(f"Yana mashq qilish tavsiya etiladi: {result['correct']} / {result['total']} to‘g‘ri javob. O‘tish mezoni — 70%.")
-            st.markdown("**Mavzular bo‘yicha natija**")
+                st.info(f"{ui['exam_retry']}: {result['correct']} / {result['total']} · {ui['pass_threshold']}: 70%")
+            st.markdown(f"**{ui['topic_results']}**")
             for topic, stats in result["topic_stats"].items():
                 st.write(f"{topic}: {stats['correct']} / {stats['total']}")
-            with st.expander("Ustoz izohi va javoblar tahlili", expanded=True):
+            with st.expander(ui["exam_review"], expanded=True):
                 for index, detail in enumerate(result["details"], 1):
                     symbol = "✅" if detail["is_correct"] else "↻"
                     st.markdown(f"{symbol} **{index}. {detail['topic']}**")
                     st.write(detail["explanation"])
-            st.caption("Natija faqat joriy brauzer sessiyasida saqlanadi; rasmiy sertifikat yoki amaliy malaka tasdig‘i hisoblanmaydi.")
-            if st.button("Sinovni qayta boshlash"):
+            st.caption(ui["session_only"])
+            if st.button(ui["restart_exam"]):
                 st.session_state.final_exam_started = False
                 st.session_state.final_exam_submitted = False
                 st.session_state.final_exam_result = None
@@ -1283,9 +1308,9 @@ with tab2:
                 st.rerun()
 
 with tab3:
-    st.subheader("📄 AI-Assisted Workshop Information Report (PDF)")
-    st.caption("Create a downloadable summary of the latest preliminary assessment. The report records the vehicle details and AI-assisted explanation; it is not an inspection certificate or a confirmed repair quote.")
-    st.info("A report becomes available after you complete an analysis in the AI Diagnostics tab. Check the vehicle details before downloading.")
+    st.subheader(f"📄 {ui['pdf_tab_title']}")
+    st.caption(ui["pdf_caption"])
+    st.info(ui["pdf_info"])
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
         eco = st.session_state.last_eco
@@ -1308,12 +1333,12 @@ with tab3:
             target_language=report_profile["target_language"]
         )
 
-        st.success("✅ AI-assisted diagnostic information report is ready.")
+        st.success(f"✅ {ui['pdf_ready']}")
         st.download_button(
-            label="📥 DOWNLOAD AI DIAGNOSTIC REPORT (.pdf)",
+            label=f"📥 {ui['download_pdf']}",
             data=pdf_bytes,
             file_name=f"AhmedovsMotors_Report_{report_vehicle_label.replace(' ', '_')}.pdf",
             mime="application/pdf"
         )
     else:
-        st.info("Run an AI analysis in Tab 1 first to generate the information report.")
+        st.info(ui["pdf_missing"])
