@@ -591,10 +591,13 @@ with tab1:
                     </div>
                     """, unsafe_allow_html=True)
                     # Safety-critical symptoms bypass speculative AI diagnosis entirely.
+                    hazard_level = haz.get("severity", "CRITICAL")
+                    if hazard_level not in {"HIGH", "CRITICAL"}:
+                        hazard_level = "CRITICAL"
                     diag = {
-                        "risk_level": "CRITICAL",
-                        "risk_label": "Critical safety warning",
-                        "primary_diagnosis": "Potential safety-critical vehicle fault",
+                        "risk_level": hazard_level,
+                        "risk_label": "High safety warning" if hazard_level == "HIGH" else "Critical safety warning",
+                        "primary_diagnosis": "Potential safety-related vehicle fault",
                         "detailed_explanation": haz["alert_en"],
                         "action_steps": ["Do not drive the vehicle.", "Move to a safe location if needed.", "Contact a trusted adult and a qualified professional or emergency service as appropriate."],
                         "driving_advice": haz["alert_en"]
@@ -608,9 +611,9 @@ with tab1:
                     st.session_state.agent_step = 3
                     with st.spinner(f"AI Agent reviewing the provided symptoms and media in {target_language}..."):
                         try:
-                            a_bytes = audio_file.read() if audio_file else None
+                            a_bytes = audio_file.getvalue() if audio_file else None
                             a_mime = audio_file.type if audio_file else None
-                            i_bytes = image_file.read() if image_file else None
+                            i_bytes = image_file.getvalue() if image_file else None
 
                             diag = run_diagnostic_agent(
                                 car_brand=car_brand or "Standard Passenger Vehicle",
@@ -690,14 +693,17 @@ with tab2:
 
     if st.session_state.sim_data:
         sim = st.session_state.sim_data
-        st.info(f"**Workshop Case:** {sim.get('scenario', '')}")
+        st.markdown("**Workshop Case:**")
+        st.text(sim.get("scenario", ""))
         choice = st.radio("Select the root cause:", sim.get("options", []))
         if st.button("✅ Check My Diagnosis"):
             correct_opt = sim["options"][sim["correct_index"]]
             if choice == correct_opt:
-                st.success(f"🎉 Correct! {sim.get('mechanic_explanation', '')}")
+                st.success("🎉 Correct!")
             else:
-                st.error(f"❌ Not quite. Correct answer: **{correct_opt}**\n\n{sim.get('mechanic_explanation', '')}")
+                st.error("❌ Not quite. Correct answer:")
+                st.text(correct_opt)
+            st.text(sim.get("mechanic_explanation", ""))
 
 with tab3:
     st.subheader("📄 AI-Assisted Workshop Information Report (PDF)")
