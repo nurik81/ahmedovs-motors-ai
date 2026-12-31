@@ -44,12 +44,44 @@ def _call_with_fallback(client, contents, config):
     raise last_error
 
 def _clean_json(raw_text: str) -> dict:
+    """Parse model JSON, tolerating an occasional surrounding code fence or prose."""
+    if not isinstance(raw_text, str) or not raw_text.strip():
+        raise ValueError("Model returned an empty response.")
     txt = raw_text.strip()
     if txt.startswith("```"):
         txt = txt.split("\n", 1)[-1]
         if txt.endswith("```"):
             txt = txt[:-3].strip()
-    return json.loads(txt, strict=False)
+    try:
+        value = json.loads(txt, strict=False)
+    except json.JSONDecodeError:
+        start, end = txt.find("{"), txt.rfind("}")
+        if start < 0 or end <= start:
+            raise
+        value = json.loads(txt[start:end + 1], strict=False)
+    if not isinstance(value, dict):
+        raise ValueError("Expected a JSON object.")
+    return value
+
+
+def _validate_diagnosis(data: dict) -> dict:
+    """Normalize the response and reject malformed safety fields."""
+    allowed_risks = {"LOW", "MODERATE", "HIGH", "CRITICAL"}
+    risk = str(data.get("risk_level", "MODERATE")).upper()
+    if risk not in allowed_risks:
+        risk = "MODERATE"
+    steps = data.get("action_steps", [])
+    if not isinstance(steps, list):
+        steps = []
+    steps = [str(item).strip() for item in steps if str(item).strip()][:3]
+    return {
+        "risk_level": risk,
+        "risk_label": str(data.get("risk_label") or risk),
+        "primary_diagnosis": str(data.get("primary_diagnosis") or "Insufficient information for a reliable diagnosis"),
+        "detailed_explanation": str(data.get("detailed_explanation") or "The available information is insufficient to identify the cause reliably."),
+        "action_steps": steps or ["Do not dismantle components based only on this AI assessment.", "Record warning lights and symptoms.", "Ask a qualified mechanic to inspect the vehicle."],
+        "driving_advice": str(data.get("driving_advice") or "If vehicle safety is uncertain, do not drive; seek qualified assistance.")
+    }
 
 def run_diagnostic_agent(
     car_brand: str,
@@ -71,14 +103,17 @@ def run_diagnostic_agent(
     CRITICAL RULES:
     1. Respond 100% in the following language: {target_language}.
     2. Be practical, accurate, and explain technical issues in clear terms any driver can understand.
-    3. Return ONLY a valid JSON object (no markdown fences) with these exact keys:
+    3. Treat this as preliminary educational guidance, not a confirmed diagnosis.
+    4. Never invent certainty, measurements, fault codes, repair costs, or test results.
+    5. For brake, steering, fuel/gas leak, fire, or severe overheating concerns, advise against driving and recommend qualified help. Do not provide repair instructions for safety-critical systems.
+    6. Do not give step-by-step hands-on repair instructions; suggest safe observations and professional inspection only.
+    7. Return ONLY a valid JSON object (no markdown fences) with these exact keys:
        - "risk_level": Must be strictly one of ["LOW", "MODERATE", "HIGH", "CRITICAL"]
        - "risk_label": Translated risk level label in {target_language}
        - "primary_diagnosis": Short title of the most likely fault in {target_language}
-       - "confidence_percent": Integer from 60 to 98
        - "detailed_explanation": Clear step-by-step explanation of why this happens and what parts are involved, in {target_language}
        - "action_steps": List of 3 clear next steps for the driver/mechanic in {target_language}
-       - "driving_advice": Short safety advice (e.g., safe to drive to workshop, max 50 km/h, or stop immediately) in {target_language}
+       - "driving_advice": Conservative safety advice in {target_language}; do not suggest a speed limit or claim the vehicle is safe to drive without sufficient evidence.
     """
 
     user_prompt = f"""
@@ -110,16 +145,15 @@ def run_diagnostic_agent(
     response = _call_with_fallback(client, contents, config)
 
     try:
-        return _clean_json(response.text)
+        return _validate_diagnosis(_clean_json(response.text))
     except Exception:
         return {
             "risk_level": "MODERATE",
-            "risk_label": "Moderate",
-            "primary_diagnosis": "Diagnostic Analysis",
-            "confidence_percent": 85,
-            "detailed_explanation": response.text,
-            "action_steps": ["Inspect engine bay", "Scan OBD-II codes", "Consult workshop"],
-            "driving_advice": "Drive carefully to the nearest service center."
+            "risk_label": "Assessment unavailable",
+            "primary_diagnosis": "Insufficient information for a reliable diagnosis",
+            "detailed_explanation": "The AI response could not be validated. No fault is confirmed.",
+            "action_steps": ["Do not rely on this result as a diagnosis.", "Record symptoms and dashboard warnings.", "Ask a qualified mechanic to inspect the vehicle."],
+            "driving_advice": "If safety is uncertain or a critical warning is present, do not drive; seek qualified assistance."
         }
 
 def generate_simulator_challenge(target_language: str) -> dict:
@@ -132,7 +166,7 @@ def generate_simulator_challenge(target_language: str) -> dict:
     - "scenario": A realistic description of a car arriving at the workshop with specific symptoms (sound, smoke, behavior).
     - "options": A list of 4 possible root causes (only 1 is correct).
     - "correct_index": Integer (0, 1, 2, or 3) of the correct option.
-    - "mechanic_explanation": Detailed explanation of why that part failed and how to fix it properly.
+    - "mechanic_explanation": Explain the likely cause at a high level and recommend safe checks by a qualified instructor. Do not give hazardous step-by-step repair instructions.
     """
 
     config = types.GenerateContentConfig(
