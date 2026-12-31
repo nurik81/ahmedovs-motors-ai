@@ -243,7 +243,7 @@ DEFAULT_UI = {
     "feature_report_desc": "Practice workshop cases and create a preliminary information report.",
     "hero_note": "Not a certified diagnostic tool. AI results can be wrong; a qualified mechanic must confirm faults.",
     "hud_title": "AI-ASSISTED VEHICLE SYMPTOM ANALYSIS",
-    "hud_sub": "● AUTONOMOUS DIAGNOSTIC AGENT ACTIVE • MULTIMODAL READY",
+    "hud_sub": "Analysis begins after you submit vehicle information",
     "off_topic": "🚫 Off-Topic Request: I am a specialized Automotive Diagnostic AI Agent. Please describe a vehicle symptom, sound, or upload a dashboard photo.",
     "workflow": "⚡ Analysis stages",
     "s1": "Multimodal Input", "s2": "Safety Guardrail", "s3": "AI & Eco Analysis", "s4": "Workshop Report",
