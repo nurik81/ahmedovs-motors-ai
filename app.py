@@ -330,7 +330,14 @@ UI_EXTRA_DEFAULT = {
  "pass_threshold":"Pass threshold","topic_results":"Results by topic","exam_review":"Mentor feedback and answer review",
  "session_only":"This result is stored only in the current browser session. It is not an official certificate or proof of practical competence.",
  "restart_exam":"Restart assessment","active_language":"Active language",
- "year_reference":"year appears in the image title","year_unverified":"year/trim not independently verified"
+ "year_reference":"year appears in the image title","year_unverified":"year/trim not independently verified",
+ "agent_card_title":"Meet your AI teammate",
+ "agent_role_title":"Role","agent_role":"Vehicle Symptom Triage & Mechanic Handoff Agent — turns reported symptoms and optional media into a cautious summary for a qualified mechanic.",
+ "agent_vibe_title":"Vibe","agent_vibe":"Calm, clear, respectful, practical and multilingual. Separates evidence from possible causes.",
+ "agent_hard_no_title":"Hard No","agent_hard_no":"Never invents measurements, fault codes, repair prices or certainty; never guarantees driving safety or gives hazardous repair steps.",
+ "agent_human_title":"Tag a Human","agent_human":"Hands off safety-critical concerns (brakes, steering, fuel/gas, fire, severe overheating) to a qualified person or emergency/recovery help.",
+ "agent_weakness_title":"Known weakness","agent_weakness":"Cannot inspect hidden parts or verify the real vehicle condition. Poor audio, misleading images or missing context can lead to a wrong suggestion.",
+ "agent_disclosure":"I am an AI assistant, not a person or certified diagnostic device. A qualified human makes the decision."
 }
 DEFAULT_UI.update(UI_EXTRA_DEFAULT)
 
@@ -985,6 +992,13 @@ with tab1:
     """, unsafe_allow_html=True)
     st.markdown(f"#### {ui['diag_heading']}")
     st.caption(ui["diag_caption"])
+    with st.expander(ui["agent_card_title"], expanded=False):
+        st.markdown(f"**{ui['agent_role_title']}**  \\n{ui['agent_role']}")
+        st.markdown(f"**{ui['agent_vibe_title']}**  \\n{ui['agent_vibe']}")
+        st.markdown(f"**{ui['agent_hard_no_title']}**  \\n{ui['agent_hard_no']}")
+        st.markdown(f"**{ui['agent_human_title']}**  \\n{ui['agent_human']}")
+        st.markdown(f"**{ui['agent_weakness_title']}**  \\n{ui['agent_weakness']}")
+        st.caption(ui["agent_disclosure"])
     col_audio, col_img = st.columns(2)
     with col_audio:
         st.markdown(f"**{ui['audio_lbl']}**")
@@ -1172,7 +1186,7 @@ with tab1:
         )
 
 with tab2:
-    st.markdown("""
+    st.markdown(f"""
     <div class="module-banner simulator-banner">
         <span class="module-icon">🎓</span>
         <div><strong>{html.escape(str(ui['sim_banner_title']))}</strong><small>{html.escape(str(ui['sim_banner_desc']))}</small></div>
