@@ -60,7 +60,7 @@ UI_STRINGS = {
         "sym_lbl": "Belgilarni yoki ovozni tasvirlang (ISTALGAN TILDA):",
         "sym_ph": "Masalan: Gaz berganda kapot ostidan taqillagan ovoz chiqyapti, Check Engine yonib turibdi...",
         "run_btn": "⚡ AI DIAGNOSTIKA VA AGENT TAHLILINI BOSHLASH",
-        "k_risk": "⚠️ Xavf Darajasi va Xavfsizlik", "k_cost": "💲 Taxminiy Ta'mirlash Narxi", "k_co2": "🌿 Ortiqcha CO₂ Zarari",
+        "k_risk": "⚠️ Xavf Darajasi va Xavfsizlik", "k_cost": "💲 Ta’mirlash narxi holati", "k_co2": "🌿 CO₂ o‘lchovi holati",
         "steps_hdr": "📋 Tavsiya Etiladigan Amaliy Qadamlar:",
         "veh_hdr": "🚘 AVTOMOBIL PROFILI", "car_lbl": "Marka va Model", "car_ph": "Masalan: Chevrolet Cobalt, BMW M5...",
         "yr_lbl": "Ishlab chiqarilgan yili", "eng_lbl": "Dvigatel turi", "mil_lbl": "Bosib o'tgan masofasi (km)"
@@ -77,7 +77,7 @@ UI_STRINGS = {
         "sym_lbl": "Symptome oder Geräusche beschreiben (in JEDER Sprache):",
         "sym_ph": "z.B. Klickendes Geräusch beim Beschleunigen, Motorkontrollleuchte leuchtet...",
         "run_btn": "⚡ KI-DIAGNOSE & AGENTEN-ANALYSE STARTEN",
-        "k_risk": "⚠️ Risikostufe & Sicherheit", "k_cost": "💲 Geschätzte Reparaturkosten", "k_co2": "🌿 Zusätzliche CO₂-Belastung",
+        "k_risk": "⚠️ Risikostufe & Sicherheit", "k_cost": "💲 Reparaturkostenstatus", "k_co2": "🌿 CO₂-Messstatus",
         "steps_hdr": "📋 Empfohlene Handlungsschritte:",
         "veh_hdr": "🚘 FAHRZEUGPROFIL", "car_lbl": "Marke & Modell", "car_ph": "z.B. BMW M5, VW Golf, Mercedes...",
         "yr_lbl": "Baujahr", "eng_lbl": "Motortyp", "mil_lbl": "Kilometerstand (km)"
@@ -94,7 +94,7 @@ UI_STRINGS = {
         "sym_lbl": "Опишите симптомы или звуки (на ЛЮБОМ языке):",
         "sym_ph": "Например: Стук под капотом при разгоне, горит индикатор Check Engine...",
         "run_btn": "⚡ ЗАПУСТИТЬ ИИ-ДИАГНОСТИКУ И АНАЛИЗ",
-        "k_risk": "⚠️ Уровень риска и безопасность", "k_cost": "💲 Ориентировочная стоимость", "k_co2": "🌿 Избыточный выброс CO₂",
+        "k_risk": "⚠️ Уровень риска и безопасность", "k_cost": "💲 Статус стоимости ремонта", "k_co2": "🌿 Статус измерения CO₂",
         "steps_hdr": "📋 Рекомендуемые действия:",
         "veh_hdr": "🚘 ПРОФИЛЬ АВТОМОБИЛЯ", "car_lbl": "Марка и модель", "car_ph": "Например: Chevrolet Cobalt, BMW M5...",
         "yr_lbl": "Год выпуска", "eng_lbl": "Тип двигателя", "mil_lbl": "Пробег (км)"
@@ -111,7 +111,7 @@ UI_STRINGS = {
         "sym_lbl": "描述故障症状或异响（支持任何语言）：",
         "sym_ph": "例如：加速时引擎盖下有异响，发动机故障灯常亮...",
         "run_btn": "⚡ 启动 AI 诊断与智能体推理",
-        "k_risk": "⚠️ 风险等级与安全提示", "k_cost": "💲 预估维修费用", "k_co2": "🌿 额外 CO₂ 排放影响",
+        "k_risk": "⚠️ 风险等级与安全提示", "k_cost": "💲 维修费用状态", "k_co2": "🌿 CO₂ 测量状态",
         "steps_hdr": "📋 建议维修操作步骤：",
         "veh_hdr": "🚘 车辆档案", "car_lbl": "品牌与型号", "car_ph": "例如：丰田凯美瑞, 宝马 M5...",
         "yr_lbl": "生产年份", "eng_lbl": "发动机类型", "mil_lbl": "行驶里程 (km)"
@@ -128,7 +128,7 @@ UI_STRINGS = {
         "sym_lbl": "صف الأعراض أو الأصوات (بأي لغة):",
         "sym_ph": "مثال: صوت طقطقة تحت غطاء المحرك عند التسارع...",
         "run_btn": "⚡ بدء التشخيص بالذكاء الاصطناعي",
-        "k_risk": "⚠️ مستوى الخطر والسلامة", "k_cost": "💲 تكلفة الإصلاح التقديرية", "k_co2": "🌿 انبعاثات CO₂ الإضافية",
+        "k_risk": "⚠️ مستوى الخطر والسلامة", "k_cost": "💲 حالة تكلفة الإصلاح", "k_co2": "🌿 حالة قياس CO₂",
         "steps_hdr": "📋 خطوات العمل الموصى بها:",
         "veh_hdr": "🚘 ملف المركبة", "car_lbl": "الماركة والموديل", "car_ph": "مثال: تويوتا كامري، بي إم دبليو...",
         "yr_lbl": "سنة الصنع", "eng_lbl": "نوع المحرك", "mil_lbl": "المسافة المقطوعة (كم)"
@@ -145,7 +145,7 @@ UI_STRINGS = {
         "sym_lbl": "Belirtileri veya sesleri açıklayın (HERHANGİ BİR DİLDE):",
         "sym_ph": "Örn: Hızlanırken kaputun altından tıkırtı sesi geliyor...",
         "run_btn": "⚡ YZ ARIZA TEŞHİSİNİ BAŞLAT",
-        "k_risk": "⚠️ Risk Seviyesi ve Güvenlik", "k_cost": "💲 Tahmini Onarım Maliyeti", "k_co2": "🌿 Ekstra CO₂ Etkisi",
+        "k_risk": "⚠️ Risk Seviyesi ve Güvenlik", "k_cost": "💲 Onarım maliyeti durumu", "k_co2": "🌿 CO₂ ölçüm durumu",
         "steps_hdr": "📋 Önerilen İşlem Adımları:",
         "veh_hdr": "🚘 ARAÇ PROFİLİ", "car_lbl": "Marka ve Model", "car_ph": "Örn: BMW M5, Toyota Corolla...",
         "yr_lbl": "Model Yılı", "eng_lbl": "Motor Tipi", "mil_lbl": "Kilometre (km)"
@@ -162,7 +162,7 @@ UI_STRINGS = {
         "sym_lbl": "증상이나 소음을 설명하세요 (모든 언어 지원):",
         "sym_ph": "예: 가속할 때 보닛 아래에서 딸깍거리는 소리가 나고 엔진 경고등이 켜집니다...",
         "run_btn": "⚡ AI 진단 및 에이전트 분석 실행",
-        "k_risk": "⚠️ 위험 수준 및 안전", "k_cost": "💲 예상 수리 비용", "k_co2": "🌿 추가 CO₂ 배출량",
+        "k_risk": "⚠️ 위험 수준 및 안전", "k_cost": "💲 수리 비용 상태", "k_co2": "🌿 CO₂ 측정 상태",
         "steps_hdr": "📋 권장 조치 단계:",
         "veh_hdr": "🚘 차량 프로필", "car_lbl": "브랜드 및 모델", "car_ph": "예: 현대 쏘나타, BMW M5...",
         "yr_lbl": "연식", "eng_lbl": "엔진 유형", "mil_lbl": "주행 거리 (km)"
@@ -181,7 +181,7 @@ DEFAULT_UI = {
     "sym_lbl": "Describe symptoms or sounds (in ANY language):",
     "sym_ph": "e.g. Clicking sound under the hood when accelerating, check engine light stays on...",
     "run_btn": "⚡ RUN AI DIAGNOSTICS & AGENT REASONING",
-    "k_risk": "⚠️ Risk Level & Safety", "k_cost": "💲 Est. Repair Cost", "k_co2": "🌿 Excess CO₂ Impact",
+    "k_risk": "⚠️ Risk Level & Safety", "k_cost": "💲 Repair Cost Status", "k_co2": "🌿 CO₂ Measurement Status",
     "steps_hdr": "📋 Recommended Action Steps:",
     "veh_hdr": "🚘 VEHICLE PROFILE", "car_lbl": "Car Brand & Model", "car_ph": "e.g. Toyota Camry, BMW M5, Cobalt...",
     "yr_lbl": "Year", "eng_lbl": "Engine Type", "mil_lbl": "Mileage (km)"
@@ -670,12 +670,12 @@ with tab1:
             """, unsafe_allow_html=True)
 
         st.write("")
-        st.subheader(f"🔧 {diag.get('primary_diagnosis', 'Diagnostic Result')}")
-        st.write(diag.get("detailed_explanation", ""))
+        st.subheader("🔧 Diagnostic Result")
+        st.text(diag.get("detailed_explanation", ""))
 
-        st.markdown(f"**{ui['steps_hdr']}**")
+        st.markdown(f"**{html.escape(str(ui.get('steps_hdr', 'Recommended Action Steps:')))}**")
         for idx, step_txt in enumerate(diag.get("action_steps", []), 1):
-            st.markdown(f"**{idx}.** {step_txt}")
+            st.text(f"{idx}. {step_txt}")
 
 with tab2:
     st.subheader("🎓 Master-Apprentice Diagnostic Simulator")
