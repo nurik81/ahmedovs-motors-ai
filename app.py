@@ -666,7 +666,6 @@ with st.sidebar:
     detected_label = next((label for label, value in language_labels.items() if value == detected_lang), "English")
     default_idx = all_languages.index(detected_label)
 
-    st.markdown("🌐 **Language**")
     selected_lang = st.selectbox(
         "Language",
         all_languages,
@@ -705,16 +704,39 @@ with st.sidebar:
     
 
     static_ui = UI_STRINGS.get(target_language, {})
+    localization_source = {
+        "curriculum_data": [dict(item) for item in CURRICULUM],
+        "exam_data": [dict(item) for item in FINAL_EXAM],
+        "sim_topic_labels": {
+            "Aralash diagnostika": "Aralash diagnostika",
+            "Dvigatel": "Dvigatel",
+            "Elektr tizimi": "Elektr tizimi",
+            "Tormoz tizimi": "Tormoz tizimi",
+            "Transmissiya": "Transmissiya",
+            "Osma va rul boshqaruvi": "Osma va rul boshqaruvi",
+            "Sovutish tizimi": "Sovutish tizimi"
+        },
+        "sim_level_labels": {
+            "Boshlang‘ich": "Boshlang‘ich",
+            "O‘rta": "O‘rta",
+            "Ilg‘or": "Ilg‘or"
+        }
+    }
     if target_language in {"English", "🇬🇧 English"}:
-        ui = {**DEFAULT_UI, **static_ui}
+        ui = {**DEFAULT_UI, **localization_source, **static_ui}
     else:
         cache_key = f"complete::{target_language}"
         if cache_key not in st.session_state.ui_cache:
             missing_strings = {key: value for key, value in DEFAULT_UI.items() if key not in static_ui}
+            missing_strings.update(localization_source)
             with st.spinner(DEFAULT_UI["translation_spinner"]):
                 translated_missing = translate_ui_strings(missing_strings, target_language)
             st.session_state.ui_cache[cache_key] = {**missing_strings, **translated_missing}
-        ui = {**DEFAULT_UI, **st.session_state.ui_cache[cache_key], **static_ui}
+        ui = {**DEFAULT_UI, **localization_source, **st.session_state.ui_cache[cache_key], **static_ui}
+    curriculum_items = ui.get("curriculum_data", list(CURRICULUM))
+    exam_items = ui.get("exam_data", list(FINAL_EXAM))
+    sim_topic_labels = ui.get("sim_topic_labels", {})
+    sim_level_labels = ui.get("sim_level_labels", {})
 
     st.markdown(f"🌐 **{ui['language_label']}**")
     st.divider()
@@ -1118,7 +1140,7 @@ with tab2:
     completed_modules = []
     with st.expander(ui["learning_path_expander"], expanded=False):
         st.caption(ui["learning_path_caption"])
-        for module in CURRICULUM:
+        for module in curriculum_items:
             st.markdown(f"**{module['title']}** · {module['level']}")
             st.write(module["objective"])
             for topic_line in module["topics"]:
@@ -1156,12 +1178,14 @@ with tab2:
 
     sim_topic = st.selectbox(
         ui["topic_label"],
-        ["Aralash diagnostika", "Dvigatel", "Elektr tizimi", "Tormoz tizimi", "Transmissiya", "Osma va rul boshqaruvi", "Sovutish tizimi"],
+        list(sim_topic_labels.keys()),
+        format_func=lambda value: sim_topic_labels.get(value, value),
         key="sim_topic"
     )
     sim_level = st.selectbox(
         ui["level_label"],
-        ["Boshlang‘ich", "O‘rta", "Ilg‘or"],
+        list(sim_level_labels.keys()),
+        format_func=lambda value: sim_level_labels.get(value, value),
         key="sim_level"
     )
 
@@ -1257,7 +1281,7 @@ with tab2:
 
     if st.session_state.final_exam_started:
         exam_answers = []
-        for q_index, question in enumerate(FINAL_EXAM, 1):
+        for q_index, question in enumerate(exam_items, 1):
             st.markdown(f"**{q_index}. {question['question']}**")
             answer = st.radio(
                 ui["choose_answer"],
@@ -1278,7 +1302,7 @@ with tab2:
                         question["options"].index(answer)
                         for question, answer in zip(FINAL_EXAM, exam_answers)
                     ]
-                    st.session_state.final_exam_result = grade_final_exam(answer_indexes)
+                    st.session_state.final_exam_result = grade_final_exam(answer_indexes, questions=exam_items)
                     st.session_state.final_exam_submitted = True
                     st.rerun()
 
@@ -1303,7 +1327,7 @@ with tab2:
                 st.session_state.final_exam_started = False
                 st.session_state.final_exam_submitted = False
                 st.session_state.final_exam_result = None
-                for question in FINAL_EXAM:
+                for question in exam_items:
                     st.session_state.pop(f"final_exam_answer_{question['id']}", None)
                 st.rerun()
 
