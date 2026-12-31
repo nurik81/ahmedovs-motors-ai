@@ -8,6 +8,7 @@ from core.agent_brain import (
     SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS
 )
 from core.report_maker import generate_workshop_pdf, get_pdf_note
+from core.vehicle_catalog import get_image_search_terms
 
 
 class LearningPathTests(unittest.TestCase):
@@ -243,6 +244,25 @@ class FinalExamTests(unittest.TestCase):
             grade_final_exam([0, 1])
         with self.assertRaises(ValueError):
             grade_final_exam([0] * 9 + [True])
+
+
+class VehicleImageSearchTests(unittest.TestCase):
+    def test_lada_2107_includes_vaz_aliases(self):
+        terms = get_image_search_terms("Lada", "2107")
+        self.assertIn("VAZ-2107", terms)
+        self.assertIn("Lada 2107", terms)
+
+    def test_alias_lookup_is_case_insensitive_and_deduplicated(self):
+        terms = get_image_search_terms("lada", "2107")
+        self.assertEqual(len(terms), len(set(term.casefold() for term in terms)))
+        self.assertIn("VAZ 2107", terms)
+
+    def test_unknown_models_keep_exact_make_model_query(self):
+        self.assertEqual(get_image_search_terms("Toyota", "Camry"), ["Toyota Camry"])
+
+    def test_invalid_vehicle_values_return_no_queries(self):
+        self.assertEqual(get_image_search_terms("", "2107"), [])
+        self.assertEqual(get_image_search_terms("Lada", None), [])
 
 
 if __name__ == "__main__":
