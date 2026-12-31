@@ -102,8 +102,9 @@ def _clean_text(text: str, has_unicode: bool) -> str:
     return text.encode("latin-1", "replace").decode("latin-1")
 
 class AhmedovReportPDF(FPDF):
-    def __init__(self, font_path: str | None = None):
+    def __init__(self, font_path: str | None = None, report_labels: dict | None = None):
         super().__init__()
+        self.report_labels = report_labels or {}
         self.font_family_name = "Helvetica"
         self.has_unicode = False
         if font_path:
@@ -143,12 +144,12 @@ class AhmedovReportPDF(FPDF):
         self.set_x(40)
         self.set_font(self.font_family_name, "B", 9)
         self.set_text_color(0, 212, 255)
-        self.cell(160, 5, "AI-ASSISTED VEHICLE INFORMATION REPORT", ln=True)
+        self.cell(160, 5, self.report_labels.get("report_subtitle", "AI-ASSISTED VEHICLE INFORMATION REPORT"), ln=True)
 
         self.set_x(40)
         self.set_font(self.font_family_name, "", 8)
         self.set_text_color(160, 174, 192)
-        self.cell(160, 5, "Preliminary educational information — not an official inspection or certificate", ln=True)
+        self.cell(160, 5, self.report_labels.get("report_notice", "Preliminary educational information — not an official inspection or certificate"), ln=True)
         self.ln(10)
 
     def footer(self):
@@ -157,7 +158,7 @@ class AhmedovReportPDF(FPDF):
         self.line(10, self.get_y(), 200, self.get_y())
         self.set_font(self.font_family_name, "I", 8)
         self.set_text_color(100, 116, 139)
-        self.cell(0, 10, "Generated with Ahmedov's Motors AI | AI-assisted preliminary information", align="C")
+        self.cell(0, 10, self.report_labels.get("report_footer", "Generated with Ahmedov's Motors AI | AI-assisted preliminary information"), align="C")
 
 def generate_workshop_pdf(
     car_brand: str,
@@ -166,14 +167,17 @@ def generate_workshop_pdf(
     mileage: int,
     diagnosis: dict,
     eco_data: dict,
-    target_language: str
+    target_language: str,
+    localized_headers: dict | None = None
 ) -> bytes:
     font_path = _find_unicode_font()
-    pdf = AhmedovReportPDF(font_path=font_path)
+    pdf = AhmedovReportPDF(font_path=font_path, report_labels=localized_headers)
     fn = pdf.font_family_name
     u = pdf.has_unicode
     language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
-    h = PDF_HEADERS.get(target_language, PDF_HEADERS.get(language_key, DEFAULT_PDF_HEADERS))
+    h = dict(PDF_HEADERS.get(target_language, PDF_HEADERS.get(language_key, DEFAULT_PDF_HEADERS)))
+    if localized_headers:
+        h.update({key: value for key, value in localized_headers.items() if key in DEFAULT_PDF_HEADERS})
 
     pdf.set_left_margin(10)
     pdf.set_right_margin(10)
@@ -204,7 +208,7 @@ def generate_workshop_pdf(
     pdf.cell(95, 7, _clean_text(f"{h['eng']}: {engine_type}", u), border=1, ln=True)
     pdf.set_x(10)
     pdf.cell(95, 7, _clean_text(f"{h['odo']}: {mileage:,} km", u), border=1)
-    pdf.cell(95, 7, _clean_text(f"{h['conf']}: Preliminary / unverified", u), border=1, ln=True)
+    pdf.cell(95, 7, _clean_text(f"{h['conf']}: {h.get('assessment', 'Preliminary / unverified')}", u), border=1, ln=True)
     pdf.ln(5)
 
     pdf.set_x(10)
@@ -272,6 +276,6 @@ def generate_workshop_pdf(
     pdf.set_x(10)
     pdf.set_font(fn, "", 9)
     pdf.set_text_color(71, 85, 105)
-    pdf.multi_cell(190, 6, _clean_text(get_pdf_note(target_language), u))
+    pdf.multi_cell(190, 6, _clean_text((h.get("note") or get_pdf_note(target_language)), u))
 
     return bytes(pdf.output())
