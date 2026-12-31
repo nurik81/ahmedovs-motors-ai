@@ -72,9 +72,12 @@ Evidence and development records:
 - `docs/VEHICLE_TRIAGE_KNOWLEDGE.md` — original project-authored knowledge source loaded into the agent's system instructions.
 - `docs/YAI_AGENT_INSTRUCTIONS.md` — Version 1 and Version 2 instructions side by side.
 - `docs/YAI_TRICK_TEST_PLAN.md` — 15 fixed trick tests, baseline/V1/V2 score table and two outside-tester records.
+- `tools/run_yai_trick_tests.py` — optional 45-call runner for the same 15 prompts against a plain baseline, V1 and V2. It requires a local Gemini API key and explicit `--confirm-45-calls`; it saves raw outputs but does not score them.
 - `docs/YAI_PROCESS_LOG.md` — dated student process log; the student must complete remaining entries and reflections truthfully.
 
 **Testing status:** automated code tests are separate from the competition's live model trick tests. The 15-case scoreboard must remain blank until the plain baseline, V1 and V2 have actually been tested with the same model and the outputs have been reviewed. Two people outside the team must also try their own prompts. Do not present planned tests as completed results.
+
+To run the model comparison locally, set `GEMINI_API_KEY` in a local `.env` file and optionally `GEMINI_MODEL`, then run `python tools/run_yai_trick_tests.py --confirm-45-calls`. This makes 45 API calls. Review the outputs manually and enter scores in the test plan. Never commit `.env` or the generated results if they contain private data.
 
 ## Project status
 
