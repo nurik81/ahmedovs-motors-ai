@@ -449,6 +449,20 @@ st.markdown("""
         color: #00D4FF !important;
         border: 1px solid #334155 !important;
     }
+    .site-header {
+        display:flex; align-items:center; justify-content:space-between; gap:18px;
+        padding:15px 20px; margin:0 0 16px; border:1px solid rgba(83,170,235,.24);
+        border-radius:16px; background:linear-gradient(110deg,#081321,#101e31 60%,#07111f);
+        box-shadow:0 10px 28px rgba(0,0,0,.22);
+    }
+    .site-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+    .site-brand-mark { font-size:36px; filter:drop-shadow(0 0 12px rgba(0,180,255,.35)); }
+    .site-brand strong { display:block; color:#f5f8fc; font-size:20px; font-weight:900; letter-spacing:.4px; }
+    .site-brand strong span { color:#27bfff; }
+    .site-brand small { display:block; color:#9fb1c5; font-size:12px; margin-top:3px; }
+    .site-header-meta { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+    .header-status,.header-language { border:1px solid rgba(85,173,220,.25); background:rgba(12,28,46,.85); color:#c9d8e8; border-radius:10px; padding:9px 12px; font-size:11px; font-weight:800; letter-spacing:.4px; }
+    .header-status { color:#64e6ad; }
     .hero-panel {
         display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
         gap: 22px; align-items: stretch; position: relative; overflow: hidden;
@@ -584,7 +598,7 @@ st.markdown("""
     }
 
     /* Compact layout for narrow phones and small tablets. */
-    @media (max-width: 640px) {
+    @media (max-width: 640px) {\n        .site-header { align-items:flex-start; flex-direction:column; padding:13px; }\n        .site-brand strong { font-size:16px; }\n        .site-header-meta { justify-content:flex-start; }
         .live-hud-banner {
             flex-wrap: wrap;
             gap: 10px;
@@ -878,6 +892,55 @@ with st.sidebar:
     st.markdown(f"🧠 **{ui['provider_label']}** · Gemini multimodal (when configured)")
     st.caption(f"{ui['lead_engineer']}: Nurmuhammadjon Ahmedov")
 
+
+st.markdown(f"""
+<div class="live-hud-banner">
+    <div class="hud-scanner"></div>
+    <div style="display:flex; align-items:center; gap:14px;">
+        <svg width="46" height="46" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#1E293B" stroke-width="3"/>
+            <g class="gear-spin">
+                <circle cx="32" cy="32" r="18" fill="none" stroke="#00D4FF" stroke-width="3" stroke-dasharray="8 5"/>
+            </g>
+            <g class="gear-rev">
+                <circle cx="32" cy="32" r="10" fill="none" stroke="#00E676" stroke-width="2.5" stroke-dasharray="5 4"/>
+            </g>
+            <circle cx="32" cy="32" r="4" fill="#00D4FF"/>
+        </svg>
+        <div>
+            <div style="font-size:15px; font-weight:800; color:#FFFFFF; letter-spacing:0.8px;">
+                {html.escape(str(ui.get('hud_title', DEFAULT_UI['hud_title'])))}
+            </div>
+            <div style="font-size:11px; color:#00E676; font-weight:600;">
+                {html.escape(str(ui.get('hud_sub', DEFAULT_UI['hud_sub'])))}
+            </div>
+        </div>
+    </div>
+    <div style="display:flex; align-items:center; height:30px;">
+        <span class="eq-bar" style="animation-delay:0.0s;"></span>
+        <span class="eq-bar" style="animation-delay:0.2s;"></span>
+        <span class="eq-bar" style="animation-delay:0.4s;"></span>
+        <span class="eq-bar" style="animation-delay:0.1s;"></span>
+        <span class="eq-bar" style="animation-delay:0.5s;"></span>
+        <span class="eq-bar" style="animation-delay:0.3s;"></span>
+        <span class="eq-bar" style="animation-delay:0.15s;"></span>
+        <span class="eq-bar" style="animation-delay:0.45s;"></span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<header class="site-header">
+  <div class="site-brand">
+    <div class="site-brand-mark">🚘</div>
+    <div><strong>AHMEDOV’S MOTORS <span>AI</span></strong><small>AI-assisted vehicle health & workshop learning</small></div>
+  </div>
+  <div class="site-header-meta"><span class="header-status">● AI WORKSHOP ASSISTANT</span><span class="header-language">🌐 """+html.escape(str(target_language))+"""</span></div>
+</header>
+""", unsafe_allow_html=True)
+
+tab1, tab2, tab3 = st.tabs([ui["t1"], ui["t2"], ui["t3"]])
+
 hero_image_url = ""
 if reference_image and str(reference_image.get("url", "")).startswith("https://"):
     hero_image_url = html.escape(str(reference_image["url"]), quote=True)
@@ -926,42 +989,6 @@ if reference_image:
         image_credit += source_label
     st.caption(f"{vehicle_label} · {car_year} · {year_note} · {image_credit} · {ui['license_label']}: {license_label} · {ui['creator_label']}: {artist_label}")
 
-st.markdown(f"""
-<div class="live-hud-banner">
-    <div class="hud-scanner"></div>
-    <div style="display:flex; align-items:center; gap:14px;">
-        <svg width="46" height="46" viewBox="0 0 64 64">
-            <circle cx="32" cy="32" r="28" fill="none" stroke="#1E293B" stroke-width="3"/>
-            <g class="gear-spin">
-                <circle cx="32" cy="32" r="18" fill="none" stroke="#00D4FF" stroke-width="3" stroke-dasharray="8 5"/>
-            </g>
-            <g class="gear-rev">
-                <circle cx="32" cy="32" r="10" fill="none" stroke="#00E676" stroke-width="2.5" stroke-dasharray="5 4"/>
-            </g>
-            <circle cx="32" cy="32" r="4" fill="#00D4FF"/>
-        </svg>
-        <div>
-            <div style="font-size:15px; font-weight:800; color:#FFFFFF; letter-spacing:0.8px;">
-                {html.escape(str(ui.get('hud_title', DEFAULT_UI['hud_title'])))}
-            </div>
-            <div style="font-size:11px; color:#00E676; font-weight:600;">
-                {html.escape(str(ui.get('hud_sub', DEFAULT_UI['hud_sub'])))}
-            </div>
-        </div>
-    </div>
-    <div style="display:flex; align-items:center; height:30px;">
-        <span class="eq-bar" style="animation-delay:0.0s;"></span>
-        <span class="eq-bar" style="animation-delay:0.2s;"></span>
-        <span class="eq-bar" style="animation-delay:0.4s;"></span>
-        <span class="eq-bar" style="animation-delay:0.1s;"></span>
-        <span class="eq-bar" style="animation-delay:0.5s;"></span>
-        <span class="eq-bar" style="animation-delay:0.3s;"></span>
-        <span class="eq-bar" style="animation-delay:0.15s;"></span>
-        <span class="eq-bar" style="animation-delay:0.45s;"></span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
 st.markdown(f"#### {ui['workflow']}")
 
 step = st.session_state.agent_step
@@ -980,8 +1007,6 @@ with c4:
     st.markdown(f'<div class="step-box {cls}">📄 <b>Step 4</b><br><small>{html.escape(str(ui.get("s4", DEFAULT_UI["s4"])))}</small></div>', unsafe_allow_html=True)
 
 st.write("")
-
-tab1, tab2, tab3 = st.tabs([ui["t1"], ui["t2"], ui["t3"]])
 
 with tab1:
     st.markdown(f"""
