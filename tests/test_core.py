@@ -54,6 +54,28 @@ class SafetyGuardTests(unittest.TestCase):
             _validate_simulator_challenge(data)
 
 
+
+    def test_simulator_rejects_duplicate_options(self):
+        data = {
+            "scenario": "A vehicle has an intermittent starting issue.",
+            "options": ["Weak battery", "Weak battery", "Low washer fluid", "Broken mirror"],
+            "correct_index": 0,
+            "mechanic_explanation": "A qualified instructor should verify the cause."
+        }
+        with self.assertRaises(ValueError):
+            _validate_simulator_challenge(data)
+
+    def test_simulator_rejects_boolean_answer_index(self):
+        data = {
+            "scenario": "A vehicle has an intermittent starting issue.",
+            "options": ["A", "B", "C", "D"],
+            "correct_index": True,
+            "mechanic_explanation": "A qualified instructor should verify the cause."
+        }
+        with self.assertRaises(ValueError):
+            _validate_simulator_challenge(data)
+
+
 class EcoCalculatorTests(unittest.TestCase):
     def test_unverified_estimates_are_not_invented(self):
         result = calculate_impact("HIGH", "petrol")
