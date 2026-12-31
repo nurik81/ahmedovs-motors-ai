@@ -105,7 +105,7 @@ UI_STRINGS = {
         "off_topic": "🚫 无关请求：我是专业的汽车诊断 AI 智能体。请描述您的车辆故障症状或上传仪表盘照片。",
         "workflow": "⚡ AI 智能体分析流程",
         "s1": "多模态输入", "s2": "安全防护过滤", "s3": "AI 与生态分析", "s4": "维修厂诊断报告",
-        "t1": "🔍 AI 智能诊断", "t2": "🎓 维修技师模拟器", "t3": "📄 官方诊断报告 (PDF)",
+        "t1": "🔍 AI 智能诊断", "t2": "🎓 维修技师模拟器", "t3": "📄 AI 辅助车辆信息报告 (PDF)",
         "audio_lbl": "🔊 上传发动机声音 (.mp3, .wav, .ogg)",
         "img_lbl": "📸 仪表盘故障灯或发动机照片",
         "sym_lbl": "描述故障症状或异响（支持任何语言）：",
@@ -122,7 +122,7 @@ UI_STRINGS = {
         "off_topic": "🚫 طلب خارج الموضوع: أنا وكيل ذكاء اصطناعي متخصص في تشخيص السيارات. يرجى وصف مشكلة في سيارتك.",
         "workflow": "⚡ سير العمل المستقل لوكيل الذكاء الاصطناعي",
         "s1": "إدخال متعدد الوسائط", "s2": "مرشح الأمان", "s3": "تحليل الذكاء والبيئة", "s4": "تقرير الورشة",
-        "t1": "🔍 تشخيص الذكاء الاصطناعي", "t2": "🎓 محاكي الميكانيكي", "t3": "📄 شهادة الورشة (PDF)",
+        "t1": "🔍 تشخيص الذكاء الاصطناعي", "t2": "🎓 محاكي الميكانيكي", "t3": "📄 تقرير معلومات المركبة (PDF)",
         "audio_lbl": "🔊 تحميل صوت المحرك (.mp3, .wav, .ogg)",
         "img_lbl": "📸 صورة ضوء التحذير أو المحرك",
         "sym_lbl": "صف الأعراض أو الأصوات (بأي لغة):",
@@ -156,7 +156,7 @@ UI_STRINGS = {
         "off_topic": "🚫 주제 벗어난 요청: 저는 자동차 진단 전문 AI 에이전트입니다. 차량의 증상이나 소음을 입력해 주세요.",
         "workflow": "⚡ 실시간 AI 에이전트 자율 워크플로우",
         "s1": "멀티모달 입력", "s2": "안전 가드레일", "s3": "AI 및 친환경 분석", "s4": "정비소 리포트",
-        "t1": "🔍 AI 차량 진단", "t2": "🎓 정비사 시뮬레이터", "t3": "📄 공식 진단서 (PDF)",
+        "t1": "🔍 AI 차량 진단", "t2": "🎓 정비사 시뮬레이터", "t3": "📄 AI 차량 정보 보고서 (PDF)",
         "audio_lbl": "🔊 엔진 소리 업로드 (.mp3, .wav, .ogg)",
         "img_lbl": "📸 계기판 경고등 또는 엔진 사진",
         "sym_lbl": "증상이나 소음을 설명하세요 (모든 언어 지원):",
@@ -173,7 +173,7 @@ DEFAULT_UI = {
     "hud_title": "AI-ASSISTED VEHICLE SYMPTOM ANALYSIS",
     "hud_sub": "● AUTONOMOUS DIAGNOSTIC AGENT ACTIVE • MULTIMODAL READY",
     "off_topic": "🚫 Off-Topic Request: I am a specialized Automotive Diagnostic AI Agent. Please describe a vehicle symptom, sound, or upload a dashboard photo.",
-    "workflow": "⚡ Live AI Agent Autonomous Workflow",
+    "workflow": "⚡ AI Agent Analysis Workflow",
     "s1": "Multimodal Input", "s2": "Safety Guardrail", "s3": "AI & Eco Analysis", "s4": "Workshop Report",
     "t1": "🔍 AI Diagnostics", "t2": "🎓 Mechanic Simulator (Training)", "t3": "📄 Workshop Report (PDF)",
     "audio_lbl": "🔊 Engine Sound Input (.mp3, .wav, .ogg)",
@@ -479,7 +479,7 @@ with st.sidebar:
     mileage = st.number_input(ui["mil_lbl"], min_value=0, max_value=1000000, value=50000, step=1000)
 
     st.divider()
-    st.markdown("🟢 **AI Engine Online** `(Gemini Multimodal)`")
+    st.markdown("🟢 **AI Engine** `(Gemini Multimodal)`")
     st.caption("Lead Engineer: Nurmuhammadjon Ahmedov")
 
 st.markdown(f"""
