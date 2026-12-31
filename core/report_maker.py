@@ -127,7 +127,7 @@ class AhmedovReportPDF(FPDF):
         self.line(10, self.get_y(), 200, self.get_y())
         self.set_font(self.font_family_name, "I", 8)
         self.set_text_color(100, 116, 139)
-        self.cell(0, 10, "Generated autonomously by Ahmedov's Motors AI Agent | Fergana, Uzbekistan", align="C")
+        self.cell(0, 10, "Generated with Ahmedov's Motors AI | AI-assisted preliminary information", align="C")
 
 def generate_workshop_pdf(
     car_brand: str,
