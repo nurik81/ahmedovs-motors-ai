@@ -287,7 +287,7 @@ UI_EXTRA_DEFAULT = {
  "provider_label":"AI analysis provider","lead_engineer":"Lead Engineer",
  "diag_banner_title":"AI DIAGNOSTICS","diag_banner_desc":"Analyze vehicle symptoms using text, photos and sound.",
  "diag_heading":"1. Describe the vehicle issue","diag_caption":"Add vehicle details in the sidebar, then describe symptoms. A dashboard photo or engine recording is optional.",
- "upload_audio":ui["upload_audio"],"upload_image":ui["upload_image"],
+ "upload_audio":"Upload engine sound","upload_image":"Upload warning light or engine photo",
  "vehicle_required":"Please select or enter the vehicle make, exact model and production year before analysis.",
  "evidence_required":"Please enter symptoms, upload an engine sound, or attach a dashboard photo.",
  "analysis_spinner":"AI is reviewing the symptoms and uploaded evidence...",
@@ -300,6 +300,7 @@ UI_EXTRA_DEFAULT = {
  "pdf_caption":"Download a summary of the latest preliminary assessment. This is not an inspection certificate or confirmed repair quote.",
  "pdf_info":"The report is also available directly below the AI diagnosis.",
  "pdf_ready":"Your AI-assisted information report is ready.","pdf_missing":"Complete an AI analysis first to generate the information report.",
+ "sim_banner_title":"WORKSHOP MENTOR–APPRENTICE SIMULATOR","sim_banner_desc":"Interactive AI mentor exercises · build diagnostic reasoning and workshop knowledge",
  "sim_title":"Workshop mentor and apprentice academy",
  "sim_caption":"The AI mentor presents a workshop case, the student compares four possible causes, then receives feedback. This is training content, not a real vehicle diagnosis.",
  "sim_info":"MENTOR: presents a case → APPRENTICE: compares symptoms and chooses an answer → MENTOR: checks and explains the result.",
@@ -948,7 +949,7 @@ st.write("")
 tab1, tab2, tab3 = st.tabs([ui["t1"], ui["t2"], ui["t3"]])
 
 with tab1:
-    st.markdown("""
+    st.markdown(f"""
     <div class="module-banner diagnostic-banner">
         <span class="module-icon">🔍</span>
         <div><strong>{html.escape(str(ui['diag_banner_title']))}</strong><small>{html.escape(str(ui['diag_banner_desc']))}</small></div>
@@ -1146,7 +1147,7 @@ with tab2:
     st.markdown("""
     <div class="module-banner simulator-banner">
         <span class="module-icon">🎓</span>
-        <div><strong>USTOZ–SHOGIRD SIMULYATORI</strong><small>AI ustoz bilan interaktiv ustaxona mashqlari · bilimni sinash va fikrlashni rivojlantirish</small></div>
+        <div><strong>{html.escape(str(ui['sim_banner_title']))}</strong><small>{html.escape(str(ui['sim_banner_desc']))}</small></div>
     </div>
     """, unsafe_allow_html=True)
     st.subheader(f"🎓 {ui['sim_title']}")
