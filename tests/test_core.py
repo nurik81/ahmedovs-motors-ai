@@ -48,6 +48,8 @@ class SafetyGuardTests(unittest.TestCase):
         result = _validate_simulator_challenge(data)
         self.assertEqual(result["correct_index"], 0)
         self.assertEqual(len(result["options"]), 4)
+        self.assertTrue(result["learning_objective"])
+        self.assertTrue(result["mentor_hint"])
 
     def test_simulator_rejects_invalid_answer_index(self):
         data = {
