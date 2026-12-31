@@ -192,11 +192,26 @@ def _validate_simulator_challenge(data: dict) -> dict:
     }
 
 
-def generate_simulator_challenge(target_language: str) -> dict:
+def generate_simulator_challenge(
+    target_language: str,
+    topic: str = "Aralash diagnostika",
+    difficulty: str = "Boshlang‘ich"
+) -> dict:
     client = get_gemini_client()
 
+    allowed_topics = {
+        "Aralash diagnostika", "Dvigatel", "Elektr tizimi", "Tormoz tizimi",
+        "Transmissiya", "Osma va rul boshqaruvi", "Sovutish tizimi"
+    }
+    allowed_difficulties = {"Boshlang‘ich", "O‘rta", "Ilg‘or"}
+    if topic not in allowed_topics or difficulty not in allowed_difficulties:
+        raise ValueError("Unsupported simulator topic or difficulty.")
+
     prompt = f"""
-    Create a realistic automotive repair diagnostic challenge for a technical college student learning auto mechanics.
+    Create a realistic automotive learning challenge for a technical college student.
+    Topic: {topic}
+    Student level: {difficulty}
+    Match the technical vocabulary and reasoning complexity to the selected level.
     Respond 100% in {target_language}.
     Return ONLY a valid JSON object with keys:
     - "scenario": A realistic description of a car arriving at the workshop with specific symptoms (sound, smoke, behavior).
