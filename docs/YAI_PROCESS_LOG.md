@@ -87,3 +87,10 @@ Complete the official YAI reflection questions in your own words after the proje
 - **What we changed, and why:** Updated the automated-check evidence to commit `5786a4da4e0856c4cfb8ad28d59b706fc0491992`; workflow run `53023555506` completed successfully. This confirms the automated Python checks for that commit only.
 - **Help received:** ChatGPT assisted with repository verification and documentation. No live-model benchmark scores, family test, outside tester results or public-demo verification are claimed.
 - **Evidence:** https://github.com/nurik81/ahmedovs-motors-ai/actions/runs/53023555506; branch `v2.2-yai-agent-evidence`.
+
+### Entry 9 — 1 January 2027
+- **What we did:** Expanded the deterministic safety phrase coverage for additional Uzbek vehicle-safety descriptions and Russian prompt-injection attempts. Added regression tests for these cases.
+- **What the AI did, and what we decided:** ChatGPT reviewed the existing phrase-based guard and proposed additional narrowly scoped phrases. I chose phrase-specific checks so ordinary discussion of brakes or steering is not automatically treated as an emergency.
+- **What we changed, and why:** Updated `core/safety_guard.py` and `tests/test_core.py`. These are software-level regression tests, not real-world vehicle trials or proof that every language variation is detected.
+- **Help received:** ChatGPT assisted with code review and implementation. No external testers or live-model benchmark results are claimed.
+- **Evidence:** `core/safety_guard.py`, `tests/test_core.py`, branch `v2.2-yai-agent-evidence`; automated workflow for the latest commit is pending.
