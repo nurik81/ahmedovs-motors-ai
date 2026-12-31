@@ -46,9 +46,22 @@ def detect_browser_language() -> str:
         headers = st.context.headers
         accept_lang = headers.get("Accept-Language", "")
         if accept_lang:
-            primary_code = accept_lang.split(",")[0].split("-")[0].lower().strip()
-            if primary_code in lang_map:
-                return lang_map[primary_code]
+            candidates = []
+            for item in accept_lang.split(","):
+                parts = [part.strip() for part in item.split(";")]
+                code = parts[0].split("-")[0].lower().strip()
+                quality = 1.0
+                for part in parts[1:]:
+                    if part.startswith("q="):
+                        try:
+                            quality = float(part[2:])
+                        except ValueError:
+                            quality = 0.0
+                if code in lang_map and quality > 0:
+                    candidates.append((quality, lang_map[code]))
+            if candidates:
+                candidates.sort(key=lambda item: item[0], reverse=True)
+                return candidates[0][1]
     except Exception:
         pass
     return "🇬🇧 English"
@@ -263,6 +276,57 @@ DEFAULT_UI = {
     "veh_hdr": "🚘 VEHICLE PROFILE", "car_lbl": "Car Brand & Model", "car_ph": "e.g. Toyota Camry, BMW M5, Cobalt...",
     "yr_lbl": "Year", "eng_lbl": "Engine Type", "mil_lbl": "Mileage (km)"
 }
+
+# Additional labels used throughout the localized interface.
+UI_EXTRA_DEFAULT = {
+ "language_label":"Language","language_custom":"Write any language name:","translation_spinner":"Preparing the interface language...",
+ "vehicle_help":"Select the exact make, model and production year. All three are required for an analysis.",
+ "enter_make":"Enter vehicle make","model_label":"Model","enter_model":"Enter exact model",
+ "image_source":"Image source","license_label":"License","creator_label":"Creator",
+ "no_reference":"No model-labelled reference image found. The selected vehicle details will still be used for analysis.",
+ "provider_label":"AI analysis provider","lead_engineer":"Lead Engineer",
+ "diag_banner_title":"AI DIAGNOSTICS","diag_banner_desc":"Analyze vehicle symptoms using text, photos and sound.",
+ "diag_heading":"1. Describe the vehicle issue","diag_caption":"Add vehicle details in the sidebar, then describe symptoms. A dashboard photo or engine recording is optional.",
+ "upload_audio":"Upload engine sound","upload_image":"Upload warning light or engine photo",
+ "vehicle_required":"Please select or enter the vehicle make, exact model and production year before analysis.",
+ "evidence_required":"Please enter symptoms, upload an engine sound, or attach a dashboard photo.",
+ "analysis_spinner":"AI is reviewing the symptoms and uploaded evidence...",
+ "analysis_error":"AI analysis is temporarily unavailable. Please try again later. Your vehicle information has not been confirmed as a diagnosis.",
+ "diagnostic_result":"Diagnostic result","not_estimated":"Not estimated",
+ "cost_desc":"A qualified mechanic must confirm the fault before a repair quote can be given.",
+ "not_measured":"Not measured","co2_desc":"No live vehicle telemetry or verified fuel-consumption data is connected.",
+ "download_pdf":"Download AI diagnostic report (PDF)",
+ "pdf_tab_title":"AI-assisted workshop information report (PDF)",
+ "pdf_caption":"Download a summary of the latest preliminary assessment. This is not an inspection certificate or confirmed repair quote.",
+ "pdf_info":"The report is also available directly below the AI diagnosis.",
+ "pdf_ready":"Your AI-assisted information report is ready.","pdf_missing":"Complete an AI analysis first to generate the information report.",
+ "sim_title":"Workshop mentor and apprentice academy",
+ "sim_caption":"The AI mentor presents a workshop case, the student compares four possible causes, then receives feedback. This is training content, not a real vehicle diagnosis.",
+ "sim_info":"MENTOR: presents a case → APPRENTICE: compares symptoms and chooses an answer → MENTOR: checks and explains the result.",
+ "learning_path":"Step-by-step learning path","learning_path_expander":"Learning path and modules",
+ "learning_path_caption":"Mark a module after studying it and discussing it with an instructor.",
+ "module_done":"I have completed this module","progress":"Learning progress","next_module":"Next recommended module",
+ "all_modules_done":"All learning modules are marked complete. Reinforce your knowledge with simulator exercises.",
+ "correct_answers":"Correct answers","cases_completed":"Cases completed","learning_accuracy":"Learning accuracy",
+ "mentor_tip":"Mentor recommendation","no_mistakes":"No mistakes have been recorded yet. Continue comparing evidence in future exercises.",
+ "topic_label":"Workshop topic","level_label":"Apprentice level","new_task":"Ask the mentor for a new workshop exercise",
+ "generating_task":"The mentor is preparing a new learning scenario...","task_error":"The learning scenario could not be created. Please try again later.",
+ "history":"Apprentice practice history","history_caption":"Results are stored only during this browser session and may not be available after it ends.",
+ "correct_answer":"Correct answer","objective":"Learning objective","mentor_hint":"A hint from the mentor",
+ "task_title":"Mentor's workshop task","student_answer":"Apprentice's answer","choose_cause":"Choose the most likely cause:",
+ "check_answer":"Ask the mentor to check my answer","choose_first":"Choose one of the answers first.",
+ "correct_feedback":"Well done! Your answer is correct.","wrong_feedback":"Good attempt. Let's review the reasoning with the mentor.",
+ "teacher_explanation":"Mentor's explanation","safety_note":"Safety note: hazardous inspections or repairs must only be carried out under qualified supervision.",
+ "next_task":"Next exercise","final_exam":"Final knowledge assessment",
+ "final_exam_caption":"10 mixed questions. Your result is calculated after submission. This is a learning quiz, not an official qualification certificate.",
+ "start_exam":"Start final assessment","choose_answer":"Choose an answer:","check_answers":"Check answers",
+ "answer_all":"Please answer all 10 questions.","exam_pass":"You passed the assessment","exam_retry":"More practice is recommended",
+ "pass_threshold":"Pass threshold","topic_results":"Results by topic","exam_review":"Mentor feedback and answer review",
+ "session_only":"This result is stored only in the current browser session. It is not an official certificate or proof of practical competence.",
+ "restart_exam":"Restart assessment","active_language":"Active language",
+ "year_reference":"year appears in the image title","year_unverified":"year/trim not independently verified"
+}
+DEFAULT_UI.update(UI_EXTRA_DEFAULT)
 
 st.markdown("""
 <style>
@@ -640,13 +704,17 @@ with st.sidebar:
     """, unsafe_allow_html=True)
     
 
-    if target_language in UI_STRINGS:
-        ui = UI_STRINGS[target_language]
+    static_ui = UI_STRINGS.get(target_language, {})
+    if target_language in {"English", "🇬🇧 English"}:
+        ui = {**DEFAULT_UI, **static_ui}
     else:
-        if target_language not in st.session_state.ui_cache:
-            with st.spinner(f"Translating UI to {target_language}..."):
-                st.session_state.ui_cache[target_language] = translate_ui_strings(DEFAULT_UI, target_language)
-        ui = st.session_state.ui_cache[target_language]
+        cache_key = f"complete::{target_language}"
+        if cache_key not in st.session_state.ui_cache:
+            missing_strings = {key: value for key, value in DEFAULT_UI.items() if key not in static_ui}
+            with st.spinner(DEFAULT_UI["translation_spinner"]):
+                translated_missing = translate_ui_strings(missing_strings, target_language)
+            st.session_state.ui_cache[cache_key] = {**missing_strings, **translated_missing}
+        ui = {**DEFAULT_UI, **st.session_state.ui_cache[cache_key], **static_ui}
 
     st.divider()
     st.markdown(f"**{ui['veh_hdr']}**")
