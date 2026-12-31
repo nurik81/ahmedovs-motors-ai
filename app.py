@@ -12,7 +12,7 @@ from core.agent_brain import (
 )
 from core.eco_calculator import calculate_impact
 from core.report_maker import generate_workshop_pdf
-from core.learning_path import CURRICULUM, get_learning_progress
+from core.learning_path import CURRICULUM, get_learning_progress, get_simulator_recommendation
 from core.assessment import FINAL_EXAM, grade_final_exam
 
 load_dotenv()
@@ -973,6 +973,14 @@ with tab2:
     attempts_col.metric("Cases completed", st.session_state.sim_attempted)
     accuracy = (100 * st.session_state.sim_score / st.session_state.sim_attempted) if st.session_state.sim_attempted else 0
     rate_col.metric("Learning accuracy", f"{accuracy:.0f}%")
+    study_tip = get_simulator_recommendation(st.session_state.sim_history)
+    if study_tip:
+        st.info(
+            f"👨‍🏫 Ustoz tavsiyasi: **{study_tip['topic']}** mavzusida {study_tip['misses']} ta xato qayd etildi. "
+            f"Takrorlash uchun: **{study_tip['module']['title']}** bo‘limini ko‘rib chiqing."
+        )
+    elif st.session_state.sim_attempted:
+        st.success("Hozircha xatolar qayd etilmadi. Keyingi mashg‘ulotlarda ham dalillarni solishtirishni davom ettiring.")
 
     sim_topic = st.selectbox(
         "Mashg‘ulot mavzusi",
