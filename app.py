@@ -912,8 +912,13 @@ with tab1:
                             st.session_state.agent_step = 4
                             st.rerun()
 
-                        except Exception as e:
-                            st.error(f"Agent Error: {e}")
+                        except Exception:
+                            # Keep provider details and internal exception text out of the public UI.
+                            st.session_state.agent_step = 1
+                            st.error(
+                                "AI analysis is temporarily unavailable. Please try again later. "
+                                "Your vehicle information has not been confirmed as a diagnosis."
+                            )
 
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
