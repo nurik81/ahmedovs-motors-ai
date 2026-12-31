@@ -456,7 +456,7 @@ st.markdown("""
         box-shadow:0 10px 28px rgba(0,0,0,.22);
     }
     .site-brand { display:flex; align-items:center; gap:14px; min-width:0; }
-    .site-brand-mark { font-size:36px; filter:drop-shadow(0 0 12px rgba(0,180,255,.35)); }
+    .site-brand-mark { display:flex; align-items:center; filter:drop-shadow(0 0 12px rgba(0,180,255,.35)); }
     .site-brand strong { display:block; color:#f5f8fc; font-size:20px; font-weight:900; letter-spacing:.4px; }
     .site-brand strong span { color:#27bfff; }
     .site-brand small { display:block; color:#9fb1c5; font-size:12px; margin-top:3px; }
@@ -656,29 +656,6 @@ if "ui_cache" not in st.session_state:
     st.session_state.ui_cache = {}
 
 with st.sidebar:
-    st.markdown("""
-    <div class="brand-box">
-        <svg width="210" height="72" viewBox="0 0 260 88" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#2B3544"/>
-                    <stop offset="50%" stop-color="#141923"/>
-                    <stop offset="100%" stop-color="#0B0E14"/>
-                </linearGradient>
-                <linearGradient id="neonCyan" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#00D4FF"/>
-                    <stop offset="100%" stop-color="#00E676"/>
-                </linearGradient>
-            </defs>
-            <polygon points="130,4 245,20 225,68 130,84 35,68 15,20" fill="url(#shieldGrad)" stroke="url(#neonCyan)" stroke-width="2.5"/>
-            <path d="M 65 34 Q 130 14 195 34" fill="none" stroke="#00D4FF" stroke-width="2.5" stroke-linecap="round"/>
-            <text x="130" y="52" font-family="Arial, sans-serif" font-size="16" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">AHMEDOV'S MOTORS</text>
-            <text x="130" y="68" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#00D4FF" text-anchor="middle" letter-spacing="2.5">AI DIAGNOSTICS</text>
-        </svg>
-        <div class="astra-badge">AI-ASSISTED VEHICLE INFORMATION</div>
-    </div>
-    """, unsafe_allow_html=True)
-
     detected_lang = detect_browser_language()
     language_labels = {
         "O'zbekcha (Uzbek)": "🇺🇿 O'zbekcha (Uzbek)",
@@ -932,7 +909,15 @@ st.markdown(f"""
 st.markdown("""
 <header class="site-header">
   <div class="site-brand">
-    <div class="site-brand-mark">🚘</div>
+    <div class="site-brand-mark">
+      <svg width="82" height="48" viewBox="0 0 164 96" role="img" aria-label="Ahmedov Motors AI logo">
+        <defs><linearGradient id="carGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+        <path d="M14 62 L25 42 Q29 35 39 33 L56 30 L73 13 Q78 8 88 8 L117 8 Q125 8 131 16 L145 37 Q151 39 153 47 L157 62 L153 74 L137 74 Q135 58 120 58 Q105 58 103 74 L61 74 Q59 58 44 58 Q29 58 27 74 L15 74 Z" fill="none" stroke="url(#carGlow)" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M62 29 L77 15 L113 15 L126 34 Z" fill="rgba(34,211,238,.18)" stroke="#38bdf8" stroke-width="3"/>
+        <circle cx="44" cy="74" r="10" fill="#0b1220" stroke="#38bdf8" stroke-width="5"/><circle cx="120" cy="74" r="10" fill="#0b1220" stroke="#38bdf8" stroke-width="5"/>
+        <path d="M133 12 L142 5 L151 12 L147 22 L137 22 Z" fill="#22d3ee" opacity=".95"/>
+      </svg>
+    </div>
     <div><strong>AHMEDOV’S MOTORS <span>AI</span></strong><small>AI-assisted vehicle health & workshop learning</small></div>
   </div>
   <div class="site-header-meta"><span class="header-status">● AI WORKSHOP ASSISTANT</span><span class="header-language">🌐 """+html.escape(str(target_language))+"""</span></div>
