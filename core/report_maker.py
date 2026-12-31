@@ -18,7 +18,7 @@ PDF_HEADERS = {
         "s2": "2. DIAGNOSEZUSAMMENFASSUNG & SICHERHEIT",
         "s3": "3. TECHNISCHE ERKLÄRUNG",
         "s4": "4. EMPFOHLENE WERKSTATTSCHRITTE",
-        "s5": "5. FINANZIELLE & ÖKOLOGISCHE AUSWIRKUNGEN",
+        "s5": "5. STATUS NICHT VERIFIZIERTER KOSTEN- & UMWELTDATEN",
         "brand": "Marke & Modell", "eng": "Motortyp", "odo": "Kilometerstand", "conf": "Bewertungsstatus",
         "risk": "Risikostufe", "fault": "Hauptfehler", "adv": "Sicherheitshinweis",
         "rep": "Reparatur", "co2": "CO2-Last", "fuel": "Mehrverbrauch"
@@ -45,6 +45,36 @@ DEFAULT_PDF_HEADERS = {
     "risk": "RISK LEVEL", "fault": "Primary Fault", "adv": "Safety Advice",
     "rep": "Est. Repair", "co2": "CO2 Load", "fuel": "Fuel Waste"
 }
+
+PDF_NOTES = {
+    "O'zbekcha (Uzbek)": (
+        "Ta'mirlash xarajatlari va ekologik ko'rsatkichlar mustaqil ravishda o'lchanmagan yoki tasdiqlanmagan. "
+        "Ishonchli hisob-kitob uchun avtomobilning haqiqiy yoqilg'i turi, sarfi, mahalliy narxlar "
+        "va tasdiqlangan nosozlik ma'lumotlari kerak. Shu sababli ushbu hisobotda taxminiy tejamkorlik "
+        "yoki ta'mirlash narxi keltirilmaydi."
+    ),
+    "Deutsch (German)": (
+        "Reparaturkosten und Umweltwerte wurden nicht unabhängig gemessen oder bestätigt. "
+        "Eine verlässliche Schätzung erfordert die tatsächliche Kraftstoffart und den Verbrauch, "
+        "örtliche Preise sowie bestätigte Fehlerdaten. Daher enthält dieser Bericht keine spekulativen "
+        "Einsparungen oder Reparaturkosten."
+    ),
+    "Русский (Russian)": (
+        "Стоимость ремонта и экологические показатели не были независимо измерены или подтверждены. "
+        "Для достоверной оценки нужны фактический тип топлива и расход, местные цены и подтверждённые "
+        "данные о неисправности. Поэтому в отчёте не приводятся предположительные суммы экономии "
+        "или стоимости ремонта."
+    )
+}
+
+def get_pdf_note(target_language: str) -> str:
+    """Return a clear, language-appropriate note about unverified cost and environmental data."""
+    language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
+    return PDF_NOTES.get(target_language, PDF_NOTES.get(language_key,
+        "Environmental and cost figures are not independently measured or verified. "
+        "A reliable estimate requires the vehicle's actual fuel type, consumption, local prices, "
+        "and confirmed fault data. This report therefore does not present speculative savings or repair costs."
+    ))
 
 def _find_unicode_font() -> str | None:
     """Windows va Linux (Streamlit Cloud) tizimlaridagi Unicode TTF shriftni topadi."""
@@ -242,11 +272,6 @@ def generate_workshop_pdf(
     pdf.set_x(10)
     pdf.set_font(fn, "", 9)
     pdf.set_text_color(71, 85, 105)
-    pdf.multi_cell(190, 6, _clean_text(
-        "Environmental and cost figures are not independently measured or verified. "
-        "A reliable estimate requires the vehicle's actual fuel type, consumption, local prices, "
-        "and confirmed fault data. This report therefore does not present speculative savings or repair costs.",
-        u
-    ))
+    pdf.multi_cell(190, 6, _clean_text(get_pdf_note(target_language), u))
 
     return bytes(pdf.output())
