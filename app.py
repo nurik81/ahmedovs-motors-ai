@@ -11,6 +11,7 @@ from core.agent_brain import (
 )
 from core.eco_calculator import calculate_impact
 from core.report_maker import generate_workshop_pdf
+from core.learning_path import CURRICULUM, get_learning_progress
 
 load_dotenv()
 
