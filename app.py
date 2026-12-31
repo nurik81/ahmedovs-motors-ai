@@ -901,6 +901,25 @@ with tab2:
     st.caption("An interactive learning mode: the AI mentor presents a workshop case, the student reasons through four possible causes, then receives feedback and a teaching explanation. It is training content, not a real vehicle diagnosis.")
     st.info("USTOZ: case beradi → SHOGIRD: alomatlarni tahlil qiladi va javob tanlaydi → USTOZ: natijani tekshiradi va tushuntiradi.")
 
+    st.markdown("#### 🗺️ Bosqichma-bosqich o‘quv dasturi")
+    completed_modules = []
+    with st.expander("O‘quv yo‘l xaritasi va bo‘limlar", expanded=False):
+        st.caption("Har bir bo‘limni o‘rganib, ustoz bilan muhokama qilganingizdan keyin belgilashingiz mumkin.")
+        for module in CURRICULUM:
+            st.markdown(f"**{module['title']}** · {module['level']}")
+            st.write(module["objective"])
+            for topic_line in module["topics"]:
+                st.markdown(f"- {topic_line}")
+            if st.checkbox("Bo‘limni o‘rgandim", key=f"curriculum_done_{module['id']}"):
+                completed_modules.append(module["id"])
+        learning_progress = get_learning_progress(completed_modules)
+        st.progress(learning_progress["percent"] / 100)
+        st.caption(f"Dastur bajarilishi: {learning_progress['completed']} / {learning_progress['total']} bo‘lim · {learning_progress['percent']}%")
+        if learning_progress["next_module"]:
+            st.info(f"Keyingi tavsiya etilgan bo‘lim: {learning_progress['next_module']['title']}")
+        else:
+            st.success("Barcha o‘quv bo‘limlari belgilandi. Endi simulyator mashqlarida bilimni mustahkamlang.")
+
     st.session_state.setdefault("sim_data", None)
     st.session_state.setdefault("sim_round", 0)
     st.session_state.setdefault("sim_score", 0)
