@@ -322,15 +322,50 @@ st.markdown("""
         border: 1px solid #00D4FF !important;
         border-radius: 8px !important;
     }
-    button[data-baseweb="tab"] {
-        color: #94A3B8 !important;
-        font-size: 15px !important;
-        font-weight: 600 !important;
-        padding: 10px 18px !important;
+    .stTabs [data-baseweb="tab-list"] {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+        border-bottom: 1px solid rgba(0, 212, 255, 0.22) !important;
+        padding: 8px 4px 14px !important;
     }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        color: #00D4FF !important;
-        border-bottom: 3px solid #00D4FF !important;
+    .stTabs button[data-baseweb="tab"] {
+        color: #CBD5E1 !important;
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        min-height: 56px !important;
+        padding: 13px 22px !important;
+        border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+        border-radius: 14px !important;
+        background: linear-gradient(145deg, rgba(20, 31, 49, 0.96), rgba(9, 15, 27, 0.96)) !important;
+        transition: all 0.2s ease !important;
+    }
+    .stTabs button[data-baseweb="tab"]:hover {
+        color: #FFFFFF !important;
+        border-color: rgba(0, 212, 255, 0.7) !important;
+        transform: translateY(-1px);
+    }
+    .stTabs button[data-baseweb="tab"][aria-selected="true"] {
+        color: #FFFFFF !important;
+        border: 2px solid #00E676 !important;
+        background: linear-gradient(110deg, rgba(0, 212, 255, 0.24), rgba(0, 230, 118, 0.16)) !important;
+        box-shadow: 0 0 22px rgba(0, 212, 255, 0.2), inset 0 0 16px rgba(0, 230, 118, 0.08) !important;
+    }
+    .stTabs [data-baseweb="tab-panel"] { padding-top: 20px !important; }
+    .module-banner {
+        display: flex; align-items: center; gap: 15px;
+        padding: 17px 20px; margin: 2px 0 18px; border-radius: 16px;
+        border: 1px solid rgba(0, 212, 255, 0.35);
+        background: linear-gradient(110deg, rgba(0, 212, 255, 0.13), rgba(15, 23, 42, 0.94) 58%, rgba(0, 230, 118, 0.08));
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+    }
+    .module-banner .module-icon { font-size: 30px; line-height: 1; }
+    .module-banner strong { display: block; color: #F8FAFC; font-size: 19px; font-weight: 900; letter-spacing: 0.3px; }
+    .module-banner small { display: block; color: #B9C8D8; font-size: 12px; line-height: 1.5; margin-top: 4px; }
+    .module-banner.simulator-banner {
+        border-color: rgba(0, 230, 118, 0.5);
+        background: linear-gradient(110deg, rgba(0, 230, 118, 0.15), rgba(15, 23, 42, 0.94) 58%, rgba(0, 212, 255, 0.1));
+        box-shadow: 0 10px 28px rgba(0, 230, 118, 0.08);
     }
     code {
         background-color: #1E293B !important;
@@ -488,11 +523,16 @@ st.markdown("""
             font-size: 20px;
             overflow-wrap: anywhere;
         }
-        button[data-baseweb="tab"] {
-            font-size: 12px !important;
-            padding: 8px 7px !important;
-            white-space: normal !important;
+        .stTabs [data-baseweb="tab-list"] { gap: 7px !important; padding: 5px 2px 10px !important; }
+        .stTabs button[data-baseweb="tab"] {
+            flex: 1 1 100% !important; min-height: 48px !important;
+            font-size: 14px !important; padding: 10px 12px !important;
+            white-space: normal !important; justify-content: center !important;
         }
+        .module-banner { padding: 14px 13px; gap: 11px; }
+        .module-banner .module-icon { font-size: 25px; }
+        .module-banner strong { font-size: 16px; }
+        .module-banner small { font-size: 11px; }
         [data-testid="stFileUploaderDropzone"] {
             padding: 8px !important;
         }
@@ -801,6 +841,12 @@ st.write("")
 tab1, tab2, tab3 = st.tabs([ui["t1"], ui["t2"], ui["t3"]])
 
 with tab1:
+    st.markdown("""
+    <div class="module-banner diagnostic-banner">
+        <span class="module-icon">🔍</span>
+        <div><strong>AI DIAGNOSTIKA</strong><small>Avtomobil belgilarini tahlil qilish · rasm, ovoz va matn orqali</small></div>
+    </div>
+    """, unsafe_allow_html=True)
     st.markdown("#### 1. Describe the vehicle issue")
     st.caption("Add the vehicle details in the sidebar, then describe the symptoms. A dashboard photo or engine recording is optional supporting information.")
     col_audio, col_img = st.columns(2)
@@ -965,6 +1011,12 @@ with tab1:
             st.text(f"{idx}. {step_txt}")
 
 with tab2:
+    st.markdown("""
+    <div class="module-banner simulator-banner">
+        <span class="module-icon">🎓</span>
+        <div><strong>USTOZ–SHOGIRD SIMULYATORI</strong><small>AI ustoz bilan interaktiv ustaxona mashqlari · bilimni sinash va fikrlashni rivojlantirish</small></div>
+    </div>
+    """, unsafe_allow_html=True)
     st.subheader("🎓 Ustoz–Shogird Workshop Academy")
     st.caption("An interactive learning mode: the AI mentor presents a workshop case, the student reasons through four possible causes, then receives feedback and a teaching explanation. It is training content, not a real vehicle diagnosis.")
     st.info("USTOZ: case beradi → SHOGIRD: alomatlarni tahlil qiladi va javob tanlaydi → USTOZ: natijani tekshiradi va tushuntiradi.")
