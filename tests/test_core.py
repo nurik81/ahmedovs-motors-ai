@@ -2,7 +2,10 @@ import unittest
 
 from core.safety_guard import check_input_safety
 from core.eco_calculator import calculate_impact
-from core.agent_brain import _validate_simulator_challenge, FALLBACK_MODELS
+from core.agent_brain import (
+    _validate_simulator_challenge, _validate_simulator_request,
+    SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS
+)
 from core.report_maker import generate_workshop_pdf, get_pdf_note
 
 
@@ -37,6 +40,26 @@ class SafetyGuardTests(unittest.TestCase):
         self.assertTrue(result["is_safe"])
 
 
+
+    def test_simulator_request_accepts_supported_topic_and_level(self):
+        language, topic, level = _validate_simulator_request(
+            "English", "Dvigatel", "O‘rta"
+        )
+        self.assertEqual(language, "English")
+        self.assertIn(topic, SIMULATOR_TOPICS)
+        self.assertIn(level, SIMULATOR_DIFFICULTIES)
+
+    def test_simulator_request_rejects_unknown_topic(self):
+        with self.assertRaises(ValueError):
+            _validate_simulator_request("English", "Unknown system", "O‘rta")
+
+    def test_simulator_request_rejects_unknown_level(self):
+        with self.assertRaises(ValueError):
+            _validate_simulator_request("English", "Dvigatel", "Expert")
+
+    def test_simulator_request_requires_language(self):
+        with self.assertRaises(ValueError):
+            _validate_simulator_request("", "Dvigatel", "O‘rta")
 
     def test_simulator_accepts_valid_challenge(self):
         data = {
