@@ -25,6 +25,6 @@ jobs:
           pip install -r requirements.txt
           pip install pytest
       - name: Compile Python files
-        run: python -m compileall -q app.py core tests
+        run: python -m compileall -q app.py core tests tools
       - name: Run automated tests
         run: python -m pytest -q
