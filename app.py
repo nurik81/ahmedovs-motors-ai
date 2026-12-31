@@ -59,9 +59,9 @@ UI_STRINGS = {
         "feature_report_desc": "Ustaxona vaziyatlarini mashq qiling va dastlabki ma’lumot hisobotini yarating.",
         "hero_note": "Bu sertifikatlangan diagnostika qurilmasi emas. AI xulosasi xato bo‘lishi mumkin; nosozlikni malakali usta tasdiqlashi kerak.",
         "hud_title": "AI YORDAMIDA AVTOMOBIL BELGILARINI TAHLIL QILISH",
-        "hud_sub": "● AVTONOM DIAGNOSTIKA AGENTI FAOL • MULTIMODAL TAYYOR",
+        "hud_sub": "Tahlil foydalanuvchi ma’lumot yuborgandan keyin boshlanadi",
         "off_topic": "🚫 Mavzudan tashqari so'rov: Men faqat avtomobillar diagnostikasi va ta'mirlash bo'yicha AI agentman. Iltimos, avtomobilingizdagi muammo haqida yozing.",
-        "workflow": "⚡ Jonli AI Agent Avtonom Ish Jarayoni",
+        "workflow": "⚡ Tahlil bosqichlari",
         "s1": "Multimodal Kiritish", "s2": "Xavfsizlik Filtri", "s3": "AI & Eko Tahlil", "s4": "Ustaxona Hisoboti",
         "t1": "🔍 AI Diagnostika", "t2": "🎓 Usta-Shogird Simulyatori", "t3": "📄 Ustaxona Hisoboti (PDF)",
         "audio_lbl": "🔊 Dvigatel ovozini yuklang (.mp3, .wav, .ogg)",
@@ -85,9 +85,9 @@ UI_STRINGS = {
         "feature_report_desc": "Werkstattfälle üben und einen vorläufigen Informationsbericht erstellen.",
         "hero_note": "Kein zertifiziertes Diagnosegerät. KI-Ergebnisse können falsch sein; Fehler müssen von Fachpersonal bestätigt werden.",
         "hud_title": "KI-GESTÜTZTE FAHRZEUGSYMPTOMANALYSE",
-        "hud_sub": "● AUTONOMER DIAGNOSE-AGENT AKTIV • MULTIMODAL BEREIT",
+        "hud_sub": "Die Analyse beginnt nach der Eingabe Ihrer Fahrzeugdaten",
         "off_topic": "🚫 Themenfremde Anfrage: Ich bin ein spezialisierter KI-Agent für Fahrzeugdiagnose. Bitte beschreiben Sie ein Fahrzeugproblem.",
-        "workflow": "⚡ KI-gestützter Analyseablauf",
+        "workflow": "⚡ Analyseschritte",
         "s1": "Multimodale Eingabe", "s2": "Sicherheitsfilter", "s3": "KI & Öko-Analyse", "s4": "Werkstattbericht",
         "t1": "🔍 KI-Diagnose", "t2": "🎓 Mechaniker-Simulator", "t3": "📄 Werkstattbericht (PDF)",
         "audio_lbl": "🔊 Motorgeräusch hochladen (.mp3, .wav, .ogg)",
@@ -111,9 +111,9 @@ UI_STRINGS = {
         "feature_report_desc": "Тренируйтесь на ситуациях из мастерской и создавайте предварительный отчёт.",
         "hero_note": "Это не сертифицированный диагностический прибор. Выводы ИИ могут быть ошибочными; неисправность должен подтвердить специалист.",
         "hud_title": "ИИ-АНАЛИЗ СИМПТОМОВ АВТОМОБИЛЯ",
-        "hud_sub": "● АВТОНОМНЫЙ ИИ-АГЕНТ АКТИВЕН • МУЛЬТИМОДАЛЬНЫЙ РЕЖИМ",
+        "hud_sub": "Анализ начинается после отправки данных автомобиля",
         "off_topic": "🚫 Запрос не по теме: Я специализированный ИИ-агент по диагностике автомобилей. Пожалуйста, опишите неисправность авто.",
-        "workflow": "⚡ Автономный рабочий процесс ИИ-агента",
+        "workflow": "⚡ Этапы анализа",
         "s1": "Мультимодальный ввод", "s2": "Фильтр безопасности", "s3": "ИИ и Эко-анализ", "s4": "Отчет для СТО",
         "t1": "🔍 ИИ-Диагностика", "t2": "🎓 Симулятор механика", "t3": "📄 Отчет для СТО (PDF)",
         "audio_lbl": "🔊 Загрузите звук двигателя (.mp3, .wav, .ogg)",
@@ -137,9 +137,9 @@ UI_STRINGS = {
         "feature_report_desc": "练习维修案例并生成初步信息报告。",
         "hero_note": "本工具并非经过认证的诊断设备。AI 结果可能不准确，故障必须由专业技师确认。",
         "hud_title": "AI车辆症状分析",
-        "hud_sub": "● 自主诊断 AI 智能体已激活 • 支持多模态分析",
+        "hud_sub": "提交车辆信息后开始分析",
         "off_topic": "🚫 无关请求：我是专业的汽车诊断 AI 智能体。请描述您的车辆故障症状或上传仪表盘照片。",
-        "workflow": "⚡ AI 智能体分析流程",
+        "workflow": "⚡ 分析步骤",
         "s1": "多模态输入", "s2": "安全防护过滤", "s3": "AI 与生态分析", "s4": "维修厂诊断报告",
         "t1": "🔍 AI 智能诊断", "t2": "🎓 维修技师模拟器", "t3": "📄 AI 辅助车辆信息报告 (PDF)",
         "audio_lbl": "🔊 上传发动机声音 (.mp3, .wav, .ogg)",
@@ -163,9 +163,9 @@ UI_STRINGS = {
         "feature_report_desc": "تدرّب على حالات الورشة وأنشئ تقرير معلومات أولياً.",
         "hero_note": "هذه ليست أداة تشخيص معتمدة. قد تكون نتائج الذكاء الاصطناعي غير دقيقة؛ ويجب أن يؤكد المختص الأعطال.",
         "hud_title": "تحليل أعراض المركبة بمساعدة الذكاء الاصطناعي",
-        "hud_sub": "● وكيل التشخيص المستقل نشط • جاهز للوسائط المتعددة",
+        "hud_sub": "يبدأ التحليل بعد إرسال بيانات السيارة",
         "off_topic": "🚫 طلب خارج الموضوع: أنا وكيل ذكاء اصطناعي متخصص في تشخيص السيارات. يرجى وصف مشكلة في سيارتك.",
-        "workflow": "⚡ سير العمل المستقل لوكيل الذكاء الاصطناعي",
+        "workflow": "⚡ مراحل التحليل",
         "s1": "إدخال متعدد الوسائط", "s2": "مرشح الأمان", "s3": "تحليل الذكاء والبيئة", "s4": "تقرير الورشة",
         "t1": "🔍 تشخيص الذكاء الاصطناعي", "t2": "🎓 محاكي الميكانيكي", "t3": "📄 تقرير معلومات المركبة (PDF)",
         "audio_lbl": "🔊 تحميل صوت المحرك (.mp3, .wav, .ogg)",
@@ -189,9 +189,9 @@ UI_STRINGS = {
         "feature_report_desc": "Servis senaryolarıyla pratik yapın ve ön bilgi raporu oluşturun.",
         "hero_note": "Bu, sertifikalı bir arıza tespit cihazı değildir. Yapay zekâ sonuçları hatalı olabilir; arızayı uzman doğrulamalıdır.",
         "hud_title": "ARAÇ BELİRTİLERİNİN YAPAY ZEKA İLE ANALİZİ",
-        "hud_sub": "● OTONOM ARIZA TEŞHİS AJANI AKTİF • ÇOK MODLU HAZIR",
+        "hud_sub": "Araç bilgilerinizi gönderdikten sonra analiz başlar",
         "off_topic": "🚫 Konu Dışı İstek: Ben yalnızca araç arıza teşhisi ve onarımı konusunda uzmanlaşmış bir Yapay Zeka Ajanıyım. Lütfen aracınızdaki sorunu yazın.",
-        "workflow": "⚡ Yapay Zeka Destekli Analiz Süreci",
+        "workflow": "⚡ Analiz aşamaları",
         "s1": "Çok Modlu Giriş", "s2": "Güvenlik Filtresi", "s3": "YZ ve Eko Analiz", "s4": "Servis Raporu",
         "t1": "🔍 YZ Arıza Teşhisi", "t2": "🎓 Usta-Çırak Simülatörü", "t3": "📄 Servis Raporu (PDF)",
         "audio_lbl": "🔊 Motor sesini yükleyin (.mp3, .wav, .ogg)",
@@ -215,9 +215,9 @@ UI_STRINGS = {
         "feature_report_desc": "정비 사례를 연습하고 예비 정보 보고서를 만드세요.",
         "hero_note": "인증된 진단 장비가 아닙니다. AI 결과는 틀릴 수 있으며, 결함은 전문 정비사가 확인해야 합니다.",
         "hud_title": "AI 기반 차량 증상 분석",
-        "hud_sub": "● 자율 진단 AI 에이전트 활성화 • 멀티모달 지원",
+        "hud_sub": "차량 정보를 제출하면 분석이 시작됩니다",
         "off_topic": "🚫 주제 벗어난 요청: 저는 자동차 진단 전문 AI 에이전트입니다. 차량의 증상이나 소음을 입력해 주세요.",
-        "workflow": "⚡ 실시간 AI 에이전트 자율 워크플로우",
+        "workflow": "⚡ 분석 단계",
         "s1": "멀티모달 입력", "s2": "안전 가드레일", "s3": "AI 및 친환경 분석", "s4": "정비소 리포트",
         "t1": "🔍 AI 차량 진단", "t2": "🎓 정비사 시뮬레이터", "t3": "📄 AI 차량 정보 보고서 (PDF)",
         "audio_lbl": "🔊 엔진 소리 업로드 (.mp3, .wav, .ogg)",
@@ -245,7 +245,7 @@ DEFAULT_UI = {
     "hud_title": "AI-ASSISTED VEHICLE SYMPTOM ANALYSIS",
     "hud_sub": "● AUTONOMOUS DIAGNOSTIC AGENT ACTIVE • MULTIMODAL READY",
     "off_topic": "🚫 Off-Topic Request: I am a specialized Automotive Diagnostic AI Agent. Please describe a vehicle symptom, sound, or upload a dashboard photo.",
-    "workflow": "⚡ AI Agent Analysis Workflow",
+    "workflow": "⚡ Analysis stages",
     "s1": "Multimodal Input", "s2": "Safety Guardrail", "s3": "AI & Eco Analysis", "s4": "Workshop Report",
     "t1": "🔍 AI Diagnostics", "t2": "🎓 Mechanic Simulator (Training)", "t3": "📄 Workshop Report (PDF)",
     "audio_lbl": "🔊 Engine Sound Input (.mp3, .wav, .ogg)",
@@ -608,7 +608,7 @@ with st.sidebar:
     mileage = st.number_input(ui["mil_lbl"], min_value=0, max_value=1000000, value=50000, step=1000)
 
     st.divider()
-    st.markdown("🟢 **AI Engine** `(Gemini Multimodal)`")
+    st.markdown("🧠 **AI analysis provider** · Gemini multimodal (used when configured)")
     st.caption("Lead Engineer: Nurmuhammadjon Ahmedov")
 
 st.markdown(f"""
@@ -692,6 +692,8 @@ st.write("")
 tab1, tab2, tab3 = st.tabs([ui["t1"], ui["t2"], ui["t3"]])
 
 with tab1:
+    st.markdown("#### 1. Describe the vehicle issue")
+    st.caption("Add the vehicle details in the sidebar, then describe the symptoms. A dashboard photo or engine recording is optional supporting information.")
     col_audio, col_img = st.columns(2)
     with col_audio:
         st.markdown(f"**{ui['audio_lbl']}**")
@@ -833,8 +835,9 @@ with tab1:
             st.text(f"{idx}. {step_txt}")
 
 with tab2:
-    st.subheader("🎓 Master-Apprentice Diagnostic Simulator")
-    st.caption("Train vocational students & junior mechanics with real-world workshop fault scenarios.")
+    st.subheader("🎓 Workshop learning simulator")
+    st.caption("Practice diagnostic reasoning with an AI-generated training case. This is an educational exercise, not a real vehicle diagnosis.")
+    st.info("How it works: generate a case → read the symptoms → choose the most likely cause → check the explanation.")
 
     if st.button("🎲 Generate New Workshop Fault Case"):
         st.session_state.sim_data = None
@@ -846,9 +849,10 @@ with tab2:
 
     if st.session_state.sim_data:
         sim = st.session_state.sim_data
-        st.markdown("**Workshop Case:**")
+        st.markdown("**Workshop case**")
         st.text(sim.get("scenario", ""))
-        choice = st.radio("Select the root cause:", sim.get("options", []))
+        st.markdown("**Choose the most likely cause**")
+        choice = st.radio("Select one answer:", sim.get("options", []), label_visibility="collapsed")
         if st.button("✅ Check My Diagnosis"):
             correct_opt = sim["options"][sim["correct_index"]]
             if choice == correct_opt:
@@ -856,11 +860,13 @@ with tab2:
             else:
                 st.error("❌ Not quite. Correct answer:")
                 st.text(correct_opt)
+            st.markdown("**Why this answer?**")
             st.text(sim.get("mechanic_explanation", ""))
 
 with tab3:
     st.subheader("📄 AI-Assisted Workshop Information Report (PDF)")
-    st.caption("Diagnostic text follows the selected language. PDF section headings are available in Uzbek, German and Russian; other languages use English headings.")
+    st.caption("Create a downloadable summary of the latest preliminary assessment. The report records the vehicle details and AI-assisted explanation; it is not an inspection certificate or a confirmed repair quote.")
+    st.info("A report becomes available after you complete an analysis in the AI Diagnostics tab. Check the vehicle details before downloading.")
     if st.session_state.last_diagnosis and st.session_state.last_eco:
         diag = st.session_state.last_diagnosis
         eco = st.session_state.last_eco
