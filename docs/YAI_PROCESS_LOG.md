@@ -94,3 +94,11 @@ Complete the official YAI reflection questions in your own words after the proje
 - **What we changed, and why:** Updated `core/safety_guard.py` and `tests/test_core.py`. These are software-level regression tests, not real-world vehicle trials or proof that every language variation is detected.
 - **Help received:** ChatGPT assisted with code review and implementation. No external testers or live-model benchmark results are claimed.
 - **Evidence:** `core/safety_guard.py`, `tests/test_core.py`, branch `v2.2-yai-agent-evidence`; automated workflow for the latest commit is pending.
+
+
+### Entry 10 — 1 January 2027
+- **What we did:** Added an outside-tester guide with a consent-aware record sheet, privacy limits, fictional-scenario guidance and instructions for preserving exact prompts and responses. Refreshed the project introduction and process log to point to the latest verified automated-check run.
+- **What the AI did, and what we decided:** ChatGPT helped draft the tester protocol and update the evidence references. I decided that testers should create their own prompts before seeing examples and that no personal vehicle or identity details should be collected.
+- **What we changed, and why:** Added `docs/YAI_OUTSIDE_TESTER_GUIDE.md`; updated `docs/YAI_PROJECT_INTRO.md` and the CI evidence line in this log. This prepares the test session but does not mean any outside testing has happened.
+- **Help received:** ChatGPT assisted with drafting and repository edits. No outside tester results are claimed.
+- **Evidence:** `docs/YAI_OUTSIDE_TESTER_GUIDE.md`, `docs/YAI_PROJECT_INTRO.md`, branch `v2.2-yai-agent-evidence`.
