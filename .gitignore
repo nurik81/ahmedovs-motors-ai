@@ -1,0 +1,11 @@
+# Maxfiy kalitlar va muhit o'zgaruvchilari (HECH QACHON GITHUB GA CHIQMASIN)
+.env
+.streamlit/secrets.toml
+
+# Python va tizim fayllari
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.DS_Store

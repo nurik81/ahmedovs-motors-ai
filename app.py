@@ -1,0 +1,731 @@
+import streamlit as st
+from dotenv import load_dotenv
+from core.safety_guard import check_input_safety
+from core.agent_brain import (
+    run_diagnostic_agent,
+    generate_simulator_challenge,
+    translate_ui_strings
+)
+from core.eco_calculator import calculate_impact
+from core.report_maker import generate_workshop_pdf
+
+load_dotenv()
+
+st.set_page_config(
+    page_title="Ahmedov's Motors AI | Diagnostics",
+    page_icon="🏎️",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+def detect_browser_language() -> str:
+    lang_map = {
+        "uz": "🇺🇿 O'zbekcha (Uzbek)",
+        "en": "🇬🇧 English",
+        "de": "🇩🇪 Deutsch (German)",
+        "ru": "🇷🇺 Русский (Russian)",
+        "tr": "🇹🇷 Türkçe (Turkish)",
+        "zh": "🇨🇳 中文 (Chinese)",
+        "ar": "🇸🇦 العربية (Arabic)",
+        "ko": "🇰🇷 한국어 (Korean)",
+        "ja": "🇯🇵 日本語 (Japanese)",
+        "es": "🇪🇸 Español (Spanish)",
+        "fr": "🇫🇷 Français (French)",
+        "it": "🇮🇹 Italiano (Italian)",
+        "pt": "🇵🇹 Português (Portuguese)",
+        "hi": "🇮🇳 हिन्दी (Hindi)",
+        "kk": "🇰🇿 Қазақша (Kazakh)"
+    }
+    try:
+        headers = st.context.headers
+        accept_lang = headers.get("Accept-Language", "")
+        if accept_lang:
+            primary_code = accept_lang.split(",")[0].split("-")[0].lower().strip()
+            if primary_code in lang_map:
+                return lang_map[primary_code]
+    except Exception:
+        pass
+    return "🇬🇧 English"
+UI_STRINGS = {
+    "🇺🇿 O'zbekcha (Uzbek)": {
+        "hud_title": "JONLI DVIGATEL TELEMETRIYASI VA AKUSTIK YADRO",
+        "hud_sub": "● AVTONOM DIAGNOSTIKA AGENTI FAOL • MULTIMODAL TAYYOR",
+        "off_topic": "🚫 Mavzudan tashqari so'rov: Men faqat avtomobillar diagnostikasi va ta'mirlash bo'yicha AI agentman. Iltimos, avtomobilingizdagi muammo haqida yozing.",
+        "workflow": "⚡ Jonli AI Agent Avtonom Ish Jarayoni",
+        "s1": "Multimodal Kiritish", "s2": "Xavfsizlik Filtri", "s3": "AI & Eko Tahlil", "s4": "Ustaxona Hisoboti",
+        "t1": "🔍 AI Diagnostika", "t2": "🎓 Usta-Shogird Simulyatori", "t3": "📄 Ustaxona Hisoboti (PDF)",
+        "audio_lbl": "🔊 Dvigatel ovozini yuklang (.mp3, .wav, .ogg)",
+        "img_lbl": "📸 Paneldagi ogohlantiruvchi belgi yoki dvigatel rasmi",
+        "sym_lbl": "Belgilarni yoki ovozni tasvirlang (ISTALGAN TILDA):",
+        "sym_ph": "Masalan: Gaz berganda kapot ostidan taqillagan ovoz chiqyapti, Check Engine yonib turibdi...",
+        "run_btn": "⚡ AI DIAGNOSTIKA VA AGENT TAHLILINI BOSHLASH",
+        "k_risk": "⚠️ Xavf Darajasi va Xavfsizlik", "k_cost": "💲 Taxminiy Ta'mirlash Narxi", "k_co2": "🌿 Ortiqcha CO₂ Zarari",
+        "steps_hdr": "📋 Tavsiya Etiladigan Amaliy Qadamlar:",
+        "veh_hdr": "🚘 AVTOMOBIL PROFILI", "car_lbl": "Marka va Model", "car_ph": "Masalan: Chevrolet Cobalt, BMW M5...",
+        "yr_lbl": "Ishlab chiqarilgan yili", "eng_lbl": "Dvigatel turi", "mil_lbl": "Bosib o'tgan masofasi (km)"
+    },
+    "🇩🇪 Deutsch (German)": {
+        "hud_title": "LIVE-MOTORTELEMETRIE & AKUSTIKKERN",
+        "hud_sub": "● AUTONOMER DIAGNOSE-AGENT AKTIV • MULTIMODAL BEREIT",
+        "off_topic": "🚫 Themenfremde Anfrage: Ich bin ein spezialisierter KI-Agent für Fahrzeugdiagnose. Bitte beschreiben Sie ein Fahrzeugproblem.",
+        "workflow": "⚡ Live KI-Agent Autonomer Arbeitsablauf",
+        "s1": "Multimodale Eingabe", "s2": "Sicherheitsfilter", "s3": "KI & Öko-Analyse", "s4": "Werkstattbericht",
+        "t1": "🔍 KI-Diagnose", "t2": "🎓 Mechaniker-Simulator", "t3": "📄 Werkstattbericht (PDF)",
+        "audio_lbl": "🔊 Motorgeräusch hochladen (.mp3, .wav, .ogg)",
+        "img_lbl": "📸 Warnleuchte im Armaturenbrett / Motorfoto",
+        "sym_lbl": "Symptome oder Geräusche beschreiben (in JEDER Sprache):",
+        "sym_ph": "z.B. Klickendes Geräusch beim Beschleunigen, Motorkontrollleuchte leuchtet...",
+        "run_btn": "⚡ KI-DIAGNOSE & AGENTEN-ANALYSE STARTEN",
+        "k_risk": "⚠️ Risikostufe & Sicherheit", "k_cost": "💲 Geschätzte Reparaturkosten", "k_co2": "🌿 Zusätzliche CO₂-Belastung",
+        "steps_hdr": "📋 Empfohlene Handlungsschritte:",
+        "veh_hdr": "🚘 FAHRZEUGPROFIL", "car_lbl": "Marke & Modell", "car_ph": "z.B. BMW M5, VW Golf, Mercedes...",
+        "yr_lbl": "Baujahr", "eng_lbl": "Motortyp", "mil_lbl": "Kilometerstand (km)"
+    },
+    "🇷🇺 Русский (Russian)": {
+        "hud_title": "ЖИВАЯ ТЕЛЕМЕТРИЯ ДВИГАТЕЛЯ И АКУСТИЧЕСКОЕ ЯДРО",
+        "hud_sub": "● АВТОНОМНЫЙ ИИ-АГЕНТ АКТИВЕН • МУЛЬТИМОДАЛЬНЫЙ РЕЖИМ",
+        "off_topic": "🚫 Запрос не по теме: Я специализированный ИИ-агент по диагностике автомобилей. Пожалуйста, опишите неисправность авто.",
+        "workflow": "⚡ Автономный рабочий процесс ИИ-агента",
+        "s1": "Мультимодальный ввод", "s2": "Фильтр безопасности", "s3": "ИИ и Эко-анализ", "s4": "Отчет для СТО",
+        "t1": "🔍 ИИ-Диагностика", "t2": "🎓 Симулятор механика", "t3": "📄 Отчет для СТО (PDF)",
+        "audio_lbl": "🔊 Загрузите звук двигателя (.mp3, .wav, .ogg)",
+        "img_lbl": "📸 Фото индикатора на панели или двигателя",
+        "sym_lbl": "Опишите симптомы или звуки (на ЛЮБОМ языке):",
+        "sym_ph": "Например: Стук под капотом при разгоне, горит индикатор Check Engine...",
+        "run_btn": "⚡ ЗАПУСТИТЬ ИИ-ДИАГНОСТИКУ И АНАЛИЗ",
+        "k_risk": "⚠️ Уровень риска и безопасность", "k_cost": "💲 Ориентировочная стоимость", "k_co2": "🌿 Избыточный выброс CO₂",
+        "steps_hdr": "📋 Рекомендуемые действия:",
+        "veh_hdr": "🚘 ПРОФИЛЬ АВТОМОБИЛЯ", "car_lbl": "Марка и модель", "car_ph": "Например: Chevrolet Cobalt, BMW M5...",
+        "yr_lbl": "Год выпуска", "eng_lbl": "Тип двигателя", "mil_lbl": "Пробег (км)"
+    },
+    "🇨🇳 中文 (Chinese)": {
+        "hud_title": "实时发动机遥测与声学核心",
+        "hud_sub": "● 自主诊断 AI 智能体已激活 • 支持多模态分析",
+        "off_topic": "🚫 无关请求：我是专业的汽车诊断 AI 智能体。请描述您的车辆故障症状或上传仪表盘照片。",
+        "workflow": "⚡ 实时 AI 智能体自主工作流",
+        "s1": "多模态输入", "s2": "安全防护过滤", "s3": "AI 与生态分析", "s4": "维修厂诊断报告",
+        "t1": "🔍 AI 智能诊断", "t2": "🎓 维修技师模拟器", "t3": "📄 官方诊断报告 (PDF)",
+        "audio_lbl": "🔊 上传发动机声音 (.mp3, .wav, .ogg)",
+        "img_lbl": "📸 仪表盘故障灯或发动机照片",
+        "sym_lbl": "描述故障症状或异响（支持任何语言）：",
+        "sym_ph": "例如：加速时引擎盖下有异响，发动机故障灯常亮...",
+        "run_btn": "⚡ 启动 AI 诊断与智能体推理",
+        "k_risk": "⚠️ 风险等级与安全提示", "k_cost": "💲 预估维修费用", "k_co2": "🌿 额外 CO₂ 排放影响",
+        "steps_hdr": "📋 建议维修操作步骤：",
+        "veh_hdr": "🚘 车辆档案", "car_lbl": "品牌与型号", "car_ph": "例如：丰田凯美瑞, 宝马 M5...",
+        "yr_lbl": "生产年份", "eng_lbl": "发动机类型", "mil_lbl": "行驶里程 (km)"
+    },
+    "🇸🇦 العربية (Arabic)": {
+        "hud_title": "القياس عن بعد المباشر للمحرك والنواة الصوتية",
+        "hud_sub": "● وكيل التشخيص المستقل نشط • جاهز للوسائط المتعددة",
+        "off_topic": "🚫 طلب خارج الموضوع: أنا وكيل ذكاء اصطناعي متخصص في تشخيص السيارات. يرجى وصف مشكلة في سيارتك.",
+        "workflow": "⚡ سير العمل المستقل لوكيل الذكاء الاصطناعي",
+        "s1": "إدخال متعدد الوسائط", "s2": "مرشح الأمان", "s3": "تحليل الذكاء والبيئة", "s4": "تقرير الورشة",
+        "t1": "🔍 تشخيص الذكاء الاصطناعي", "t2": "🎓 محاكي الميكانيكي", "t3": "📄 شهادة الورشة (PDF)",
+        "audio_lbl": "🔊 تحميل صوت المحرك (.mp3, .wav, .ogg)",
+        "img_lbl": "📸 صورة ضوء التحذير أو المحرك",
+        "sym_lbl": "صف الأعراض أو الأصوات (بأي لغة):",
+        "sym_ph": "مثال: صوت طقطقة تحت غطاء المحرك عند التسارع...",
+        "run_btn": "⚡ بدء التشخيص بالذكاء الاصطناعي",
+        "k_risk": "⚠️ مستوى الخطر والسلامة", "k_cost": "💲 تكلفة الإصلاح التقديرية", "k_co2": "🌿 انبعاثات CO₂ الإضافية",
+        "steps_hdr": "📋 خطوات العمل الموصى بها:",
+        "veh_hdr": "🚘 ملف المركبة", "car_lbl": "الماركة والموديل", "car_ph": "مثال: تويوتا كامري، بي إم دبليو...",
+        "yr_lbl": "سنة الصنع", "eng_lbl": "نوع المحرك", "mil_lbl": "المسافة المقطوعة (كم)"
+    },
+    "🇹🇷 Türkçe (Turkish)": {
+        "hud_title": "CANLI MOTOR TELEMETRİSİ VE AKUSTİK ÇEKİRDEK",
+        "hud_sub": "● OTONOM ARIZA TEŞHİS AJANI AKTİF • ÇOK MODLU HAZIR",
+        "off_topic": "🚫 Konu Dışı İstek: Ben yalnızca araç arıza teşhisi ve onarımı konusunda uzmanlaşmış bir Yapay Zeka Ajanıyım. Lütfen aracınızdaki sorunu yazın.",
+        "workflow": "⚡ Canlı Yapay Zeka Ajanı Otonom İş Akışı",
+        "s1": "Çok Modlu Giriş", "s2": "Güvenlik Filtresi", "s3": "YZ ve Eko Analiz", "s4": "Servis Raporu",
+        "t1": "🔍 YZ Arıza Teşhisi", "t2": "🎓 Usta-Çırak Simülatörü", "t3": "📄 Servis Raporu (PDF)",
+        "audio_lbl": "🔊 Motor sesini yükleyin (.mp3, .wav, .ogg)",
+        "img_lbl": "📸 Gösterge paneli uyarı ışığı / Motor fotoğrafı",
+        "sym_lbl": "Belirtileri veya sesleri açıklayın (HERHANGİ BİR DİLDE):",
+        "sym_ph": "Örn: Hızlanırken kaputun altından tıkırtı sesi geliyor...",
+        "run_btn": "⚡ YZ ARIZA TEŞHİSİNİ BAŞLAT",
+        "k_risk": "⚠️ Risk Seviyesi ve Güvenlik", "k_cost": "💲 Tahmini Onarım Maliyeti", "k_co2": "🌿 Ekstra CO₂ Etkisi",
+        "steps_hdr": "📋 Önerilen İşlem Adımları:",
+        "veh_hdr": "🚘 ARAÇ PROFİLİ", "car_lbl": "Marka ve Model", "car_ph": "Örn: BMW M5, Toyota Corolla...",
+        "yr_lbl": "Model Yılı", "eng_lbl": "Motor Tipi", "mil_lbl": "Kilometre (km)"
+    },
+    "🇰🇷 한국어 (Korean)": {
+        "hud_title": "실시간 엔진 텔레메트리 및 음향 코어",
+        "hud_sub": "● 자율 진단 AI 에이전트 활성화 • 멀티모달 지원",
+        "off_topic": "🚫 주제 벗어난 요청: 저는 자동차 진단 전문 AI 에이전트입니다. 차량의 증상이나 소음을 입력해 주세요.",
+        "workflow": "⚡ 실시간 AI 에이전트 자율 워크플로우",
+        "s1": "멀티모달 입력", "s2": "안전 가드레일", "s3": "AI 및 친환경 분석", "s4": "정비소 리포트",
+        "t1": "🔍 AI 차량 진단", "t2": "🎓 정비사 시뮬레이터", "t3": "📄 공식 진단서 (PDF)",
+        "audio_lbl": "🔊 엔진 소리 업로드 (.mp3, .wav, .ogg)",
+        "img_lbl": "📸 계기판 경고등 또는 엔진 사진",
+        "sym_lbl": "증상이나 소음을 설명하세요 (모든 언어 지원):",
+        "sym_ph": "예: 가속할 때 보닛 아래에서 딸깍거리는 소리가 나고 엔진 경고등이 켜집니다...",
+        "run_btn": "⚡ AI 진단 및 에이전트 분석 실행",
+        "k_risk": "⚠️ 위험 수준 및 안전", "k_cost": "💲 예상 수리 비용", "k_co2": "🌿 추가 CO₂ 배출량",
+        "steps_hdr": "📋 권장 조치 단계:",
+        "veh_hdr": "🚘 차량 프로필", "car_lbl": "브랜드 및 모델", "car_ph": "예: 현대 쏘나타, BMW M5...",
+        "yr_lbl": "연식", "eng_lbl": "엔진 유형", "mil_lbl": "주행 거리 (km)"
+    }
+}
+
+DEFAULT_UI = {
+    "hud_title": "LIVE ENGINE TELEMETRY & ACOUSTIC CORE",
+    "hud_sub": "● AUTONOMOUS DIAGNOSTIC AGENT ACTIVE • MULTIMODAL READY",
+    "off_topic": "🚫 Off-Topic Request: I am a specialized Automotive Diagnostic AI Agent. Please describe a vehicle symptom, sound, or upload a dashboard photo.",
+    "workflow": "⚡ Live AI Agent Autonomous Workflow",
+    "s1": "Multimodal Input", "s2": "Safety Guardrail", "s3": "AI & Eco Analysis", "s4": "Workshop Report",
+    "t1": "🔍 AI Diagnostics", "t2": "🎓 Mechanic Simulator (Training)", "t3": "📄 Workshop Report (PDF)",
+    "audio_lbl": "🔊 Engine Sound Input (.mp3, .wav, .ogg)",
+    "img_lbl": "📸 Dashboard Warning Light / Engine Photo",
+    "sym_lbl": "Describe symptoms or sounds (in ANY language):",
+    "sym_ph": "e.g. Clicking sound under the hood when accelerating, check engine light stays on...",
+    "run_btn": "⚡ RUN AI DIAGNOSTICS & AGENT REASONING",
+    "k_risk": "⚠️ Risk Level & Safety", "k_cost": "💲 Est. Repair Cost", "k_co2": "🌿 Excess CO₂ Impact",
+    "steps_hdr": "📋 Recommended Action Steps:",
+    "veh_hdr": "🚘 VEHICLE PROFILE", "car_lbl": "Car Brand & Model", "car_ph": "e.g. Toyota Camry, BMW M5, Cobalt...",
+    "yr_lbl": "Year", "eng_lbl": "Engine Type", "mil_lbl": "Mileage (km)"
+}
+
+st.markdown("""
+<style>
+    @import url('https://googleapis.com');
+
+    html, body, .stApp {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: #060911 !important;
+        background-image: 
+            radial-gradient(circle at 80% 15%, rgba(0, 212, 255, 0.14) 0%, transparent 45%),
+            radial-gradient(circle at 15% 85%, rgba(0, 230, 118, 0.08) 0%, transparent 40%),
+            linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px) !important;
+        background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px !important;
+        color: #F8FAFC !important;
+    }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0D121D 0%, #080B12 100%) !important;
+        border-right: 1px solid rgba(0, 212, 255, 0.18) !important;
+    }
+    label, .stMarkdown p, .stCaption, [data-testid="stWidgetLabel"] p {
+        color: #E2E8F0 !important;
+        font-weight: 500 !important;
+    }
+    input, textarea, [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+        background-color: rgba(17, 24, 39, 0.85) !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        border-radius: 10px !important;
+        transition: all 0.25s ease !important;
+    }
+    input:focus, textarea:focus {
+        border-color: #00D4FF !important;
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.25) !important;
+    }
+    [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
+        background-color: #1E293B !important;
+        color: #00D4FF !important;
+        border: 1px solid #334155 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] {
+        background: linear-gradient(145deg, rgba(17, 24, 39, 0.7), rgba(11, 15, 25, 0.9)) !important;
+        border: 1.5px dashed rgba(0, 212, 255, 0.55) !important;
+        border-radius: 14px !important;
+        transition: all 0.3s ease !important;
+    }
+    [data-testid="stFileUploaderDropzone"]:hover {
+        border-color: #00E676 !important;
+        box-shadow: 0 0 20px rgba(0, 230, 118, 0.15) !important;
+    }
+    [data-testid="stFileUploaderDropzone"] button {
+        background-color: #1E293B !important;
+        color: #00D4FF !important;
+        border: 1px solid #00D4FF !important;
+        border-radius: 8px !important;
+    }
+    button[data-baseweb="tab"] {
+        color: #94A3B8 !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        padding: 10px 18px !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #00D4FF !important;
+        border-bottom: 3px solid #00D4FF !important;
+    }
+    code {
+        background-color: #1E293B !important;
+        color: #00D4FF !important;
+        border: 1px solid #334155 !important;
+    }
+    .brand-box {
+        background: linear-gradient(145deg, #131B2E 0%, #090D16 100%);
+        border: 1px solid rgba(0, 212, 255, 0.45);
+        border-radius: 16px;
+        padding: 16px 10px;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(0, 212, 255, 0.15);
+        margin-bottom: 16px;
+    }
+    .astra-badge {
+        display: inline-block;
+        background: linear-gradient(90deg, rgba(0, 230, 118, 0.15), rgba(0, 212, 255, 0.15));
+        border: 1px solid #00E676;
+        color: #00E676;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-top: 8px;
+        letter-spacing: 0.5px;
+    }
+    .step-box {
+        text-align: center;
+        padding: 12px 8px;
+        border-radius: 12px;
+        background: rgba(17, 24, 39, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #CBD5E1;
+        transition: all 0.3s ease;
+    }
+    .step-active {
+        border: 1px solid #00D4FF;
+        background: linear-gradient(180deg, rgba(0, 212, 255, 0.12), rgba(17, 24, 39, 0.9));
+        box-shadow: 0 0 18px rgba(0, 212, 255, 0.25);
+        color: #FFFFFF;
+    }
+    .step-done {
+        border: 1px solid #00E676;
+        background: linear-gradient(180deg, rgba(0, 230, 118, 0.1), rgba(17, 24, 39, 0.9));
+    }
+    .kpi-card {
+        background: linear-gradient(145deg, #131A29 0%, #0C111B 100%);
+        border-radius: 14px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+    }
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(0, 212, 255, 0.15);
+    }
+    .kpi-amber { border-top: 3px solid #FFB300; }
+    .kpi-red { border-top: 3px solid #FF3D00; }
+    .kpi-cyan { border-top: 3px solid #00D4FF; }
+    .kpi-green { border-top: 3px solid #00E676; }
+    .kpi-label { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin: 8px 0; color: #FFFFFF; }
+    .kpi-desc { font-size: 12.5px; color: #CBD5E1; line-height: 1.4; }
+
+    div.stButton > button:first-child {
+        background: linear-gradient(90deg, #00D4FF 0%, #0072FF 100%) !important;
+        color: #FFFFFF !important;
+        font-weight: 800 !important;
+        font-size: 14px !important;
+        letter-spacing: 0.6px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 0.75rem 1.4rem !important;
+        width: 100% !important;
+        box-shadow: 0 6px 20px rgba(0, 114, 255, 0.4) !important;
+        transition: all 0.25s ease !important;
+    }
+    div.stButton > button:first-child:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 25px rgba(0, 212, 255, 0.6) !important;
+    }
+    @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes spinReverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    @keyframes eqPulse { 0%, 100% { height: 6px; } 50% { height: 26px; } }
+    @keyframes scanLine { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+    .live-hud-banner {
+        background: linear-gradient(90deg, #0D131F 0%, #162438 50%, #0D131F 100%);
+        border: 1px solid rgba(0, 212, 255, 0.5);
+        border-radius: 14px;
+        padding: 12px 20px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 25px rgba(0, 212, 255, 0.16);
+    }
+    .hud-scanner {
+        position: absolute;
+        top: 0; left: 0; width: 35%; height: 2px;
+        background: linear-gradient(90deg, transparent, #00E676, #00D4FF, transparent);
+        animation: scanLine 3s linear infinite;
+    }
+    .gear-spin { transform-origin: center; animation: spinSlow 8s linear infinite; }
+    .gear-rev { transform-origin: center; animation: spinReverse 6s linear infinite; }
+    .eq-bar {
+        display: inline-block; width: 4px; margin: 0 2px;
+        background: linear-gradient(180deg, #00D4FF, #00E676);
+        border-radius: 3px;
+        animation: eqPulse 1.1s ease-in-out infinite;
+    }
+</style>
+""", unsafe_allow_html=True)
+if "agent_step" not in st.session_state:
+    st.session_state.agent_step = 1
+if "last_diagnosis" not in st.session_state:
+    st.session_state.last_diagnosis = None
+if "last_eco" not in st.session_state:
+    st.session_state.last_eco = None
+if "sim_data" not in st.session_state:
+    st.session_state.sim_data = None
+if "ui_cache" not in st.session_state:
+    st.session_state.ui_cache = {}
+
+with st.sidebar:
+    st.markdown("""
+    <div class="brand-box">
+        <svg width="210" height="72" viewBox="0 0 260 88" xmlns="http://w3.org">
+            <defs>
+                <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2B3544"/>
+                    <stop offset="50%" stop-color="#141923"/>
+                    <stop offset="100%" stop-color="#0B0E14"/>
+                </linearGradient>
+                <linearGradient id="neonCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00D4FF"/>
+                    <stop offset="100%" stop-color="#00E676"/>
+                </linearGradient>
+            </defs>
+            <polygon points="130,4 245,20 225,68 130,84 35,68 15,20" fill="url(#shieldGrad)" stroke="url(#neonCyan)" stroke-width="2.5"/>
+            <path d="M 65 34 Q 130 14 195 34" fill="none" stroke="#00D4FF" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="130" y="52" font-family="Arial, sans-serif" font-size="16" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">AHMEDOV'S MOTORS</text>
+            <text x="130" y="68" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#00D4FF" text-anchor="middle" letter-spacing="2.5">AI DIAGNOSTICS</text>
+        </svg>
+        <div class="astra-badge">MVP v1.0 | GPT-6.3-Astra Ready</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    detected_lang = detect_browser_language()
+    all_languages = [
+        "🇺🇿 O'zbekcha (Uzbek)", "🇬🇧 English", "🇩🇪 Deutsch (German)", "🇷🇺 Русский (Russian)",
+        "🇹🇷 Türkçe (Turkish)", "🇨🇳 中文 (Chinese)", "🇸🇦 العربية (Arabic)", "🇰🇷 한국어 (Korean)",
+        "🇯🇵 日本語 (Japanese)", "🇪🇸 Español (Spanish)", "🇫🇷 Français (French)",
+        "🇮🇹 Italiano (Italian)", "🇵🇹 Português (Portuguese)", "🇮🇳 हिन्दी (Hindi)",
+        "🇰🇿 Қазақша (Kazakh)", "🌐 Custom / Any Other Language..."
+    ]
+    default_idx = all_languages.index(detected_lang) if detected_lang in all_languages else 1
+
+    st.markdown("🌐 **Language**")
+    selected_lang = st.selectbox(
+        "Language",
+        all_languages,
+        index=default_idx,
+        label_visibility="collapsed"
+    )
+    if selected_lang == "🌐 Custom / Any Other Language...":
+        target_language = st.text_input("Write any language name:", value="English")
+    else:
+        target_language = selected_lang
+
+    SVG_FLAGS = {
+        "🇺🇿": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#0099B5"/><rect y="5.3" width="24" height="5.4" fill="#FFFFFF"/><rect y="10.7" width="24" height="5.3" fill="#1EB53A"/><rect y="5" width="24" height="0.6" fill="#CE1126"/><rect y="10.4" width="24" height="0.6" fill="#CE1126"/></svg>',
+        "🇬🇧": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#FFFFFF" stroke-width="2.5"/><path d="M12,0 V16 M0,8 H24" stroke="#FFFFFF" stroke-width="4"/><path d="M12,0 V16 M0,8 H24" stroke="#C8102E" stroke-width="2.4"/></svg>',
+        "🇩🇪": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#000000"/><rect y="5.3" width="24" height="5.4" fill="#DD0000"/><rect y="10.7" width="24" height="5.3" fill="#FFCE00"/></svg>',
+        "🇷🇺": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#FFFFFF"/><rect y="5.3" width="24" height="5.4" fill="#0039A6"/><rect y="10.7" width="24" height="5.3" fill="#D52B1E"/></svg>',
+        "🇹🇷": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#E30A17"/><circle cx="10" cy="8" r="4" fill="#FFFFFF"/><circle cx="11.2" cy="8" r="3.2" fill="#E30A17"/></svg>',
+        "🇨🇳": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#DE2910"/><polygon points="5,3 6,6 3,4.2 7,4.2 4,6" fill="#FFDE00"/></svg>',
+        "🇸🇦": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#006C35"/><rect x="5" y="11" width="14" height="1.5" fill="#FFFFFF"/></svg>',
+        "🇰🇷": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#FFFFFF"/><circle cx="12" cy="8" r="4" fill="#CD2E3A"/><path d="M8,8 A4,4 0 0,0 16,8 Z" fill="#0047A0"/></svg>',
+        "🇯🇵": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#FFFFFF"/><circle cx="12" cy="8" r="4.2" fill="#BC002D"/></svg>',
+        "🇪🇸": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="4" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/><rect y="12" width="24" height="4" fill="#AA151B"/></svg>',
+        "🇫🇷": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#ED2939"/></svg>',
+        "🇮🇹": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#CE2B37"/></svg>',
+        "🇵🇹": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="9.5" height="16" fill="#006600"/><rect x="9.5" width="14.5" height="16" fill="#FF0000"/><circle cx="9.5" cy="8" r="3" fill="#FFCC00"/></svg>',
+        "🇮🇳": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#FF9933"/><rect y="5.3" width="24" height="5.4" fill="#FFFFFF"/><rect y="10.7" width="24" height="5.3" fill="#138808"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width="0.8"/></svg>',
+        "🇰🇿": '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#00AFCA"/><circle cx="12" cy="8" r="3.5" fill="#FEC50C"/></svg>'
+    }
+    active_flag_svg = SVG_FLAGS.get(target_language.split(" ")[0], '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#00D4FF"/></svg>')
+    st.markdown(f"""
+    <div style="display:flex; align-items:center; gap:8px; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.25); border-radius:8px; padding:6px 10px; margin-top:-6px; margin-bottom:8px;">
+        {active_flag_svg}
+        <span style="font-size:12px; color:#00D4FF; font-weight:700;">Active Region: {target_language.split(' ', 1)[-1]}</span>
+    </div>
+    """, unsafe_allow_html=True)
+    
+
+    if target_language in UI_STRINGS:
+        ui = UI_STRINGS[target_language]
+    else:
+        if target_language not in st.session_state.ui_cache:
+            with st.spinner(f"Translating UI to {target_language}..."):
+                st.session_state.ui_cache[target_language] = translate_ui_strings(DEFAULT_UI, target_language)
+        ui = st.session_state.ui_cache[target_language]
+
+    st.divider()
+    st.markdown(f"**{ui['veh_hdr']}**")
+    car_brand = st.text_input(ui["car_lbl"], value="", placeholder=ui["car_ph"])
+    car_year = st.number_input(ui["yr_lbl"], min_value=1985, max_value=2027, value=2020)
+    engine_type = st.selectbox(
+        ui["eng_lbl"],
+        [
+            "Petrol / Benzin",
+            "Petrol + CNG (Metan/Propan)",
+            "Diesel / Dizel",
+            "Hybrid / Gibrid",
+            "Electric / Elektromobil"
+        ]
+    )
+    mileage = st.number_input(ui["mil_lbl"], min_value=0, max_value=1000000, value=50000, step=1000)
+
+    st.divider()
+    st.markdown("🟢 **AI Engine Online** `(Gemini Multimodal)`")
+    st.caption("Lead Engineer: Nurmuhammadjon Ahmedov")
+
+st.markdown(f"""
+<div class="live-hud-banner">
+    <div class="hud-scanner"></div>
+    <div style="display:flex; align-items:center; gap:14px;">
+        <svg width="46" height="46" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#1E293B" stroke-width="3"/>
+            <g class="gear-spin">
+                <circle cx="32" cy="32" r="18" fill="none" stroke="#00D4FF" stroke-width="3" stroke-dasharray="8 5"/>
+            </g>
+            <g class="gear-rev">
+                <circle cx="32" cy="32" r="10" fill="none" stroke="#00E676" stroke-width="2.5" stroke-dasharray="5 4"/>
+            </g>
+            <circle cx="32" cy="32" r="4" fill="#00D4FF"/>
+        </svg>
+        <div>
+            <div style="font-size:15px; font-weight:800; color:#FFFFFF; letter-spacing:0.8px;">
+                {ui.get('hud_title', DEFAULT_UI['hud_title'])}
+            </div>
+            <div style="font-size:11px; color:#00E676; font-weight:600;">
+                {ui.get('hud_sub', DEFAULT_UI['hud_sub'])}
+            </div>
+        </div>
+    </div>
+    <div style="display:flex; align-items:center; height:30px;">
+        <span class="eq-bar" style="animation-delay:0.0s;"></span>
+        <span class="eq-bar" style="animation-delay:0.2s;"></span>
+        <span class="eq-bar" style="animation-delay:0.4s;"></span>
+        <span class="eq-bar" style="animation-delay:0.1s;"></span>
+        <span class="eq-bar" style="animation-delay:0.5s;"></span>
+        <span class="eq-bar" style="animation-delay:0.3s;"></span>
+        <span class="eq-bar" style="animation-delay:0.15s;"></span>
+        <span class="eq-bar" style="animation-delay:0.45s;"></span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown(f"#### {ui['workflow']}")
+
+step = st.session_state.agent_step
+c1, c2, c3, c4 = st.columns(4)
+with c1:
+    cls = "step-done" if step > 1 else "step-active"
+    st.markdown(f'<div class="step-box {cls}">🔵 <b>Step 1</b><br><small>{ui["s1"]}</small></div>', unsafe_allow_html=True)
+with c2:
+    cls = "step-done" if step > 2 else ("step-active" if step == 2 else "")
+    st.markdown(f'<div class="step-box {cls}">🛡️ <b>Step 2</b><br><small>{ui["s2"]}</small></div>', unsafe_allow_html=True)
+with c3:
+    cls = "step-done" if step > 3 else ("step-active" if step == 3 else "")
+    st.markdown(f'<div class="step-box {cls}">🧠 <b>Step 3</b><br><small>{ui["s3"]}</small></div>', unsafe_allow_html=True)
+with c4:
+    cls = "step-done" if step == 4 else ""
+    st.markdown(f'<div class="step-box {cls}">📄 <b>Step 4</b><br><small>{ui["s4"]}</small></div>', unsafe_allow_html=True)
+
+st.write("")
+
+tab1, tab2, tab3 = st.tabs([ui["t1"], ui["t2"], ui["t3"]])
+
+with tab1:
+    col_audio, col_img = st.columns(2)
+    with col_audio:
+        st.markdown(f"**{ui['audio_lbl']}**")
+        audio_file = st.file_uploader(
+            "Upload engine sound",
+            type=["mp3", "wav", "ogg", "m4a"],
+            label_visibility="collapsed"
+        )
+        if audio_file:
+            st.audio(audio_file)
+
+    with col_img:
+        st.markdown(f"**{ui['img_lbl']}**")
+        image_file = st.file_uploader(
+            "Upload warning light or engine photo",
+            type=["jpg", "jpeg", "png", "webp"],
+            label_visibility="collapsed"
+        )
+        if image_file:
+            st.image(image_file, width=220)
+
+    symptoms_text = st.text_area(
+        ui["sym_lbl"],
+        placeholder=ui["sym_ph"],
+        height=90
+    )
+
+    if st.button(ui["run_btn"]):
+        if not symptoms_text and not audio_file and not image_file:
+            st.warning("Please enter symptoms, upload an engine sound, or attach a dashboard photo.")
+        else:
+            st.session_state.agent_step = 2
+            safety_res = check_input_safety(symptoms_text, has_media=bool(audio_file or image_file))
+
+            if safety_res.get("blocked"):
+                msg_local = ui.get("off_topic", safety_res["reason_en"])
+                st.markdown(f"""
+                <div style="background: rgba(255, 179, 0, 0.12); border: 1.5px solid #FFB300; border-left: 6px solid #FFB300; border-radius: 10px; padding: 14px 18px; margin: 12px 0;">
+                    <div style="color: #FFD54F; font-weight: 800; font-size: 14px;">{msg_local}</div>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                if safety_res.get("hazard"):
+                    haz = safety_res["hazard"]
+                    st.markdown(f"""
+                    <div style="background: rgba(255, 61, 0, 0.14); border: 1.5px solid #FF3D00; border-left: 6px solid #FF3D00; border-radius: 10px; padding: 14px 18px; margin: 12px 0; box-shadow: 0 0 20px rgba(255, 61, 0, 0.25);">
+                        <div style="color: #FF5252; font-weight: 800; font-size: 15px; margin-bottom: 4px;">{haz['alert_en']}</div>
+                        <div style="color: #F8FAFC; font-size: 13px;">{haz['alert_uz']}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                st.session_state.agent_step = 3
+                with st.spinner(f"AI Agent analyzing acoustics, visuals & telemetry in {target_language}..."):
+                    try:
+                        a_bytes = audio_file.read() if audio_file else None
+                        a_mime = audio_file.type if audio_file else None
+                        i_bytes = image_file.read() if image_file else None
+
+                        diag = run_diagnostic_agent(
+                            car_brand=car_brand or "Standard Passenger Vehicle",
+                            car_year=car_year,
+                            engine_type=engine_type,
+                            mileage=mileage,
+                            symptoms_text=symptoms_text,
+                            target_language=target_language,
+                            audio_bytes=a_bytes,
+                            audio_mime=a_mime,
+                            image_bytes=i_bytes
+                        )
+
+                        if safety_res.get("hazard"):
+                            diag["risk_level"] = "CRITICAL"
+
+                        eco = calculate_impact(diag.get("risk_level", "MODERATE"), engine_type)
+
+                        st.session_state.last_diagnosis = diag
+                        st.session_state.last_eco = eco
+                        st.session_state.agent_step = 4
+                        st.rerun()
+
+                    except Exception as e:
+                        st.error(f"Agent Error: {e}")
+
+    if st.session_state.last_diagnosis and st.session_state.last_eco:
+        diag = st.session_state.last_diagnosis
+        eco = st.session_state.last_eco
+        risk = diag.get("risk_level", "MODERATE")
+
+        risk_cls = "kpi-red" if risk == "CRITICAL" else ("kpi-amber" if risk in ["HIGH", "MODERATE"] else "kpi-green")
+
+        st.markdown("---")
+        k1, k2, k3 = st.columns(3)
+        with k1:
+            st.markdown(f"""
+            <div class="kpi-card {risk_cls}">
+                <div class="kpi-label">{ui['k_risk']}</div>
+                <div class="kpi-value">{diag.get('risk_label', risk)}</div>
+                <div class="kpi-desc">{diag.get('driving_advice', '')}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        with k2:
+            st.markdown(f"""
+            <div class="kpi-card kpi-cyan">
+                <div class="kpi-label">{ui['k_cost']}</div>
+                <div class="kpi-value">{eco.get('repair_cost', '$40 - $80')}</div>
+                <div class="kpi-desc">AI Confidence: <b>{diag.get('confidence_percent', 88)}%</b> • Parts & labor estimate</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        with k3:
+            st.markdown(f"""
+            <div class="kpi-card kpi-green">
+                <div class="kpi-label">{ui['k_co2']}</div>
+                <div class="kpi-value">+{eco.get('extra_co2_kg', 12.0)} kg/month</div>
+                <div class="kpi-desc">Resolving saves ~{eco.get('fuel_saved_percent', 8)}% fuel waste.</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.write("")
+        st.subheader(f"🔧 {diag.get('primary_diagnosis', 'Diagnostic Result')}")
+        st.write(diag.get("detailed_explanation", ""))
+
+        st.markdown(f"**{ui['steps_hdr']}**")
+        for idx, step_txt in enumerate(diag.get("action_steps", []), 1):
+            st.markdown(f"**{idx}.** {step_txt}")
+
+with tab2:
+    st.subheader("🎓 Master-Apprentice Diagnostic Simulator")
+    st.caption("Train vocational students & junior mechanics with real-world workshop fault scenarios.")
+
+    if st.button("🎲 Generate New Workshop Fault Case"):
+        with st.spinner("Generating real-world workshop case..."):
+            try:
+                st.session_state.sim_data = generate_simulator_challenge(target_language)
+            except Exception as e:
+                st.error(f"Error: {e}")
+
+    if st.session_state.sim_data:
+        sim = st.session_state.sim_data
+        st.info(f"**Workshop Case:** {sim.get('scenario', '')}")
+        choice = st.radio("Select the root cause:", sim.get("options", []))
+        if st.button("✅ Check My Diagnosis"):
+            correct_opt = sim["options"][sim["correct_index"]]
+            if choice == correct_opt:
+                st.success(f"🎉 Correct! {sim.get('mechanic_explanation', '')}")
+            else:
+                st.error(f"❌ Not quite. Correct answer: **{correct_opt}**\n\n{sim.get('mechanic_explanation', '')}")
+
+with tab3:
+    st.subheader("📄 Official Workshop & Eco Diagnostic Certificate (PDF)")
+    if st.session_state.last_diagnosis and st.session_state.last_eco:
+        diag = st.session_state.last_diagnosis
+        eco = st.session_state.last_eco
+
+        non_latin_langs = ["🇨🇳 中文 (Chinese)", "🇸🇦 العربية (Arabic)", "🇰🇷 한국어 (Korean)", "🇯🇵 日本語 (Japanese)", "🇮🇳 हिन्दी (Hindi)"]
+        if target_language in non_latin_langs:
+            with st.spinner("Formatting international English PDF certificate..."):
+                pdf_diag = run_diagnostic_agent(
+                    car_brand=car_brand or "Passenger Vehicle",
+                    car_year=car_year,
+                    engine_type=engine_type,
+                    mileage=mileage,
+                    symptoms_text=diag.get("primary_diagnosis", "") + " - " + diag.get("detailed_explanation", ""),
+                    target_language="English"
+                )
+            pdf_lang = "English (International Certificate)"
+        else:
+            pdf_diag = diag
+            pdf_lang = target_language
+
+        pdf_bytes = generate_workshop_pdf(
+            car_brand=car_brand or "Passenger Vehicle",
+            car_year=car_year,
+            engine_type=engine_type,
+            mileage=mileage,
+            diagnosis=pdf_diag,
+            eco_data=eco,
+            target_language=pdf_lang
+        )
+
+        st.success("✅ Official branded PDF Diagnostic Certificate is ready with Ahmedov's Motors seal!")
+        st.download_button(
+            label="📥 DOWNLOAD OFFICIAL PDF CERTIFICATE (.pdf)",
+            data=pdf_bytes,
+            file_name=f"AhmedovsMotors_Certificate_{(car_brand or 'Car').replace(' ', '_')}.pdf",
+            mime="application/pdf"
+        )
+    else:
+        st.info("Run an AI Diagnostic in Tab 1 first to generate your official branded PDF certificate.")
