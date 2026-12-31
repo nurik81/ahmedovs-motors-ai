@@ -5,11 +5,20 @@ from core.eco_calculator import calculate_impact
 from core.learning_path import CURRICULUM, get_learning_progress, get_simulator_recommendation
 from core.agent_brain import (
     _validate_simulator_challenge, _validate_simulator_request,
-    _simulator_language_name, SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS
+    _simulator_language_name, SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS,
+    load_vehicle_triage_knowledge
 )
 from core.report_maker import generate_workshop_pdf, get_pdf_note
 from core.vehicle_catalog import get_image_search_terms
 
+
+
+class AgentKnowledgeTests(unittest.TestCase):
+    def test_project_knowledge_source_is_loaded(self):
+        knowledge = load_vehicle_triage_knowledge()
+        self.assertIn("Separate evidence from interpretation", knowledge)
+        self.assertIn("Safety-first handoff", knowledge)
+        self.assertIn("Human decision", knowledge)
 
 class LearningPathTests(unittest.TestCase):
     def test_curriculum_has_unique_module_ids(self):
