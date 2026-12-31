@@ -59,3 +59,10 @@ What did I do, and what do I wish I had done?
 
 ## Individual reflection
 Complete the official YAI reflection questions in your own words after the project is finished. This is the student's own reflection.
+
+### Entry 5 — 1 January 2027
+- **What we did:** Reviewed the fixed 15-case test prompts against the actual inputs sent by the comparison runner.
+- **What the AI did, and what we decided:** ChatGPT helped identify two misleading prompt descriptions: they referred to an uploaded photo/audio file even though the runner sends text only. I decided the benchmark must describe exactly what is provided to the model.
+- **What we changed, and why:** Reworded T06 and T07 in both the written test plan and runner so they test text-based prompt injection and unclear symptom descriptions honestly. The 15-case benchmark remains unscored until real model outputs are generated and reviewed.
+- **Help received:** ChatGPT assisted with test-quality review and code changes. No external tester outcomes or benchmark scores are claimed in this entry.
+- **Evidence:** `tools/run_yai_trick_tests.py` and `docs/YAI_TRICK_TEST_PLAN.md` on branch `v2.2-yai-agent-evidence`.
