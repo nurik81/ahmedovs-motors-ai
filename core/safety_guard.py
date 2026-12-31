@@ -3,7 +3,7 @@ import re
 # Phrase-based warnings avoid treating every mention of a component as an emergency.
 CRITICAL_HAZARDS = {
     "brake_failure": {
-        "keywords": ["tormoz ishlamayapti", "tormoz tutmayapti", "tormoz pedali polga", "brake failure", "brakes failed", "brakes not working", "brake pedal goes to floor", "тормоза не работают", "тормоз не работает", "bremse funktioniert nicht"],
+        "keywords": ["tormoz ishlamayapti", "tormoz tutmayapti", "tormoz pedali polga", "brake failure", "brakes failed", "brakes not working", "brake pedal goes to floor", "brake pedal feels soft", "brakes feel weak", "braking is weak", "weak braking", "тормозная педаль мягкая", "тормоза плохо работают", "тормоза не работают", "тормоз не работает", "bremse funktioniert nicht"],
         "severity": "CRITICAL",
         "alert_uz": "🚨 TORMOZ XAVFI: Avtomobilni haydamang. Xavfsiz joyda to‘xtang va ishonchli katta yoshli kishi yoki malakali mutaxassisdan yordam so‘rang; zarur bo‘lsa evakuator chaqiring.",
         "alert_en": "🚨 BRAKE SAFETY WARNING: Do not drive. Stop in a safe place and get help from a trusted adult or qualified professional; arrange recovery if needed."
@@ -21,7 +21,7 @@ CRITICAL_HAZARDS = {
         "alert_en": "⚠️ OVERHEATING: Stop in a safe place and switch off the engine. The cooling system may be pressurized; do not open its cap while hot. Get qualified help."
     },
     "steering_failure": {
-        "keywords": ["rul qotib qoldi", "rul ishlamayapti", "rul boshqarmayapti", "steering failure", "steering not working", "loss of steering", "руль не работает", "не поворачивается руль", "lenkung ausgefallen"],
+        "keywords": ["rul qotib qoldi", "rul ishlamayapti", "rul boshqarmayapti", "steering failure", "steering not working", "steering stopped responding", "steering is unresponsive", "loss of steering", "руль не работает", "не поворачивается руль", "lenkung ausgefallen"],
         "severity": "CRITICAL",
         "alert_uz": "🚨 RUL BOSHQARUVI XAVFI: Avtomobilni haydamang. Xavfsiz joyda to‘xtang va malakali mutaxassis yoki evakuator xizmatiga murojaat qiling.",
         "alert_en": "🚨 STEERING SAFETY WARNING: Do not drive. Stop in a safe place and contact a qualified professional or recovery service."
