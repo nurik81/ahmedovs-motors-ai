@@ -124,6 +124,7 @@ class ReportMakerTests(unittest.TestCase):
         self.assertTrue(result.startswith(b"%PDF"))
         self.assertNotIn(b"OFFICIAL AUTOMOTIVE DIAGNOSTIC", result)
         self.assertNotIn(b"confidence", result.lower())
+        self.assertNotIn(b"Generated autonomously", result)
 
 
 if __name__ == "__main__":
