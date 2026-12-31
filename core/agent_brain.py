@@ -276,30 +276,53 @@ def generate_simulator_challenge(
     ) from last_error
 
 def translate_ui_strings(base_ui: dict, target_language: str) -> dict:
-    if target_language == "English":
+    """Translate user-facing UI and nested learning content while preserving data structure."""
+    clean_lang = (
+        target_language.rsplit("(", 1)[1][:-1].strip()
+        if "(" in target_language and target_language.endswith(")")
+        else re.sub(r"^[^\w]+", "", target_language, flags=re.UNICODE).strip()
+    )
+    if clean_lang.lower() == "english":
         return base_ui
 
-    clean_lang = target_language.split("(")[-1].replace(")", "").strip() if "(" in target_language else target_language
-
     client = get_gemini_client()
+    payload = json.dumps(base_ui, ensure_ascii=False)
     prompt = f"""
-    You are a professional UI localizer. Translate all JSON values into {clean_lang} ({target_language}).
-    Rules:
-    1. Keep all JSON keys strictly unchanged in English.
-    2. Keep emojis intact.
-    3. Escape any internal double quotes properly so the output is 100% valid JSON.
-    4. Output ONLY raw JSON without markdown backticks.
+    You are a professional software UI and technical-training localizer.
+    Translate every user-facing text value into {clean_lang}.
+    Preserve the exact JSON structure, all keys, object IDs, question IDs, module IDs,
+    numeric values, booleans, array lengths, array order, and answer indexes.
+    Do not translate identifier values such as q1, vehicle_basics, or diagnostic_reasoning.
+    Do not change the meaning or correctness of quiz questions or answer choices.
+    Keep automotive brand names, model names, units, file extensions, and technical standards unchanged.
+    Keep emojis intact. Do not add, remove, or reorder fields.
+    Return one complete valid JSON object only, without markdown fences or commentary.
 
-    Input JSON:
-    {json.dumps(base_ui, ensure_ascii=False)}
+    JSON to localize:
+    {payload}
     """
-    try:
-        config = types.GenerateContentConfig(
-            temperature=0.1,
-            response_mime_type="application/json"
-        )
-        response = _call_with_fallback(client, prompt, config)
-        translated = _clean_json(response.text)
-        return {**base_ui, **translated}
-    except Exception:
+    last_error = None
+    for attempt in range(2):
+        try:
+            retry_prompt = prompt
+            if attempt:
+                retry_prompt += """
+                Your previous output was incomplete or invalid. Return the full JSON object again.
+                Check that every original key and nested array is present and unchanged in structure.
+                """
+            config = types.GenerateContentConfig(
+                temperature=0.1,
+                response_mime_type="application/json"
+            )
+            response = _call_with_fallback(client, retry_prompt, config)
+            translated = _clean_json(response.text)
+            if not isinstance(translated, dict):
+                raise ValueError("Translated UI payload is not a JSON object.")
+            missing = set(base_ui) - set(translated)
+            if missing:
+                raise ValueError("Translated UI payload omitted required keys.")
+            return {**base_ui, **translated}
+        except Exception as exc:
+            last_error = exc
+    return base_ui
         return base_ui
