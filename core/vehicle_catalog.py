@@ -95,17 +95,21 @@ MODEL_IMAGE_ALIASES = {
 }
 
 
-def get_image_search_terms(make: str, model: str) -> list[str]:
-    """Return ordered exact-name search variants for a vehicle reference image."""
+def get_image_search_terms(make: str, model: str, year: int | None = None) -> list[str]:
+    """Return ordered exact-name queries, preferring a year-labelled match."""
     if not isinstance(make, str) or not isinstance(model, str):
+        return []
+    if year is not None and (isinstance(year, bool) or not isinstance(year, int) or not 1886 <= year <= 2027):
         return []
     make = " ".join(make.strip().split())
     model = " ".join(model.strip().split())
     if not make or not model:
         return []
     key = (make.casefold(), model.casefold())
-    terms = list(MODEL_IMAGE_ALIASES.get(key, ()))
-    terms.append(f"{make} {model}")
+    base_terms = list(MODEL_IMAGE_ALIASES.get(key, ()))
+    base_terms.append(f"{make} {model}")
+    terms = [f"{term} {year}" for term in base_terms] if year is not None else []
+    terms.extend(base_terms)
     unique = []
     seen = set()
     for term in terms:
