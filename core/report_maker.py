@@ -177,7 +177,7 @@ def generate_workshop_pdf(
     language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
     h = dict(PDF_HEADERS.get(target_language, PDF_HEADERS.get(language_key, DEFAULT_PDF_HEADERS)))
     if localized_headers:
-        h.update({key: value for key, value in localized_headers.items() if key in DEFAULT_PDF_HEADERS})
+        h.update(localized_headers)
 
     pdf.set_left_margin(10)
     pdf.set_right_margin(10)
