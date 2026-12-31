@@ -2,7 +2,7 @@ import unittest
 
 from core.safety_guard import check_input_safety
 from core.eco_calculator import calculate_impact
-from core.agent_brain import _validate_simulator_challenge
+from core.agent_brain import _validate_simulator_challenge, FALLBACK_MODELS
 from core.report_maker import generate_workshop_pdf
 
 
@@ -85,6 +85,10 @@ class EcoCalculatorTests(unittest.TestCase):
         self.assertIsNone(result["extra_co2_kg"])
         self.assertIsNone(result["fuel_saved_percent"])
         self.assertIn("Not estimated", result["estimate_note"])
+
+    def test_fallback_models_use_current_supported_generation(self):
+        self.assertEqual(FALLBACK_MODELS[0], "gemini-3.8-flash")
+        self.assertNotIn("gemini-2.5-flash-lite", FALLBACK_MODELS)
 
 
 class ReportMakerTests(unittest.TestCase):
