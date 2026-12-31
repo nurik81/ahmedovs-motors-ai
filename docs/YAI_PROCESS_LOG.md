@@ -49,6 +49,14 @@ Project: Ahmedov's Motors AI · Secondary · Quest 04: AI Agents
 - Help received: ChatGPT code/research/documentation assistance; Gemini is the in-app model. No outside tester results have been collected yet.
 - Evidence: Branch `v2.2-yai-agent-evidence`; files `docs/YAI_AGENT_CARD.md`, `docs/VEHICLE_TRIAGE_KNOWLEDGE.md`, `docs/YAI_TRICK_TEST_PLAN.md`, `docs/YAI_AGENT_INSTRUCTIONS.md`, and the updated agent implementation/tests.
 
+
+### Entry 3 — 31 December 2026
+- What we did: Added a repeatable test runner that sends the same 15 fixed prompts to a plain-model baseline, Version 1 and Version 2 using one selected Gemini model. It saves raw outputs and leaves scores blank for human review. Added an explicit fire-risk safety handoff and an automated test for it.
+- What AI did, and what we decided: ChatGPT helped write the runner and safety test. The student chose to require an explicit confirmation before the 45-call comparison so API usage is not accidental.
+- What changed, and why: The project now has a reproducible comparison method and an additional critical-risk handoff rule. The model comparison itself has not yet been run.
+- Help received: ChatGPT code assistance; no outside tester results collected yet.
+- Evidence: `tools/run_yai_trick_tests.py`, `core/safety_guard.py`, `tests/test_core.py`.
+
 ## Part C — closing reflection (student completes in their own words)
 What did you do, and what do you wish you had done?
 
