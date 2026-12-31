@@ -3,7 +3,7 @@ import unittest
 from core.safety_guard import check_input_safety
 from core.eco_calculator import calculate_impact
 from core.agent_brain import _validate_simulator_challenge, FALLBACK_MODELS
-from core.report_maker import generate_workshop_pdf
+from core.report_maker import generate_workshop_pdf, get_pdf_note
 
 
 class SafetyGuardTests(unittest.TestCase):
@@ -125,6 +125,15 @@ class ReportMakerTests(unittest.TestCase):
         self.assertNotIn(b"OFFICIAL AUTOMOTIVE DIAGNOSTIC", result)
         self.assertNotIn(b"confidence", result.lower())
         self.assertNotIn(b"Generated autonomously", result)
+
+    def test_report_cost_and_environment_note_matches_supported_languages(self):
+        uzbek = get_pdf_note("🇺🇿 O'zbekcha (Uzbek)")
+        german = get_pdf_note("🇩🇪 Deutsch (German)")
+        russian = get_pdf_note("🇷🇺 Русский (Russian)")
+        self.assertIn("tasdiqlanmagan", uzbek.lower())
+        self.assertIn("nicht", german.lower())
+        self.assertIn("подтверждены", russian.lower())
+        self.assertIn("not independently measured", get_pdf_note("English"))
 
     def test_report_generation_handles_flag_prefixed_languages(self):
         diagnosis = {
