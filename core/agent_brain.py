@@ -163,6 +163,8 @@ def _validate_simulator_challenge(data: dict) -> dict:
     options = data.get("options")
     correct_index = data.get("correct_index")
     explanation = data.get("mechanic_explanation")
+    learning_objective = data.get("learning_objective", "Practice structured diagnostic reasoning.")
+    mentor_hint = data.get("mentor_hint", "Start with the symptom pattern and identify what evidence would distinguish the possible causes.")
 
     if not isinstance(scenario, str) or not scenario.strip():
         raise ValueError("Simulator scenario is missing.")
@@ -175,12 +177,18 @@ def _validate_simulator_challenge(data: dict) -> dict:
         raise ValueError("Simulator answer index must be an integer from 0 to 3.")
     if not isinstance(explanation, str) or not explanation.strip():
         raise ValueError("Simulator explanation is missing.")
+    if not isinstance(learning_objective, str) or not learning_objective.strip():
+        learning_objective = "Practice structured diagnostic reasoning."
+    if not isinstance(mentor_hint, str) or not mentor_hint.strip():
+        mentor_hint = "Review the symptoms and compare the evidence for each possible cause."
 
     return {
         "scenario": scenario.strip()[:3000],
         "options": [option[:500] for option in clean_options],
         "correct_index": correct_index,
-        "mechanic_explanation": explanation.strip()[:3000]
+        "mechanic_explanation": explanation.strip()[:3000],
+        "learning_objective": learning_objective.strip()[:500],
+        "mentor_hint": mentor_hint.strip()[:1000]
     }
 
 
@@ -195,6 +203,8 @@ def generate_simulator_challenge(target_language: str) -> dict:
     - "options": A list of exactly 4 distinct possible root causes (only 1 is correct).
     - "correct_index": Integer (0, 1, 2, or 3) of the correct option.
     - "mechanic_explanation": Explain the likely cause at a high level and recommend safe checks by a qualified instructor. Do not give hazardous step-by-step repair instructions.
+    - "learning_objective": One short skill the student should practise in this case.
+    - "mentor_hint": One brief hint from a workshop mentor that guides reasoning without revealing the answer.
     """
 
     config = types.GenerateContentConfig(
