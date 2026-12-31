@@ -25,6 +25,12 @@ CRITICAL_HAZARDS = {
         "severity": "CRITICAL",
         "alert_uz": "🚨 RUL BOSHQARUVI XAVFI: Avtomobilni haydamang. Xavfsiz joyda to‘xtang va malakali mutaxassis yoki evakuator xizmatiga murojaat qiling.",
         "alert_en": "🚨 STEERING SAFETY WARNING: Do not drive. Stop in a safe place and contact a qualified professional or recovery service."
+    },
+    "fire_smoke": {
+        "keywords": ["mashina yonmoqda", "avtomobil yonmoqda", "mashina yonyapti", "car is on fire", "vehicle on fire", "flames from car", "fire in engine bay", "машина горит", "автомобиль горит"],
+        "severity": "CRITICAL",
+        "alert_uz": "🚨 YONG‘IN XAVFI: Avtomobildan uzoqlashing, tutun yoki olovga yaqinlashmang. Xavfsiz joydan favqulodda xizmatlarga murojaat qiling. Avtomobilga qaytmang.",
+        "alert_en": "🚨 FIRE HAZARD: Move away from the vehicle and do not approach smoke or flames. Contact emergency services from a safe location. Do not return to the vehicle."
     }
 }
 
