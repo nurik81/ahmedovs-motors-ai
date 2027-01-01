@@ -44,7 +44,7 @@ Also complete:
 
 ## 6. What we tested
 Status at this draft:
-- Automated Python checks: workflow run **53146313605** completed successfully for commit `cb2fba335bf166d4abb783a2baa4ce4696f3cec7`: **50 passed, 84 warnings, 6 subtests passed**. This verifies automated tests only, not public deployment or live-model behaviour.
+- Automated Python checks: workflow run **53149732054** completed successfully for commit `08df8752cef4372165ee89df67434ece3b63ca3`. This verifies the automated checks for that commit only; it does not establish live-model benchmark results or public deployment behaviour.
 - Live-model 15-case comparison: NOT YET RUN.
 - Family Boss Battle: NOT YET RECORDED.
 - Two outside testers: NOT YET RECORDED.
