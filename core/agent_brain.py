@@ -1,6 +1,5 @@
 import os
 import json
-import time
 import re
 from google import genai
 from google.genai import types
@@ -10,12 +9,14 @@ from pathlib import Path
 
 MODEL_PROVIDER = os.getenv("MODEL_PROVIDER", "gemini_free")
 
-# Agar 1-model band bo'lsa (503 xato), avtomatik keyingi modellarga o'tadi
-FALLBACK_MODELS = [
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite"
-]
+def get_configured_model() -> str:
+    """Return the explicitly configured model; never switch models silently."""
+    model_name = os.getenv("GEMINI_MODEL", "").strip()
+    if not model_name:
+        raise ValueError(
+            "GEMINI_MODEL topilmadi. .env faylida tekshirilgan model ID ni belgilang."
+        )
+    return model_name
 
 def get_gemini_client():
     api_key = os.getenv("GEMINI_API_KEY")
@@ -23,27 +24,13 @@ def get_gemini_client():
         raise ValueError("GEMINI_API_KEY topilmadi! .env faylini tekshiring.")
     return genai.Client(api_key=api_key)
 
-def _call_with_fallback(client, contents, config):
-    """
-    Server band bo'lsa (503/429), avtomatik ravishda boshqa modelga o'tib natija oladi.
-    """
-    last_error = None
-    for model_name in FALLBACK_MODELS:
-        for attempt in range(2):
-            try:
-                return client.models.generate_content(
-                    model=model_name,
-                    contents=contents,
-                    config=config
-                )
-            except Exception as e:
-                last_error = e
-                err_str = str(e)
-                if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str:
-                    time.sleep(0.8)
-                    continue
-                break
-    raise last_error
+def _call_with_model(client, contents, config):
+    """Call only the configured model so model comparisons remain reproducible."""
+    return client.models.generate_content(
+        model=get_configured_model(),
+        contents=contents,
+        config=config
+    )
 
 def _clean_json(raw_text: str) -> dict:
     """Parse model JSON, tolerating an occasional surrounding code fence or prose."""
@@ -186,7 +173,7 @@ def run_diagnostic_agent(
         response_mime_type="application/json"
     )
 
-    response = _call_with_fallback(client, contents, config)
+    response = _call_with_model(client, contents, config)
 
     try:
         return _validate_diagnosis(_clean_json(response.text))
