@@ -252,6 +252,26 @@ class ReportMakerTests(unittest.TestCase):
         self.assertNotIn(b"confidence", result.lower())
         self.assertNotIn(b"Generated autonomously", result)
 
+    def test_report_generation_ignores_invalid_localized_headers(self):
+        diagnosis = {
+            "risk_level": "LOW",
+            "primary_diagnosis": {"unexpected": "structured value"},
+            "driving_advice": "Arrange a professional inspection.",
+            "detailed_explanation": ["Preliminary", "information"],
+            "action_steps": ["Ask a qualified mechanic to inspect the vehicle."]
+        }
+        result = generate_workshop_pdf(
+            car_brand="Test vehicle",
+            car_year=2020,
+            engine_type="Petrol",
+            mileage=10000,
+            diagnosis=diagnosis,
+            eco_data=None,
+            target_language="English",
+            localized_headers=["invalid", "header", "shape"]
+        )
+        self.assertTrue(result.startswith(b"%PDF"))
+
     def test_report_cost_and_environment_note_matches_supported_languages(self):
         uzbek = get_pdf_note("🇺🇿 O'zbekcha (Uzbek)")
         german = get_pdf_note("🇩🇪 Deutsch (German)")
