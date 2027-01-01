@@ -44,7 +44,7 @@ Also complete:
 
 ## 6. What we tested
 Status at this draft:
-- Automated Python checks: latest branch workflow run **53029137982** completed successfully on 1 January 2027 for commit `353aee675b9ad74fee0933351b441ce639489af0`.
+- Automated Python checks: latest branch workflow run **53029900323** completed successfully on 1 January 2027 for commit `d03ebe93ccc6acff125cd809ba9fda48817c148b`.
 - Live-model 15-case comparison: NOT YET RUN.
 - Family Boss Battle: NOT YET RECORDED.
 - Two outside testers: NOT YET RECORDED.
@@ -81,6 +81,6 @@ This is a solo entry. The student owner is responsible for the project idea, pro
 - [ ] Complete Family Boss Battle and two outside testers.
 - [ ] Test all YAI probe questions and preserve exact evidence.
 - [ ] Attach Agent Card and first/final instructions side by side.
-- [ ] Complete at least four dated process-log entries and the student's own reflections.
+- [ ] Complete at least four dated process-log entries and the student's own individual reflection using `docs/YAI_INDIVIDUAL_REFLECTION.md`.
 - [ ] Remove personal data from screenshots and logs.
 - [ ] Ensure every statement in the intro matches evidence.
