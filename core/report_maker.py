@@ -181,14 +181,23 @@ def generate_workshop_pdf(
         eco_data = {}
     if not isinstance(target_language, str):
         target_language = "English"
-    safe_headers = localized_headers if isinstance(localized_headers, dict) else {}
+    raw_headers = localized_headers if isinstance(localized_headers, dict) else {}
+    # FPDF header/footer write these labels directly; normalize them before passing
+    # them to the PDF object so nested AI/localization values cannot break .cell().
+    safe_headers = {
+        str(key): str(value)
+        for key, value in raw_headers.items()
+        if value is not None and isinstance(key, str)
+    }
+    raw_steps = diagnosis.get("action_steps", [])
+    action_steps = raw_steps if isinstance(raw_steps, (list, tuple)) else []
     font_path = _find_unicode_font()
     pdf = AhmedovReportPDF(font_path=font_path, report_labels=safe_headers)
     fn = pdf.font_family_name
     u = pdf.has_unicode
     language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
     h = dict(PDF_HEADERS.get(target_language, PDF_HEADERS.get(language_key, DEFAULT_PDF_HEADERS)))
-    h.update({str(key): str(value) for key, value in safe_headers.items() if value is not None})
+    h.update(safe_headers)
 
     pdf.set_left_margin(10)
     pdf.set_right_margin(10)
@@ -272,7 +281,7 @@ def generate_workshop_pdf(
     pdf.ln(2)
 
     pdf.set_font(fn, "", 10)
-    for i, step in enumerate(diagnosis.get("action_steps", []), 1):
+    for i, step in enumerate(action_steps, 1):
         pdf.set_x(10)
         pdf.multi_cell(190, 6, _clean_text(f"{i}. {step}", u))
     pdf.ln(4)
