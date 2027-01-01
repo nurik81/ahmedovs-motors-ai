@@ -32,6 +32,7 @@ Capabilities depend on the configured API key, model availability, and the curre
 
    ```env
    GEMINI_API_KEY=your_api_key_here
+   GEMINI_MODEL=your_verified_model_id
    ```
 
 5. Start the app:
