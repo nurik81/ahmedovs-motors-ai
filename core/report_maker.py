@@ -69,6 +69,7 @@ PDF_NOTES = {
 
 def get_pdf_note(target_language: str) -> str:
     """Return a clear, language-appropriate note about unverified cost and environmental data."""
+    target_language = target_language if isinstance(target_language, str) else "English"
     language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
     return PDF_NOTES.get(target_language, PDF_NOTES.get(language_key,
         "Environmental and cost figures are not independently measured or verified. "
@@ -92,6 +93,9 @@ def _find_unicode_font() -> str | None:
 
 def _clean_text(text: str, has_unicode: bool) -> str:
     """Preserve all characters when a Unicode font is available."""
+    if text is None:
+        return ""
+    text = str(text)
     if not text:
         return ""
     replacements = {"‘": "'", "’": "'", "ʻ": "'", "ʼ": "'", "“": '"', "”": '"', "—": "-", "–": "-", "₂": "2", "•": "|"}
@@ -170,14 +174,21 @@ def generate_workshop_pdf(
     target_language: str,
     localized_headers: dict | None = None
 ) -> bytes:
+    # Treat model- and localization-provided values as untrusted display data.
+    if not isinstance(diagnosis, dict):
+        diagnosis = {}
+    if not isinstance(eco_data, dict):
+        eco_data = {}
+    if not isinstance(target_language, str):
+        target_language = "English"
+    safe_headers = localized_headers if isinstance(localized_headers, dict) else {}
     font_path = _find_unicode_font()
-    pdf = AhmedovReportPDF(font_path=font_path, report_labels=localized_headers)
+    pdf = AhmedovReportPDF(font_path=font_path, report_labels=safe_headers)
     fn = pdf.font_family_name
     u = pdf.has_unicode
     language_key = target_language.split(" ", 1)[-1] if " " in target_language else target_language
     h = dict(PDF_HEADERS.get(target_language, PDF_HEADERS.get(language_key, DEFAULT_PDF_HEADERS)))
-    if localized_headers:
-        h.update(localized_headers)
+    h.update({str(key): str(value) for key, value in safe_headers.items() if value is not None})
 
     pdf.set_left_margin(10)
     pdf.set_right_margin(10)
