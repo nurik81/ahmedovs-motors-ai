@@ -1,11 +1,13 @@
 import unittest
+from unittest.mock import Mock, patch
 
 from core.safety_guard import check_input_safety
 from core.eco_calculator import calculate_impact
 from core.learning_path import CURRICULUM, get_learning_progress, get_simulator_recommendation
 from core.agent_brain import (
     _validate_simulator_challenge, _validate_simulator_request,
-    _simulator_language_name, SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES, FALLBACK_MODELS,
+    _simulator_language_name, SIMULATOR_TOPICS, SIMULATOR_DIFFICULTIES,
+    _call_with_model, get_configured_model,
     load_vehicle_triage_knowledge, build_diagnostic_system_instruction
 )
 from core.report_maker import generate_workshop_pdf, get_pdf_note
@@ -220,11 +222,6 @@ class EcoCalculatorTests(unittest.TestCase):
         self.assertIsNone(result["fuel_saved_percent"])
         self.assertIn("Not estimated", result["estimate_note"])
 
-    def test_fallback_models_use_current_supported_generation(self):
-        self.assertEqual(FALLBACK_MODELS[0], "gemini-3.8-flash")
-        self.assertNotIn("gemini-2.5-flash-lite", FALLBACK_MODELS)
-
-
 class ReportMakerTests(unittest.TestCase):
     def test_report_is_pdf_and_uses_preliminary_language(self):
         diagnosis = {
@@ -354,12 +351,21 @@ class VehicleImageSearchTests(unittest.TestCase):
 
 
 class ModelConfigurationTests(unittest.TestCase):
-    def test_fallback_models_use_documented_stable_model_ids(self):
-        self.assertEqual(
-            FALLBACK_MODELS,
-            ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+    def test_missing_model_configuration_is_rejected(self):
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(ValueError, "GEMINI_MODEL"):
+                get_configured_model()
+
+    def test_configured_model_is_used_without_silent_fallback(self):
+        client = Mock()
+        expected_response = object()
+        client.models.generate_content.return_value = expected_response
+        with patch.dict("os.environ", {"GEMINI_MODEL": "gemini-explicit-test"}):
+            result = _call_with_model(client, "prompt", "config")
+        self.assertIs(result, expected_response)
+        client.models.generate_content.assert_called_once_with(
+            model="gemini-explicit-test", contents="prompt", config="config"
         )
-        self.assertEqual(len(FALLBACK_MODELS), len(set(FALLBACK_MODELS)))
 
 
 if __name__ == "__main__":
