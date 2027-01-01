@@ -125,3 +125,12 @@ Complete the official YAI reflection questions in your own words after the proje
 - **What we changed, and why:** Added `docs/YAI_DEMO_READINESS_CHECKLIST.md` covering access, fictional test cases, version/model identification, evidence capture and a clearly labelled fallback recording. This is a checklist only; no public-demo test is claimed as completed by this entry.
 - **Help received:** ChatGPT assisted with planning and documentation. No new live-model, public-demo or outside-tester results are claimed.
 - **Evidence:** `docs/YAI_DEMO_READINESS_CHECKLIST.md`; `docs/YAI_PROJECT_INTRO.md`; branch `v2.2-yai-agent-evidence`.
+
+
+## Entry 14 — Explicit model selection and reproducible calls (2027-01-01)
+
+- Code review found that the application runtime could silently switch between fallback Gemini model IDs, even though the YAI benchmark protocol requires the exact same explicitly selected model for baseline, Version 1 and Version 2.
+- Removed silent model fallback from the shared AI call path. The app now requires `GEMINI_MODEL` and sends requests only to that configured model; missing configuration raises a clear error rather than silently selecting another model.
+- Added automated unit tests for missing model configuration and exact configured-model selection.
+- Updated the README local setup instructions to require a verified model ID.
+- This is a code/configuration correction only. It does not claim that live model tests, the 15-case competition benchmark, media tests or outside-tester sessions have been completed.
