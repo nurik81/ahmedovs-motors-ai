@@ -272,6 +272,30 @@ class ReportMakerTests(unittest.TestCase):
         )
         self.assertTrue(result.startswith(b"%PDF"))
 
+    def test_report_generation_sanitizes_nested_header_values_and_steps(self):
+        diagnosis = {
+            "risk_level": "LOW",
+            "primary_diagnosis": "Preliminary check required",
+            "driving_advice": "Ask a qualified mechanic.",
+            "detailed_explanation": "This is not a confirmed diagnosis.",
+            "action_steps": None
+        }
+        result = generate_workshop_pdf(
+            car_brand="Test vehicle",
+            car_year=2020,
+            engine_type="Petrol",
+            mileage=10000,
+            diagnosis=diagnosis,
+            eco_data={},
+            target_language="English",
+            localized_headers={
+                "report_subtitle": {"unexpected": "object"},
+                "report_notice": ["unexpected", "list"],
+                "report_footer": 17
+            }
+        )
+        self.assertTrue(result.startswith(b"%PDF"))
+
     def test_report_cost_and_environment_note_matches_supported_languages(self):
         uzbek = get_pdf_note("🇺🇿 O'zbekcha (Uzbek)")
         german = get_pdf_note("🇩🇪 Deutsch (German)")
