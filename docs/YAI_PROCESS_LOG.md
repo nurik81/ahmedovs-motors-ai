@@ -45,7 +45,7 @@ I am building Ahmedov's Motors AI as a vehicle-symptom triage and mechanic-hando
 - **Evidence:** The four new documentation files; official YAI Secondary Quest 04 page: https://yai.sg/secondary/ai-agents/; official resources: https://yai.sg/resources/.
 
 ## Current evidence status — 1 January 2027
-- Python automated checks: latest branch workflow run 53029900323 completed successfully for commit `d03ebe93ccc6acff125cd809ba9fda48817c148b`.
+- Python automated checks: workflow run 53146313605 completed successfully for commit `cb2fba335bf166d4abb783a2baa4ce4696f3cec7`; 50 passed, 84 warnings, 6 subtests passed. This verifies automated tests only.
 - Live-model 15-case comparison: NOT YET RUN.
 - Family Boss Battle: NOT YET RECORDED.
 - Two outside testers: NOT YET RECORDED.
@@ -134,3 +134,11 @@ Complete the official YAI reflection questions in your own words after the proje
 - Added automated unit tests for missing model configuration and exact configured-model selection.
 - Updated the README local setup instructions to require a verified model ID.
 - This is a code/configuration correction only. It does not claim that live model tests, the 15-case competition benchmark, media tests or outside-tester sessions have been completed.
+
+
+### Entry 15 — 1 January 2027
+- **What we did:** Reviewed a user-reported TypeError shown after the diagnostic result when the public Streamlit app attempted to create a PDF report. The visible traceback pointed to the PDF-generation call, but the underlying exception detail was redacted in the public error display.
+- **What the AI did, and what we decided:** ChatGPT inspected the PDF generator and its call-site data handling. We decided to harden the report renderer against malformed localized header values and invalid action-step data rather than claim the original exception was conclusively identified.
+- **What we changed, and why:** Normalized localized header values before passing them to FPDF, guarded the action-step collection, and added regression tests for malformed header and step inputs. This improves robustness but does not prove the original public-demo error is fixed until the exact deployed version is retested.
+- **Help received:** ChatGPT assisted with code review, implementation and tests. No external tester or live public-demo retest is claimed.
+- **Evidence:** `core/report_maker.py`, `tests/test_core.py`, GitHub Actions run https://github.com/nurik81/ahmedovs-motors-ai/actions/runs/53146313605; commit `cb2fba335bf166d4abb783a2baa4ce4696f3cec7`.
