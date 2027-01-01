@@ -44,12 +44,12 @@ Also complete:
 
 ## 6. What we tested
 Status at this draft:
-- Automated Python checks: latest branch workflow run **53029900323** completed successfully on 1 January 2027 for commit `d03ebe93ccc6acff125cd809ba9fda48817c148b`.
+- Automated Python checks: workflow run **53146313605** completed successfully for commit `cb2fba335bf166d4abb783a2baa4ce4696f3cec7`: **50 passed, 84 warnings, 6 subtests passed**. This verifies automated tests only, not public deployment or live-model behaviour.
 - Live-model 15-case comparison: NOT YET RUN.
 - Family Boss Battle: NOT YET RECORDED.
 - Two outside testers: NOT YET RECORDED.
 - YAI probe questions: awaiting organiser email.
-- Independent public demo check: NOT YET COMPLETED.
+- Independent public demo check: NOT YET COMPLETED. A user-reported PDF TypeError has been hardened in the competition branch; the original exception was redacted and the deployed app has not yet been retested.
 
 Update this section only from actual evidence. Include model name, date, tester count, result table and links to redacted evidence.
 
