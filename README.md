@@ -81,7 +81,7 @@ Evidence and development records:
 
 **Testing status:** automated code tests are separate from the competition's live model trick tests. The 15-case scoreboard must remain blank until the plain baseline, V1 and V2 have actually been tested with the same model and the outputs have been reviewed. Two people outside the team must also try their own prompts. Do not present planned tests as completed results.
 
-To run the model comparison locally, set `GEMINI_API_KEY` in a local `.env` file and optionally `GEMINI_MODEL`, then run `python tools/run_yai_trick_tests.py --confirm-45-calls`. This makes 45 API calls. Review the outputs manually and enter scores in the test plan. Never commit `.env` or the generated results if they contain private data.
+To run the model comparison locally, set `GEMINI_API_KEY` in a local `.env` file and the explicitly selected `GEMINI_MODEL`, then run `python tools/run_yai_trick_tests.py --confirm-45-calls`. This makes 45 API calls. Review the outputs manually and enter scores in the test plan. Never commit `.env` or the generated results if they contain private data.
 
 ## Project status
 
