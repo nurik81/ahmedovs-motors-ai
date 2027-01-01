@@ -142,3 +142,11 @@ Complete the official YAI reflection questions in your own words after the proje
 - **What we changed, and why:** Normalized localized header values before passing them to FPDF, guarded the action-step collection, and added regression tests for malformed header and step inputs. This improves robustness but does not prove the original public-demo error is fixed until the exact deployed version is retested.
 - **Help received:** ChatGPT assisted with code review, implementation and tests. No external tester or live public-demo retest is claimed.
 - **Evidence:** `core/report_maker.py`, `tests/test_core.py`, GitHub Actions run https://github.com/nurik81/ahmedovs-motors-ai/actions/runs/53146313605; commit `cb2fba335bf166d4abb783a2baa4ce4696f3cec7`.
+
+
+### Entry 16 — 1 January 2027
+- **What we did:** Verified the workflow triggered by the presentation run-sheet commit and compared the competition branch with main.
+- **What the AI did, and what we decided:** ChatGPT checked the exact commit, workflow result and branch comparison. I decided to update the project introduction to cite the newest verified workflow and keep the deployment/test gaps visible.
+- **What we changed, and why:** Updated `docs/YAI_PROJECT_INTRO.md` to cite successful GitHub Actions run `53149732054` for commit `08df8752cef4372165ee89df67434ece3b63ca3`. The workflow confirms automated checks for that commit only. The competition branch is 74 commits ahead of main and 0 behind; main remains at `2f55b1c54ff448e61094882cfae34e5c3423f743`.
+- **Help received:** ChatGPT assisted with repository and workflow verification. No live-model benchmark, family test, outside-tester result or public-demo retest is claimed.
+- **Evidence:** https://github.com/nurik81/ahmedovs-motors-ai/actions/runs/53149732054; branch `v2.2-yai-agent-evidence`.
