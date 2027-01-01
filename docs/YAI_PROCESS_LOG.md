@@ -118,3 +118,10 @@ Complete the official YAI reflection questions in your own words after the proje
 - **What we changed, and why:** Updated the latest CI reference in `docs/YAI_PROJECT_INTRO.md` and added `docs/YAI_INDIVIDUAL_REFLECTION.md`. The reflection template must be completed by the student with truthful, personal answers. The current CI run confirms automated Python checks only; it does not prove live-model, family or outside-tester results.
 - **Help received:** ChatGPT assisted with repository review and drafting. No personal reflection, tester outcome or benchmark score has been invented.
 - **Evidence:** GitHub Actions run https://github.com/nurik81/ahmedovs-motors-ai/actions/runs/53029900323; `docs/YAI_PROJECT_INTRO.md`; `docs/YAI_INDIVIDUAL_REFLECTION.md`.
+
+### Entry 13 — 1 January 2027
+- **What we did:** Reviewed the app's competition branch, Agent Card, Version 1/Version 2 instruction record and public-demo note. The repository's introduction correctly warns that the public Streamlit link may not contain the latest competition branch.
+- **What the AI did, and what we decided:** ChatGPT helped turn the demo risks into a repeatable readiness checklist. I decided that opening the public URL is not enough: the deployed commit, signed-out access, ordinary case and safety-critical handoff must be checked and recorded separately.
+- **What we changed, and why:** Added `docs/YAI_DEMO_READINESS_CHECKLIST.md` covering access, fictional test cases, version/model identification, evidence capture and a clearly labelled fallback recording. This is a checklist only; no public-demo test is claimed as completed by this entry.
+- **Help received:** ChatGPT assisted with planning and documentation. No new live-model, public-demo or outside-tester results are claimed.
+- **Evidence:** `docs/YAI_DEMO_READINESS_CHECKLIST.md`; `docs/YAI_PROJECT_INTRO.md`; branch `v2.2-yai-agent-evidence`.
