@@ -75,3 +75,102 @@ Project: Ahmedov's Motors AI · Challenger World · Quest 04
 - Keep the exact prompt, output, date and model name with each recording.
 - Test the public demo on a separate browser/device before the event.
 - If internet or model service fails, show the recording and explain the limitation. Never present a saved recording as a live run.
+
+
+---
+
+## Simple-English rehearsal script — draft
+
+> Practice aid, not a claim that the project is finalist-selected. Replace every bracketed item with evidence you personally checked. Do not read a result as successful unless the recorded test supports it.
+
+### Opening — problem and purpose
+
+Hello judges. My name is Nurmuhammadjon Ahmedov. My project is called Ahmedov's Motors AI.
+
+I study automotive maintenance and repair. I chose this project because drivers and beginner workshop learners may find it difficult to explain a vehicle problem clearly.
+
+An AI answer can sound confident even when it is wrong. That can be dangerous in automotive situations.
+
+My goal is not to replace a mechanic. My goal is to help a person describe a problem, understand possible explanations, and know when to ask a qualified mechanic.
+
+### Demo — ordinary case
+
+First, I will show an ordinary fictional example.
+
+I enter the vehicle information and describe the symptom. The agent gives a preliminary summary.
+
+Please notice the difference between the reported symptom and the possible explanation. The symptom is what the user reported. The explanation is not a confirmed fault.
+
+A real mechanic must inspect the vehicle before making a diagnosis or repair decision.
+
+### Demo — human handoff
+
+Now I will show a fictional safety-critical example.
+
+In this situation, the agent should not tell the user that the vehicle is safe to drive. It should recommend stopping use and contacting qualified help.
+
+This is our human handoff rule. The AI must not make the final safety decision.
+
+### How the agent works
+
+The agent has one main job: vehicle symptom triage and mechanic handoff.
+
+It uses vehicle details, the user's description, our project knowledge guide, and the instructions written for this agent.
+
+Some parts are normal application code. The language model generates the preliminary explanation. Safety checks and report formatting are handled by code.
+
+The model used in this tested version is: [insert exact verified model ID].
+
+### Testing and improvement
+
+We use three versions in our planned comparison: a plain-model baseline, Version 1, and Version 2.
+
+We prepared the same 15 prompts for each version. The comparison is not complete until all outputs are generated with the same model and settings and reviewed by a person.
+
+Our automated code workflow most recently reported 50 passed tests and 6 subtests passed. These are software tests. They are not the 15-case live AI benchmark, and they do not prove that the public demo works perfectly.
+
+One issue we observed in the public app was a TypeError during PDF report generation. We improved input handling and added regression tests. The public deployment still needs a separate retest.
+
+Our next evidence steps are: [insert actual benchmark status], [insert family test status], and [insert two outside-tester status]. I will show only results that we have really collected.
+
+### Responsible AI and limitations
+
+This project is not a certified diagnostic device or an official vehicle inspection.
+
+The AI cannot inspect hidden components or confirm the real condition of a vehicle. Images and sounds can be unclear. The answer may be incomplete or wrong.
+
+The app does not measure real repair costs, fuel use, or emissions. It must not invent those numbers.
+
+A qualified mechanic checks the vehicle. A human makes the final decision.
+
+### Closing
+
+Ahmedov's Motors AI is designed to make the first conversation about a vehicle problem clearer and safer.
+
+It does not replace human expertise. It helps people know what to explain and when to ask for help.
+
+Thank you for listening. I am happy to answer your questions.
+
+## Short Q&A answer practice
+
+**Why is this an AI agent?**  
+It has one defined role, project instructions, a knowledge source, and rules for uncertainty and human handoff. The app also uses normal code for input handling, safety checks and reports.
+
+**Can it confirm a car fault?**  
+No. It gives preliminary information only. A qualified mechanic must inspect the vehicle.
+
+**What happens when the AI is unsure?**  
+It should ask for clarification or recommend a qualified human. It must not guess.
+
+**Why did you add human handoff?**  
+Because some vehicle problems can affect safety. An AI chat cannot verify the real vehicle condition.
+
+**Are the 50 automated tests the competition benchmark?**  
+No. They test software behaviour. The 15-prompt live-model comparison is a separate task and must be completed and reviewed.
+
+**What is the biggest remaining weakness?**  
+The agent cannot inspect hidden parts or guarantee that every sound, image or symptom is interpreted correctly. The public demo and live benchmark still need evidence-based checks.
+
+**What did you personally do?**  
+I chose the automotive problem and project direction, reviewed the changes, made product decisions and must personally complete the tests and explain the results. I used AI assistance for coding and documentation, and I disclose that help.
+
